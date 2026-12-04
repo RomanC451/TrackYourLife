@@ -83,7 +83,7 @@ function GuitarTabDeviceSettingsBar({
   const selected = devices.find((device) => device.deviceId === selectedId);
   const currentDeviceSaved = devices.some((device) => device.deviceId === deviceId);
   const dirty = !sameSettings(saved ?? defaultSettings, current);
-  const triggerLabel = selected?.name ?? (devices.length === 0 ? "Device" : "Choose device");
+  const triggerLabel = selected?.name ?? "Device";
 
   useEffect(() => {
     if (!devicesQuery.isSuccess || initialized.current) {

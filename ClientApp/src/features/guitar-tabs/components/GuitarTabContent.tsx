@@ -3,7 +3,6 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 
 import type { GuitarTabChord, GuitarTabChordShape, GuitarTabContent } from "../api/guitarTabsApi";
 import {
@@ -411,13 +410,9 @@ function GuitarTabContentView({
             className="sticky top-0 z-10 rounded-xl border border-border/60 bg-background/90 px-2 py-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:px-3"
             aria-label="Practice controls"
           >
-            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-2">
+            <div className="flex flex-col gap-2">
               <GuitarTabAutoscroll speed={speed} onSpeedChange={setSpeed} />
-              <Separator
-                orientation="vertical"
-                className="hidden h-6 sm:block"
-              />
-              <div className="flex flex-wrap items-center justify-between gap-2 sm:contents">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <GuitarTabTranspose
                   semitones={semitones}
                   useFlats={useFlats}
