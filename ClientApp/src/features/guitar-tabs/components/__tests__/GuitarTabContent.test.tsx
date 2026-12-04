@@ -104,13 +104,13 @@ describe("GuitarTabContentView", () => {
     expect(screen.getAllByText("Am").length).toBeGreaterThan(0);
     expect(screen.getByText("G")).toBeInTheDocument();
     expect(screen.getByText("line")).toBeInTheDocument();
-    expect(screen.getByText("1 of 2")).toBeInTheDocument();
+    expect(screen.getByText("1/2")).toBeInTheDocument();
     expect(document.querySelector("figure svg")?.textContent).toContain("3");
 
     expect(document.querySelectorAll("circle.fill-amber-400")).toHaveLength(3);
 
     fireEvent.click(screen.getByRole("button", { name: "Next Am shape" }));
-    expect(screen.getByText("2 of 2")).toBeInTheDocument();
+    expect(screen.getByText("2/2")).toBeInTheDocument();
     expect(document.querySelectorAll("circle.fill-amber-400")).toHaveLength(3);
   });
 

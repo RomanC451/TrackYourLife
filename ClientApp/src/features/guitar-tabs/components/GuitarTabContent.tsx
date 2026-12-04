@@ -37,11 +37,11 @@ function ChordDiagram({ chord }: { chord: GuitarTabChord }) {
   }
 
   return (
-    <figure className="flex flex-col items-center gap-1">
+    <figure className="flex w-[5.5rem] flex-col items-center gap-1 sm:w-auto">
       <figcaption className="text-sm font-medium">{chord.name}</figcaption>
       <ChordShape shape={shape} />
       {count > 1 && (
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0.5">
           <Button
             type="button"
             size="icon"
@@ -52,8 +52,8 @@ function ChordDiagram({ chord }: { chord: GuitarTabChord }) {
           >
             <ChevronLeft />
           </Button>
-          <span className="min-w-12 text-center text-xs tabular-nums text-muted-foreground">
-            {current + 1} of {count}
+          <span className="min-w-10 text-center text-[11px] tabular-nums text-muted-foreground sm:min-w-12 sm:text-xs">
+            {current + 1}/{count}
           </span>
           <Button
             type="button"
@@ -397,8 +397,8 @@ function GuitarTabContentView({
       <div className="grid items-start gap-5 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="order-2 flex min-w-0 flex-col gap-4 sm:gap-6 lg:order-1">
           {chords.length > 0 && (
-            <div className="-mx-1 overflow-x-auto rounded-xl bg-muted/35 px-3 py-3 sm:px-4">
-              <div className="flex w-max gap-4 sm:gap-5">
+            <div className="rounded-xl bg-muted/35 px-2 py-3 sm:px-4">
+              <div className="flex flex-wrap justify-center gap-x-3 gap-y-3 sm:justify-start sm:gap-x-5 sm:gap-y-4">
                 {chords.map((chord, index) => (
                   <ChordDiagram key={`${chord.name}-${index}`} chord={chord} />
                 ))}
