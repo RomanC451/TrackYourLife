@@ -17,7 +17,7 @@ import {
   type TabSpan,
 } from "../lib/tabLines";
 import { displayChordName, transposeGuitarChord } from "../lib/transposeChord";
-import GuitarTabAutoscroll from "./GuitarTabAutoscroll";
+import GuitarTabAutoscroll, { GuitarTabSpeed } from "./GuitarTabAutoscroll";
 import GuitarTabDeviceSettingsBar from "./GuitarTabDeviceSettings";
 import GuitarTabTranspose from "./GuitarTabTranspose";
 import GuitarTunerDialog from "./GuitarTunerDialog";
@@ -431,12 +431,13 @@ function GuitarTabContentView({
           )}
 
           <div
-            className="@container/practice sticky top-0 z-10 rounded-xl border border-border/60 bg-background/90 px-2.5 py-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/75"
+            className="sticky top-0 z-10 rounded-xl border border-border/60 bg-background/90 py-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/75"
             aria-label="Practice controls"
           >
-            <div className="flex flex-wrap items-center gap-2">
-              <GuitarTabAutoscroll speed={speed} onSpeedChange={setSpeed} />
-              <div className="flex shrink-0 items-center gap-2">
+            <HorizontalScroll>
+              <div className="flex w-max items-center gap-2 px-2.5 pb-2">
+                <GuitarTabAutoscroll speed={speed} onSpeedChange={setSpeed} />
+                <GuitarTabSpeed speed={speed} onSpeedChange={setSpeed} />
                 <GuitarTabTranspose
                   semitones={semitones}
                   useFlats={useFlats}
@@ -454,7 +455,7 @@ function GuitarTabContentView({
                   }}
                 />
               </div>
-            </div>
+            </HorizontalScroll>
           </div>
 
           <div

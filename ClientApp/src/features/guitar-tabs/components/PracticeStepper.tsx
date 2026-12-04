@@ -45,7 +45,7 @@ function PracticeStepper({
       aria-valuetext={valueText}
       tabIndex={0}
       className={cn(
-        "inline-flex h-8 items-stretch overflow-hidden rounded-lg border border-border/70 bg-muted/45 shadow-sm",
+        "inline-flex h-8 shrink-0 items-stretch overflow-hidden rounded-lg border border-border/70 bg-muted/45",
         className,
       )}
       onKeyDown={(event) => {
@@ -77,7 +77,7 @@ function PracticeStepper({
       >
         <Minus />
       </Button>
-      <span className="flex min-w-10 items-center justify-center px-1 text-sm tabular-nums">
+      <span className="flex min-w-9 items-center justify-center px-1 text-sm tabular-nums">
         {displayValue}
       </span>
       <Button

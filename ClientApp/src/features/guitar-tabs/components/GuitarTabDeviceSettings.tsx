@@ -163,10 +163,10 @@ function GuitarTabDeviceSettingsBar({
           <Button
             type="button"
             size="icon"
-            variant="ghost"
+            variant="outline"
             aria-label="Device"
             title={triggerLabel}
-            className="relative size-8 rounded-lg border border-border/70 bg-muted/45"
+            className="relative size-8 border-border/70 bg-muted/45"
           >
             <MonitorSmartphone className="size-4" />
             {dirty ? (
