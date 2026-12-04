@@ -141,7 +141,7 @@ describe("GuitarTabContentView", () => {
 
     const deviceButton = await screen.findByRole("button", { name: "Device" });
     await waitFor(() => {
-      expect(deviceButton).toHaveAttribute("title", "Laptop");
+      expect(deviceButton).toHaveTextContent("Laptop");
     });
     expect(screen.queryByRole("button", { name: "Save settings" })).not.toBeInTheDocument();
 

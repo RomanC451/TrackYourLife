@@ -8,6 +8,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 import {
   resetAutoscrollAndVideo,
@@ -183,37 +189,41 @@ function GuitarTabAutoscroll({
   }, [playing]);
 
   return (
-    <div className="inline-flex h-8 shrink-0 overflow-hidden rounded-lg border border-yellow-500/25">
-      <Button
-        type="button"
-        size="sm"
-        variant="default"
-        className={
-          playing
-            ? "h-full rounded-none bg-yellow-400 px-2 text-black shadow-none hover:bg-yellow-500 @[30rem]/practice:px-3"
-            : "h-full rounded-none bg-yellow-400/85 px-2 text-black shadow-none hover:bg-yellow-400 @[30rem]/practice:px-3"
-        }
-        aria-pressed={playing}
-        aria-label={playing ? "Pause" : "Autoscroll"}
-        data-autoscroll-toggle=""
-        onClick={() => toggleAutoscrollControl()}
-      >
-        {playing ? <Pause /> : <Play />}
-        <span className="@max-[30rem]/practice:hidden">
+    <TooltipProvider delayDuration={400}>
+      <div className="inline-flex h-8 shrink-0 overflow-hidden rounded-lg border border-yellow-500/25">
+        <Button
+          type="button"
+          size="sm"
+          variant="default"
+          className={
+            playing
+              ? "h-full rounded-none bg-yellow-400 px-3 text-black shadow-none hover:bg-yellow-500"
+              : "h-full rounded-none bg-yellow-400/85 px-3 text-black shadow-none hover:bg-yellow-400"
+          }
+          aria-pressed={playing}
+          data-autoscroll-toggle=""
+          onClick={() => toggleAutoscrollControl()}
+        >
+          {playing ? <Pause /> : <Play />}
           {playing ? "Pause" : "Autoscroll"}
-        </span>
-      </Button>
-      <Button
-        type="button"
-        size="icon"
-        variant="secondary"
-        className="size-7 shrink-0 rounded-none border-l border-yellow-500/30 bg-yellow-400/15 text-foreground hover:bg-yellow-400/25 @[28rem]/practice:size-8"
-        aria-label="Reset"
-        onClick={() => resetAutoscrollAndVideo()}
-      >
-        <RotateCcw />
-      </Button>
-    </div>
+        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              size="icon"
+              variant="secondary"
+              className="size-8 shrink-0 rounded-none border-l border-yellow-500/30 bg-yellow-400/15 text-foreground hover:bg-yellow-400/25"
+              aria-label="Reset"
+              onClick={() => resetAutoscrollAndVideo()}
+            >
+              <RotateCcw />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Reset scroll and video</TooltipContent>
+        </Tooltip>
+      </div>
+    </TooltipProvider>
   );
 }
 
@@ -250,24 +260,31 @@ function GuitarTabSpeed({
       increaseLabel="Increase speed"
       data-autoscroll-speed=""
       trailing={
-        <DropdownMenu modal={false}>
-          <DropdownMenuTrigger asChild>
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              className="size-8 shrink-0 rounded-none border-l border-border/60 @max-[32rem]/practice:hidden"
-              aria-label="More"
-            >
-              <MoreHorizontal />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={recalculateSpeed}>
-              Recalculate speed
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <TooltipProvider delayDuration={400}>
+          <DropdownMenu modal={false}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    className="size-8 shrink-0 rounded-none border-l border-border/60"
+                    aria-label="More"
+                  >
+                    <MoreHorizontal />
+                  </Button>
+                </DropdownMenuTrigger>
+              </TooltipTrigger>
+              <TooltipContent>More speed options</TooltipContent>
+            </Tooltip>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={recalculateSpeed}>
+                Recalculate speed
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </TooltipProvider>
       }
     />
   );

@@ -27,6 +27,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 import type { GuitarTabDeviceSettings } from "../api/guitarTabsApi";
 import {
@@ -151,29 +157,38 @@ function GuitarTabDeviceSettingsBar({
         <Button
           type="button"
           size="sm"
-          className="h-8 @max-[28rem]/practice:hidden"
+          className="h-8"
           onClick={() => void save()}
           disabled={updateSettings.isPending || createDevice.isPending}
         >
           {saveLabel}
         </Button>
       )}
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            type="button"
-            size="icon"
-            variant="outline"
-            aria-label="Device"
-            title={triggerLabel}
-            className="relative size-7 border-border/70 bg-muted/45 @[28rem]/practice:size-8"
-          >
-            <MonitorSmartphone className="size-4" />
-            {dirty ? (
-              <span className="absolute right-1 top-1 size-1.5 rounded-full bg-primary" aria-hidden />
-            ) : null}
-          </Button>
-        </PopoverTrigger>
+      <TooltipProvider delayDuration={400}>
+        <Popover open={open} onOpenChange={setOpen}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <PopoverTrigger asChild>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  aria-label="Device"
+                  className="relative h-8 gap-1.5 border-border/70 bg-muted/45 px-2.5"
+                >
+                  <MonitorSmartphone className="size-4 shrink-0" />
+                  <span className="text-xs">{triggerLabel}</span>
+                  {dirty ? (
+                    <span
+                      className="size-1.5 rounded-full bg-primary"
+                      aria-hidden
+                    />
+                  ) : null}
+                </Button>
+              </PopoverTrigger>
+            </TooltipTrigger>
+            <TooltipContent>Device speed and transpose presets</TooltipContent>
+          </Tooltip>
         <PopoverContent align="end" className="w-80 space-y-4">
           <div className="space-y-1">
             <p className="text-sm font-medium">Device settings</p>
@@ -247,7 +262,8 @@ function GuitarTabDeviceSettingsBar({
             </p>
           )}
         </PopoverContent>
-      </Popover>
+        </Popover>
+      </TooltipProvider>
       {dialogOpen && (
         <NewDeviceDialog
           pending={createDevice.isPending}

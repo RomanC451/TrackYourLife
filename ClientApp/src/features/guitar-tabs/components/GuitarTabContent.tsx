@@ -431,28 +431,32 @@ function GuitarTabContentView({
           )}
 
           <div
-            className="@container/practice sticky top-0 z-10 rounded-xl border border-border/60 bg-background/90 px-1.5 py-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:px-2"
+            className="sticky top-0 z-10 rounded-xl border border-border/60 bg-background/90 px-2 py-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/75"
             aria-label="Practice controls"
           >
-            <div className="flex flex-nowrap items-center gap-1 overflow-x-clip @[28rem]/practice:gap-1.5">
-              <GuitarTabAutoscroll speed={speed} onSpeedChange={setSpeed} />
-              <GuitarTabSpeed speed={speed} onSpeedChange={setSpeed} />
-              <GuitarTabTranspose
-                semitones={semitones}
-                useFlats={useFlats}
-                onSemitonesChange={setSemitones}
-                onUseFlatsChange={setUseFlats}
-              />
-              <GuitarTabDeviceSettingsBar
-                speed={speed}
-                semitones={semitones}
-                useFlats={useFlats}
-                onApply={(settings) => {
-                  setSpeed(settings.speed);
-                  setSemitones(settings.semitones);
-                  setUseFlats(settings.useFlats);
-                }}
-              />
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <GuitarTabAutoscroll speed={speed} onSpeedChange={setSpeed} />
+                <GuitarTabSpeed speed={speed} onSpeedChange={setSpeed} />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <GuitarTabTranspose
+                  semitones={semitones}
+                  useFlats={useFlats}
+                  onSemitonesChange={setSemitones}
+                  onUseFlatsChange={setUseFlats}
+                />
+                <GuitarTabDeviceSettingsBar
+                  speed={speed}
+                  semitones={semitones}
+                  useFlats={useFlats}
+                  onApply={(settings) => {
+                    setSpeed(settings.speed);
+                    setSemitones(settings.semitones);
+                    setUseFlats(settings.useFlats);
+                  }}
+                />
+              </div>
             </div>
           </div>
 

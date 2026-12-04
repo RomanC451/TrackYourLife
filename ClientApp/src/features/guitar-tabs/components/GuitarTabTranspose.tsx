@@ -1,4 +1,10 @@
 import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 import { changeTranspose } from "../lib/transposeChord";
 import PracticeStepper from "./PracticeStepper";
@@ -21,7 +27,7 @@ function GuitarTabTranspose({
   return (
     <div className="shrink-0" data-transpose="">
       <PracticeStepper
-        label="Tr"
+        label="Transpose"
         ariaLabel="Transpose"
         value={semitones}
         valueText={`Tr. ${semitones}`}
@@ -33,21 +39,28 @@ function GuitarTabTranspose({
         decreaseLabel="Transpose Down"
         increaseLabel="Transpose Up"
         trailing={
-          <Button
-            type="button"
-            size="sm"
-            variant={useFlats ? "default" : "ghost"}
-            className={
-              useFlats
-                ? "h-7 rounded-none border-l border-border/60 px-1.5 @max-[22rem]/practice:hidden @[28rem]/practice:h-8 @[28rem]/practice:px-2.5"
-                : "h-7 rounded-none border-l border-border/60 px-1.5 hover:text-foreground @max-[22rem]/practice:hidden @[28rem]/practice:h-8 @[28rem]/practice:px-2.5"
-            }
-            aria-pressed={useFlats}
-            aria-label="Use Flats"
-            onClick={() => onUseFlatsChange(!useFlats)}
-          >
-            ♭
-          </Button>
+          <TooltipProvider delayDuration={400}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={useFlats ? "default" : "ghost"}
+                  className={
+                    useFlats
+                      ? "h-8 rounded-none border-l border-border/60 px-2.5"
+                      : "h-8 rounded-none border-l border-border/60 px-2.5 hover:text-foreground"
+                  }
+                  aria-pressed={useFlats}
+                  aria-label="Use Flats"
+                  onClick={() => onUseFlatsChange(!useFlats)}
+                >
+                  ♭
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Use flat note names</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         }
       />
     </div>
