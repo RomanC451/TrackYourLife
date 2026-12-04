@@ -40,7 +40,9 @@ test.describe("reading sessions", () => {
     await gotoReadingHistory(page);
     const row = page.getByRole("row").filter({ hasText: title });
     await expect(row).toBeVisible();
-    await expect(row.getByText("15")).toBeVisible();
+    await expect(
+      row.getByRole("cell", { name: "15", exact: true }),
+    ).toBeVisible();
   });
 
   test("cancels an active reading session", async ({ page }) => {
