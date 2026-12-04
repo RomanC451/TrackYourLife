@@ -180,7 +180,7 @@ describe("GuitarTuner", () => {
     );
   });
 
-  it("keeps the note through brief silence between detections", () => {
+  it("keeps the note through silence, then clears when listening stops", () => {
     const view = render(<GuitarTuner />);
     hear(view.rerender, frequencyFromMidi(45));
 
@@ -191,6 +191,12 @@ describe("GuitarTuner", () => {
 
     expect(screen.getByTestId("tuner-note")).toHaveTextContent("A");
     expect(screen.getByTestId("tuner-cents")).toHaveTextContent("0");
+
+    microphone.status = "denied";
+    hear(view.rerender, null, 1);
+
+    expect(screen.getByTestId("tuner-note")).toHaveTextContent("—");
+    expect(screen.getByTestId("tuner-cents")).toHaveTextContent("");
   });
 
   it("opens on the tab tuning when notes are provided", () => {
@@ -200,6 +206,24 @@ describe("GuitarTuner", () => {
 
     expect(screen.getByRole("combobox")).toHaveTextContent("Drop D");
     expect(screen.getByRole("button", { name: "D, string 1" })).toBeInTheDocument();
+  });
+
+  it("uses unmatched tab notes for the session without saving them", () => {
+    render(
+      <GuitarTuner
+        tabTuningNotes="C# F# B E G# C#"
+        tabTuningName="C# Tuning"
+        compact
+      />,
+    );
+
+    expect(screen.getByRole("combobox")).toHaveTextContent("C# Tuning");
+    expect(screen.getByRole("button", { name: "C#, string 1" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "F#, string 2" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "New tuning" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("combobox")).toHaveTextContent(/this tab/);
   });
 
   it("idles the meter while the reference pluck is playing", async () => {

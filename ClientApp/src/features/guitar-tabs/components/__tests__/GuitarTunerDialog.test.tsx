@@ -58,13 +58,16 @@ describe("GuitarTunerDialog", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Tune" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tune to Drop D" }));
 
-    expect(screen.getByRole("dialog", { name: "Tuner" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Tune · Drop D" })).toBeInTheDocument();
     expect(
-      screen.getByText(/Tune to this tab\. Open strings: D A D G B E · Capo 2/),
+      screen.getByText(/Open strings D A D G B E · Capo 2/),
     ).toBeInTheDocument();
     expect(screen.getByRole("combobox")).toHaveTextContent("Drop D");
     expect(screen.getByRole("button", { name: "D, string 1" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "New tuning" }),
+    ).not.toBeInTheDocument();
   });
 });

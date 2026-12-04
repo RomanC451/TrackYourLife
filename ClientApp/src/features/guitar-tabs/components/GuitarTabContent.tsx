@@ -310,27 +310,23 @@ function PerformanceMeta({
   tuningNotes: string | null;
   tuningName: string | null;
 }) {
-  const items = [
-    tonality ? { label: "Key", value: tonality } : null,
-    capo != null ? { label: "Capo", value: String(capo) } : null,
-    tuning ? { label: "Tuning", value: tuning } : null,
-  ].filter((item): item is { label: string; value: string } => item != null);
+  const details = [
+    tonality ? `Key ${tonality}` : null,
+    capo != null ? `Capo ${capo}` : null,
+    tuning ? `Tuning ${tuning}` : null,
+  ]
+    .filter((part): part is string => part != null)
+    .join(" · ");
 
-  if (items.length === 0 && tuningNotes == null) {
+  if (!details && tuningNotes == null) {
     return null;
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      {items.map((item) => (
-        <span
-          key={item.label}
-          className="inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-muted/40 px-2.5 py-1 text-sm"
-        >
-          <span className="text-muted-foreground">{item.label}</span>
-          <span className="font-medium tabular-nums">{item.value}</span>
-        </span>
-      ))}
+    <div className="flex flex-wrap items-center gap-3">
+      {details ? (
+        <p className="text-sm text-muted-foreground">{details}</p>
+      ) : null}
       {tuningNotes != null && (
         <GuitarTunerDialog
           tuningNotes={tuningNotes}
@@ -366,42 +362,42 @@ function GuitarTabContentView({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3">
-        <GuitarTabDeviceSettingsBar
-          speed={speed}
-          semitones={semitones}
-          useFlats={useFlats}
-          onApply={(settings) => {
-            setSpeed(settings.speed);
-            setSemitones(settings.semitones);
-            setUseFlats(settings.useFlats);
-          }}
-        />
-        {actions && <div className="shrink-0">{actions}</div>}
-      </div>
+      <GuitarTabDeviceSettingsBar
+        speed={speed}
+        semitones={semitones}
+        useFlats={useFlats}
+        onApply={(settings) => {
+          setSpeed(settings.speed);
+          setSemitones(settings.semitones);
+          setUseFlats(settings.useFlats);
+        }}
+      />
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="order-2 flex min-w-0 flex-col gap-5 lg:order-1">
-          <header className="flex flex-col gap-3">
-            <div>
-              <h2 className="text-3xl font-bold tracking-tight">{tab.songName}</h2>
-              <p className="mt-1 text-muted-foreground">
-                {tab.artistName}
-                <span className="mx-1.5 text-border">·</span>
-                {tab.type}
-              </p>
+          <header className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex min-w-0 flex-col gap-2">
+              <div>
+                <h2 className="text-3xl font-bold tracking-tight">{tab.songName}</h2>
+                <p className="mt-1 text-muted-foreground">
+                  {tab.artistName}
+                  <span className="mx-1.5 text-border">·</span>
+                  {tab.type}
+                </p>
+              </div>
+              <PerformanceMeta
+                tonality={tonality}
+                capo={tab.capo}
+                tuning={tuning}
+                tuningNotes={tab.tuning}
+                tuningName={tab.tuningName}
+              />
             </div>
-            <PerformanceMeta
-              tonality={tonality}
-              capo={tab.capo}
-              tuning={tuning}
-              tuningNotes={tab.tuning}
-              tuningName={tab.tuningName}
-            />
+            {actions && <div className="ml-auto shrink-0">{actions}</div>}
           </header>
 
           {chords.length > 0 && (
-            <div className="flex flex-wrap gap-4 rounded-lg border border-border/60 bg-muted/20 p-3">
+            <div className="flex flex-wrap gap-4">
               {chords.map((chord, index) => (
                 <ChordDiagram key={`${chord.name}-${index}`} chord={chord} />
               ))}

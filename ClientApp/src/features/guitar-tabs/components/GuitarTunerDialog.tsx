@@ -16,54 +16,54 @@ function GuitarTunerDialog({
   tuningNotes,
   tuningName,
   capo,
-  triggerLabel = "Tune",
-  triggerVariant = "outline",
-  triggerSize = "sm",
-  triggerClassName,
 }: {
   tuningNotes?: string | null;
   tuningName?: string | null;
   capo?: number | null;
-  triggerLabel?: string;
-  triggerVariant?: "default" | "outline" | "secondary" | "ghost";
-  triggerSize?: "default" | "sm" | "lg" | "icon";
-  triggerClassName?: string;
 }) {
-  const tuningLabel =
-    tuningName != null && tuningName.trim().length > 0 && tuningName !== "Standard"
-      ? tuningName
-      : tuningNotes;
+  const named =
+    tuningName != null && tuningName.trim().length > 0
+      ? tuningName.trim()
+      : null;
+  const title =
+    named && named !== "Standard"
+      ? `Tune · ${named}`
+      : tuningNotes
+        ? `Tune · ${tuningNotes}`
+        : "Tune";
+  const ariaLabel =
+    named && named !== "Standard"
+      ? `Tune to ${named}`
+      : tuningNotes
+        ? `Tune to ${tuningNotes}`
+        : "Tune";
   const descriptionParts = [
-    tuningLabel ? `Open strings: ${tuningNotes ?? tuningLabel}` : null,
+    tuningNotes ? `Open strings ${tuningNotes}` : null,
     capo != null ? `Capo ${capo}` : null,
   ].filter((part): part is string => part != null);
 
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button
-          type="button"
-          variant={triggerVariant}
-          size={triggerSize}
-          className={triggerClassName}
-        >
+        <Button type="button" variant="outline" size="sm" aria-label={ariaLabel}>
           <AudioLines />
-          {triggerLabel}
+          Tune
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Tuner</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
             {descriptionParts.length > 0
-              ? `Tune to this tab. ${descriptionParts.join(" · ")}`
+              ? `Match the open strings for this tab. ${descriptionParts.join(" · ")}`
               : "Listen and tune each open string."}
           </DialogDescription>
         </DialogHeader>
         <GuitarTuner
           tabTuningNotes={tuningNotes}
           tabTuningName={tuningName}
-          className="py-2"
+          compact
+          className="max-w-none"
         />
       </DialogContent>
     </Dialog>

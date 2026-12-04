@@ -93,13 +93,12 @@ describe("GuitarTabContentView", () => {
 
     expect(screen.getByRole("heading", { name: "Viu" })).toBeInTheDocument();
     expect(screen.getByText(/Bosquito/)).toBeInTheDocument();
-    expect(screen.getByText("Key")).toBeInTheDocument();
-    expect(screen.getByText("F#m")).toBeInTheDocument();
-    expect(screen.getByText("Capo")).toBeInTheDocument();
-    expect(screen.getByText("Tuning")).toBeInTheDocument();
-    expect(screen.getByText("E A D G B E")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Tune" })).toBeInTheDocument();
-    expect(screen.getByText("Capo").parentElement).toHaveTextContent("Capo2");
+    expect(
+      screen.getByText("Key F#m · Capo 2 · Tuning E A D G B E"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Tune to E A D G B E" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Intro")).toBeInTheDocument();
     expect(screen.getByText("Verse 1")).toBeInTheDocument();
     expect(screen.getAllByText("Am").length).toBeGreaterThan(0);

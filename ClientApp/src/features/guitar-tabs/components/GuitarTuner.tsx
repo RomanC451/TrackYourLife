@@ -46,6 +46,8 @@ export type GuitarTunerProps = {
   tabTuningNotes?: string | null;
   /** Optional label from the tab's tuning name. */
   tabTuningName?: string | null;
+  /** Hide custom-tuning management (for embedding in a dialog). */
+  compact?: boolean;
   className?: string;
 };
 
@@ -74,6 +76,7 @@ function resolveTabTuning(
 function GuitarTuner({
   tabTuningNotes,
   tabTuningName,
+  compact = false,
   className,
 }: GuitarTunerProps = {}) {
   const { status, pitchHz, pitchFrame, request } = useTunerMicrophone();
@@ -89,7 +92,6 @@ function GuitarTuner({
   const pluckStopRef = useRef<(() => void) | null>(null);
   const pluckToken = useRef(0);
   const mountedRef = useRef(true);
-  const appliedTabRef = useRef(false);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -100,25 +102,8 @@ function GuitarTuner({
     };
   }, []);
 
-  useEffect(() => {
-    if (appliedTabRef.current || tabPreset == null) {
-      return;
-    }
-    appliedTabRef.current = true;
-    setUseTabTuning(true);
-    if (tabPreset.id !== "tab-tuning") {
-      selectTunerPreset(tabPreset.id);
-    }
-  }, [tabPreset]);
-
   const preset =
-    useTabTuning && tabPreset != null
-      ? tabPreset.id === "tab-tuning"
-        ? tabPreset
-        : selected.id === tabPreset.id
-          ? selected
-          : tabPreset
-      : selected;
+    useTabTuning && tabPreset != null ? tabPreset : selected;
 
   const playString = (index: number) => {
     pluckStopRef.current?.();
@@ -172,14 +157,17 @@ function GuitarTuner({
   const inTune = cents === 0;
   const needle = cents == null ? 0 : clampNeedle(cents);
   const selectValue =
-    useTabTuning && tabPreset?.id === "tab-tuning"
-      ? "tab-tuning"
+    useTabTuning && tabPreset != null
+      ? tabPreset.id === "tab-tuning"
+        ? "tab-tuning"
+        : `tab:${tabPreset.id}`
       : preset.id;
 
   return (
     <div
       className={cn(
-        "mx-auto flex w-full max-w-lg flex-col items-center gap-8 py-4",
+        "mx-auto flex w-full max-w-lg flex-col items-center gap-6",
+        compact ? "py-1" : "gap-8 py-4",
         className,
       )}
     >
@@ -188,7 +176,7 @@ function GuitarTuner({
         <Select
           value={selectValue}
           onValueChange={(value) => {
-            if (value === "tab-tuning") {
+            if (value === "tab-tuning" || value.startsWith("tab:")) {
               setUseTabTuning(true);
               return;
             }
@@ -202,9 +190,18 @@ function GuitarTuner({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {tabPreset?.id === "tab-tuning" ? (
+            {tabPreset != null ? (
               <>
-                <SelectItem value="tab-tuning">{tabPreset.name}</SelectItem>
+                <SelectItem
+                  value={
+                    tabPreset.id === "tab-tuning"
+                      ? "tab-tuning"
+                      : `tab:${tabPreset.id}`
+                  }
+                >
+                  {tabPreset.name}
+                  {compact ? " · this tab" : ""}
+                </SelectItem>
                 <SelectSeparator />
               </>
             ) : null}
@@ -225,37 +222,39 @@ function GuitarTuner({
               ))}
           </SelectContent>
         </Select>
-        <div className="flex gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            className="flex-1"
-            onClick={() => setDialog("new")}
-          >
-            New tuning
-          </Button>
-          {preset.custom ? (
+        {!compact ? (
+          <div className="flex gap-2">
             <Button
               type="button"
               variant="outline"
               className="flex-1"
-              onClick={() => setDialog("edit")}
+              onClick={() => setDialog("new")}
             >
-              Edit
+              New tuning
             </Button>
-          ) : null}
-          {preset.custom ? (
-            <Button
-              type="button"
-              variant="outline"
-              className="flex-1"
-              onClick={() => removeCustomTuning(preset.id)}
-            >
-              Remove
-            </Button>
-          ) : null}
-        </div>
-        {dialog ? (
+            {preset.custom ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="flex-1"
+                onClick={() => setDialog("edit")}
+              >
+                Edit
+              </Button>
+            ) : null}
+            {preset.custom ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="flex-1"
+                onClick={() => removeCustomTuning(preset.id)}
+              >
+                Remove
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+        {!compact && dialog ? (
           <CreateTuningDialog
             open
             tuning={
@@ -347,7 +346,7 @@ function GuitarTuner({
         )}
       </div>
 
-      <div className="flex w-full items-stretch gap-2">
+      <div className="flex w-full flex-wrap items-stretch gap-2 sm:flex-nowrap">
         {preset.strings.map((tunerString, index) => (
           <Button
             key={`${preset.id}-${index}`}
@@ -355,7 +354,7 @@ function GuitarTuner({
             variant={highlightedIndex === index ? "default" : "outline"}
             aria-pressed={highlightedIndex === index}
             aria-label={`${tunerString.name}, string ${index + 1}`}
-            className="h-14 min-w-0 flex-1 px-0 text-lg font-semibold"
+            className="h-12 min-w-[2.75rem] flex-1 px-0 text-base font-semibold sm:h-14 sm:text-lg"
             onClick={() => playString(index)}
           >
             {tunerString.name}
@@ -365,7 +364,7 @@ function GuitarTuner({
           type="button"
           variant={lockedIndex == null ? "default" : "outline"}
           aria-pressed={lockedIndex == null}
-          className="h-14 min-w-0 flex-1 px-0 text-base font-semibold"
+          className="h-12 min-w-[2.75rem] flex-1 px-0 text-sm font-semibold sm:h-14 sm:text-base"
           onClick={() => setLockedIndex(null)}
         >
           Auto
