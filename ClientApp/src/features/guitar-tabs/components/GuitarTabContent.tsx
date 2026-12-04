@@ -398,7 +398,7 @@ function GuitarTabContentView({
         <div className="order-2 flex min-w-0 flex-col gap-4 sm:gap-6 lg:order-1">
           {chords.length > 0 && (
             <div className="rounded-xl bg-muted/35 px-2 py-3 sm:px-4">
-              <div className="flex flex-wrap justify-center gap-x-3 gap-y-3 sm:justify-start sm:gap-x-5 sm:gap-y-4">
+              <div className="grid grid-cols-2 justify-items-center gap-3 sm:flex sm:flex-wrap sm:justify-start sm:gap-5">
                 {chords.map((chord, index) => (
                   <ChordDiagram key={`${chord.name}-${index}`} chord={chord} />
                 ))}
