@@ -435,7 +435,7 @@ function GuitarTabContentView({
             aria-label="Practice controls"
           >
             <HorizontalScroll>
-              <div className="flex w-max items-center gap-2 px-2.5 pb-2">
+              <div className="flex w-max items-center gap-1.5 px-2 pb-1.5">
                 <GuitarTabAutoscroll speed={speed} onSpeedChange={setSpeed} />
                 <GuitarTabSpeed speed={speed} onSpeedChange={setSpeed} />
                 <GuitarTabTranspose
