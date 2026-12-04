@@ -4,6 +4,7 @@ import { useEffect } from "react";
 
 import PageCard from "@/components/common/PageCard";
 import PageTitle from "@/components/common/PageTitle";
+import { authModes } from "@/features/authentication/data/enums";
 import type { GuitarTabContent } from "@/features/guitar-tabs/api/guitarTabsApi";
 import GuitarTabContentView from "@/features/guitar-tabs/components/GuitarTabContent";
 import GuitarTuner from "@/features/guitar-tabs/components/GuitarTuner";
@@ -84,7 +85,11 @@ function GuitarTabsDemoPage() {
             <a href="#tuner-preview" className="underline underline-offset-4">
               Full tuner
             </a>
-            <Link to="/auth" className="underline underline-offset-4">
+            <Link
+              to="/auth"
+              search={{ authMode: authModes.logIn }}
+              className="underline underline-offset-4"
+            >
               Sign-in (needs backend)
             </Link>
           </div>
