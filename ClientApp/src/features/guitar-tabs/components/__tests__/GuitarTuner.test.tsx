@@ -208,7 +208,7 @@ describe("GuitarTuner", () => {
     expect(screen.getByRole("button", { name: "D, string 1" })).toBeInTheDocument();
   });
 
-  it("uses unmatched tab notes for the session without saving them", () => {
+  it("locks compact mode to tab notes without a tuning selector", () => {
     render(
       <GuitarTuner
         tabTuningNotes="C# F# B E G# C#"
@@ -217,13 +217,12 @@ describe("GuitarTuner", () => {
       />,
     );
 
-    expect(screen.getByRole("combobox")).toHaveTextContent("C# Tuning");
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "C#, string 1" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "F#, string 2" })).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "New tuning" }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("combobox")).toHaveTextContent(/this tab/);
     expect(getTunerLibrary()).toEqual({
       customTunings: [],
       selectedId: "standard",

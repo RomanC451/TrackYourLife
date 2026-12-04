@@ -46,7 +46,7 @@ export type GuitarTunerProps = {
   tabTuningNotes?: string | null;
   /** Optional label from the tab's tuning name. */
   tabTuningName?: string | null;
-  /** Hide custom-tuning management (for embedding in a dialog). */
+  /** Lock to the tab tuning and hide the preset selector (Tune dialog). */
   compact?: boolean;
   className?: string;
 };
@@ -103,7 +103,11 @@ function GuitarTuner({
   }, []);
 
   const preset =
-    useTabTuning && tabPreset != null ? tabPreset : selected;
+    compact && tabPreset != null
+      ? tabPreset
+      : useTabTuning && tabPreset != null
+        ? tabPreset
+        : selected;
 
   const playString = (index: number) => {
     pluckStopRef.current?.();
@@ -171,72 +175,71 @@ function GuitarTuner({
         className,
       )}
     >
-      <div className="grid w-full max-w-sm gap-2">
-        <Label htmlFor="tuning-preset">Tuning</Label>
-        <Select
-          value={selectValue}
-          onValueChange={(value) => {
-            if (value === "tab-tuning" || value.startsWith("tab:")) {
-              setUseTabTuning(true);
-              return;
-            }
-            if (presets.some((option) => option.id === value)) {
-              setUseTabTuning(false);
-              selectTunerPreset(value);
-            }
-          }}
-        >
-          <SelectTrigger id="tuning-preset" className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {tabPreset != null ? (
-              <>
-                <SelectItem
-                  value={
-                    tabPreset.id === "tab-tuning"
-                      ? "tab-tuning"
-                      : `tab:${tabPreset.id}`
-                  }
-                >
-                  {tabPreset.name}
-                  {compact ? " · this tab" : ""}
-                </SelectItem>
-                <SelectSeparator />
-              </>
-            ) : null}
-            {presets
-              .filter(
-                (option) =>
-                  !option.custom &&
-                  !(useTabTuning && tabPreset?.id === option.id),
-              )
-              .map((option) => (
-                <SelectItem key={option.id} value={option.id}>
-                  {option.name}
-                </SelectItem>
-              ))}
-            {presets.some(
-              (option) =>
-                option.custom &&
-                !(useTabTuning && tabPreset?.id === option.id),
-            ) ? (
-              <SelectSeparator />
-            ) : null}
-            {presets
-              .filter(
+      {!compact ? (
+        <div className="grid w-full max-w-sm gap-2">
+          <Label htmlFor="tuning-preset">Tuning</Label>
+          <Select
+            value={selectValue}
+            onValueChange={(value) => {
+              if (value === "tab-tuning" || value.startsWith("tab:")) {
+                setUseTabTuning(true);
+                return;
+              }
+              if (presets.some((option) => option.id === value)) {
+                setUseTabTuning(false);
+                selectTunerPreset(value);
+              }
+            }}
+          >
+            <SelectTrigger id="tuning-preset" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {tabPreset != null ? (
+                <>
+                  <SelectItem
+                    value={
+                      tabPreset.id === "tab-tuning"
+                        ? "tab-tuning"
+                        : `tab:${tabPreset.id}`
+                    }
+                  >
+                    {tabPreset.name}
+                  </SelectItem>
+                  <SelectSeparator />
+                </>
+              ) : null}
+              {presets
+                .filter(
+                  (option) =>
+                    !option.custom &&
+                    !(useTabTuning && tabPreset?.id === option.id),
+                )
+                .map((option) => (
+                  <SelectItem key={option.id} value={option.id}>
+                    {option.name}
+                  </SelectItem>
+                ))}
+              {presets.some(
                 (option) =>
                   option.custom &&
                   !(useTabTuning && tabPreset?.id === option.id),
-              )
-              .map((option) => (
-                <SelectItem key={option.id} value={option.id}>
-                  {option.name}
-                </SelectItem>
-              ))}
-          </SelectContent>
-        </Select>
-        {!compact ? (
+              ) ? (
+                <SelectSeparator />
+              ) : null}
+              {presets
+                .filter(
+                  (option) =>
+                    option.custom &&
+                    !(useTabTuning && tabPreset?.id === option.id),
+                )
+                .map((option) => (
+                  <SelectItem key={option.id} value={option.id}>
+                    {option.name}
+                  </SelectItem>
+                ))}
+            </SelectContent>
+          </Select>
           <div className="flex gap-2">
             <Button
               type="button"
@@ -267,23 +270,23 @@ function GuitarTuner({
               </Button>
             ) : null}
           </div>
-        ) : null}
-        {!compact && dialog ? (
-          <CreateTuningDialog
-            open
-            tuning={
-              dialog === "edit"
-                ? library.customTunings.find((item) => item.id === preset.id)
-                : undefined
-            }
-            onOpenChange={(nextOpen) => {
-              if (!nextOpen) {
-                setDialog(null);
+          {dialog ? (
+            <CreateTuningDialog
+              open
+              tuning={
+                dialog === "edit"
+                  ? library.customTunings.find((item) => item.id === preset.id)
+                  : undefined
               }
-            }}
-          />
-        ) : null}
-      </div>
+              onOpenChange={(nextOpen) => {
+                if (!nextOpen) {
+                  setDialog(null);
+                }
+              }}
+            />
+          ) : null}
+        </div>
+      ) : null}
 
       <div
         className="flex w-full flex-col items-center gap-4"

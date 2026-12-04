@@ -64,7 +64,7 @@ describe("GuitarTunerDialog", () => {
     expect(
       screen.getByText(/Open strings D A D G B E · Capo 2/),
     ).toBeInTheDocument();
-    expect(screen.getByRole("combobox")).toHaveTextContent("Drop D");
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "D, string 1" })).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "New tuning" }),
