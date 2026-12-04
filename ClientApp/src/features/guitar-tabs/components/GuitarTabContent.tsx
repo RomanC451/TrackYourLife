@@ -16,6 +16,7 @@ import { displayChordName, transposeGuitarChord } from "../lib/transposeChord";
 import GuitarTabAutoscroll from "./GuitarTabAutoscroll";
 import GuitarTabDeviceSettingsBar from "./GuitarTabDeviceSettings";
 import GuitarTabTranspose from "./GuitarTabTranspose";
+import GuitarTunerDialog from "./GuitarTunerDialog";
 
 const stringGap = 12;
 const fretGap = 16;
@@ -286,21 +287,59 @@ function useSheetColumns() {
   return [ref, columns] as const;
 }
 
-function performanceDetails(tab: GuitarTabContent, tonality: string | null) {
-  const tuning =
-    tab.tuning == null
-      ? null
-      : tab.tuningName && tab.tuningName !== "Standard"
-        ? `Tuning ${tab.tuningName} (${tab.tuning})`
-        : `Tuning ${tab.tuning}`;
+function tuningLabel(tab: GuitarTabContent) {
+  if (tab.tuning == null) {
+    return null;
+  }
+  if (tab.tuningName && tab.tuningName !== "Standard") {
+    return `${tab.tuningName} (${tab.tuning})`;
+  }
+  return tab.tuning;
+}
 
-  return [
-    tonality ? `Key ${tonality}` : null,
-    tab.capo != null ? `Capo ${tab.capo}` : null,
-    tuning,
-  ]
-    .filter((part) => part != null)
-    .join(" · ");
+function PerformanceMeta({
+  tonality,
+  capo,
+  tuning,
+  tuningNotes,
+  tuningName,
+}: {
+  tonality: string | null;
+  capo: number | null;
+  tuning: string | null;
+  tuningNotes: string | null;
+  tuningName: string | null;
+}) {
+  const items = [
+    tonality ? { label: "Key", value: tonality } : null,
+    capo != null ? { label: "Capo", value: String(capo) } : null,
+    tuning ? { label: "Tuning", value: tuning } : null,
+  ].filter((item): item is { label: string; value: string } => item != null);
+
+  if (items.length === 0 && tuningNotes == null) {
+    return null;
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {items.map((item) => (
+        <span
+          key={item.label}
+          className="inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-muted/40 px-2.5 py-1 text-sm"
+        >
+          <span className="text-muted-foreground">{item.label}</span>
+          <span className="font-medium tabular-nums">{item.value}</span>
+        </span>
+      ))}
+      {tuningNotes != null && (
+        <GuitarTunerDialog
+          tuningNotes={tuningNotes}
+          tuningName={tuningName}
+          capo={capo}
+        />
+      )}
+    </div>
+  );
 }
 
 function GuitarTabContentView({
@@ -323,113 +362,128 @@ function GuitarTabContentView({
   const chords = tab.chords.map((chord) =>
     transposeGuitarChord(chord, semitones, useFlats),
   );
-  const details = performanceDetails(tab, tonality);
+  const tuning = tuningLabel(tab);
 
   return (
     <div className="flex flex-col gap-6">
-    <GuitarTabDeviceSettingsBar
-      speed={speed}
-      semitones={semitones}
-      useFlats={useFlats}
-      onApply={(settings) => {
-        setSpeed(settings.speed);
-        setSemitones(settings.semitones);
-        setUseFlats(settings.useFlats);
-      }}
-    />
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
-      <div className="order-2 flex min-w-0 flex-col gap-6 lg:order-1">
-      <div className="flex flex-wrap-reverse items-end justify-between gap-4">
-        <div
-          className="max-w-full"
-          style={{ minWidth: "min(100%, max-content)" }}
-        >
-          <h2 className="text-3xl font-bold">{tab.songName}</h2>
-          <p className="text-muted-foreground">
-            {tab.artistName}
-            {" · "}
-            {tab.type}
-          </p>
-          {details && <p className="text-muted-foreground">{details}</p>}
-        </div>
-        {actions && <div className="ml-auto shrink-0">{actions}</div>}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3">
+        <GuitarTabDeviceSettingsBar
+          speed={speed}
+          semitones={semitones}
+          useFlats={useFlats}
+          onApply={(settings) => {
+            setSpeed(settings.speed);
+            setSemitones(settings.semitones);
+            setUseFlats(settings.useFlats);
+          }}
+        />
+        {actions && <div className="shrink-0">{actions}</div>}
       </div>
-      {chords.length > 0 && (
-        <div className="flex flex-wrap gap-4">
-          {chords.map((chord, index) => (
-            <ChordDiagram key={`${chord.name}-${index}`} chord={chord} />
-          ))}
-        </div>
-      )}
-      <div className="sticky top-0 z-10 flex flex-col gap-2 bg-background/95 py-2 backdrop-blur">
-        <div className="flex flex-wrap items-center gap-3">
-          <GuitarTabAutoscroll speed={speed} onSpeedChange={setSpeed} />
-          <GuitarTabTranspose
-            semitones={semitones}
-            useFlats={useFlats}
-            onSemitonesChange={setSemitones}
-            onUseFlatsChange={setUseFlats}
-          />
-        </div>
-      </div>
-      <div
-        ref={sheetRef}
-        className="relative w-full min-w-0 overflow-x-clip font-mono text-sm leading-6"
-      >
-        <span
-          data-tab-probe=""
-          className="pointer-events-none invisible absolute font-mono text-sm"
-          aria-hidden
-        >
-          0
-        </span>
-        {blocks.map((block, index) => {
-          if (block.kind === "blank") {
-            return <div key={index} className="h-6" />;
-          }
 
-          if (block.kind === "section") {
-            return (
-              <div key={index} className="font-sans text-base font-semibold">
-                {block.title}
-              </div>
-            );
-          }
-
-          if (block.kind === "staff") {
-            return (
-              <div key={index} className="overflow-x-auto whitespace-pre">
-                {block.text}
-              </div>
-            );
-          }
-
-          if (block.kind === "text") {
-            return (
-              <div key={index} className="whitespace-pre-wrap">
-                {block.text}
-              </div>
-            );
-          }
-
-          const line = block.kind === "pair" ? block.chordLine : block.line;
-          const spans = chordSpans(line, semitones, useFlats);
-          return (
-            <TabRows
-              key={index}
-              spans={spans}
-              lyric={block.kind === "pair" ? block.lyricLine : spanText(spans)}
-              columns={columns}
-              chordsOnly={block.kind === "chords"}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="order-2 flex min-w-0 flex-col gap-5 lg:order-1">
+          <header className="flex flex-col gap-3">
+            <div>
+              <h2 className="text-3xl font-bold tracking-tight">{tab.songName}</h2>
+              <p className="mt-1 text-muted-foreground">
+                {tab.artistName}
+                <span className="mx-1.5 text-border">·</span>
+                {tab.type}
+              </p>
+            </div>
+            <PerformanceMeta
+              tonality={tonality}
+              capo={tab.capo}
+              tuning={tuning}
+              tuningNotes={tab.tuning}
+              tuningName={tab.tuningName}
             />
-          );
-        })}
+          </header>
+
+          {chords.length > 0 && (
+            <div className="flex flex-wrap gap-4 rounded-lg border border-border/60 bg-muted/20 p-3">
+              {chords.map((chord, index) => (
+                <ChordDiagram key={`${chord.name}-${index}`} chord={chord} />
+              ))}
+            </div>
+          )}
+
+          <div className="sticky top-0 z-10 -mx-1 border-b border-border/50 bg-background/95 px-1 py-2 backdrop-blur">
+            <div className="flex flex-wrap items-center gap-3">
+              <GuitarTabAutoscroll speed={speed} onSpeedChange={setSpeed} />
+              <div className="hidden h-6 w-px bg-border sm:block" aria-hidden />
+              <GuitarTabTranspose
+                semitones={semitones}
+                useFlats={useFlats}
+                onSemitonesChange={setSemitones}
+                onUseFlatsChange={setUseFlats}
+              />
+            </div>
+          </div>
+
+          <div
+            ref={sheetRef}
+            className="relative w-full min-w-0 overflow-x-clip font-mono text-sm leading-6"
+          >
+            <span
+              data-tab-probe=""
+              className="pointer-events-none invisible absolute font-mono text-sm"
+              aria-hidden
+            >
+              0
+            </span>
+            {blocks.map((block, index) => {
+              if (block.kind === "blank") {
+                return <div key={index} className="h-6" />;
+              }
+
+              if (block.kind === "section") {
+                return (
+                  <div
+                    key={index}
+                    className="mt-4 mb-1 font-sans text-base font-semibold first:mt-0"
+                  >
+                    {block.title}
+                  </div>
+                );
+              }
+
+              if (block.kind === "staff") {
+                return (
+                  <div key={index} className="overflow-x-auto whitespace-pre">
+                    {block.text}
+                  </div>
+                );
+              }
+
+              if (block.kind === "text") {
+                return (
+                  <div key={index} className="whitespace-pre-wrap">
+                    {block.text}
+                  </div>
+                );
+              }
+
+              const line = block.kind === "pair" ? block.chordLine : block.line;
+              const spans = chordSpans(line, semitones, useFlats);
+              return (
+                <TabRows
+                  key={index}
+                  spans={spans}
+                  lyric={block.kind === "pair" ? block.lyricLine : spanText(spans)}
+                  columns={columns}
+                  chordsOnly={block.kind === "chords"}
+                />
+              );
+            })}
+          </div>
+        </div>
+        {player && (
+          <div className="order-1 lg:sticky lg:top-4 lg:order-2 lg:self-start">
+            {player}
+          </div>
+        )}
       </div>
-      </div>
-      {player && (
-        <div className="order-1 lg:sticky lg:top-4 lg:order-2 lg:self-start">{player}</div>
-      )}
-    </div>
     </div>
   );
 }

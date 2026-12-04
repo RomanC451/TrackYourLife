@@ -180,6 +180,28 @@ describe("GuitarTuner", () => {
     );
   });
 
+  it("keeps the note through brief silence between detections", () => {
+    const view = render(<GuitarTuner />);
+    hear(view.rerender, frequencyFromMidi(45));
+
+    expect(screen.getByTestId("tuner-note")).toHaveTextContent("A");
+    expect(screen.getByTestId("tuner-cents")).toHaveTextContent("0");
+
+    hear(view.rerender, null, 1);
+
+    expect(screen.getByTestId("tuner-note")).toHaveTextContent("A");
+    expect(screen.getByTestId("tuner-cents")).toHaveTextContent("0");
+  });
+
+  it("opens on the tab tuning when notes are provided", () => {
+    render(
+      <GuitarTuner tabTuningNotes="D A D G B E" tabTuningName="Drop D" />,
+    );
+
+    expect(screen.getByRole("combobox")).toHaveTextContent("Drop D");
+    expect(screen.getByRole("button", { name: "D, string 1" })).toBeInTheDocument();
+  });
+
   it("idles the meter while the reference pluck is playing", async () => {
     let finishPluck = () => {};
     pluck.play.mockImplementation(() => ({

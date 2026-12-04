@@ -18,6 +18,7 @@ import {
   useTunerMicrophone,
 } from "../hooks/useTunerMicrophone";
 import {
+  findPresetMatchingNotes,
   listTunerPresets,
   removeCustomTuning,
   selectTunerPreset,
@@ -35,13 +36,52 @@ import {
   formatCents,
   frequencyFromMidi,
   matchPitch,
+  parseTuningNotes,
+  tuningFromNotes,
+  type TuningPreset,
 } from "../lib/tuningPresets";
 
-function GuitarTuner() {
+export type GuitarTunerProps = {
+  /** Space-separated open-string notes from a tab, low to high. */
+  tabTuningNotes?: string | null;
+  /** Optional label from the tab's tuning name. */
+  tabTuningName?: string | null;
+  className?: string;
+};
+
+function resolveTabTuning(
+  notesText: string | null | undefined,
+  name: string | null | undefined,
+): TuningPreset | null {
+  if (notesText == null || notesText.trim().length === 0) {
+    return null;
+  }
+  const matched = findPresetMatchingNotes(notesText);
+  if (matched) {
+    return matched;
+  }
+  const parsed = parseTuningNotes(notesText);
+  if ("error" in parsed) {
+    return null;
+  }
+  const label =
+    name != null && name.trim().length > 0 && name.trim() !== "Standard"
+      ? name.trim()
+      : parsed.notes.join(" ");
+  return tuningFromNotes("tab-tuning", label, parsed.notes, false);
+}
+
+function GuitarTuner({
+  tabTuningNotes,
+  tabTuningName,
+  className,
+}: GuitarTunerProps = {}) {
   const { status, pitchHz, pitchFrame, request } = useTunerMicrophone();
   const library = useTunerLibrary();
   const presets = listTunerPresets(library);
-  const preset = selectedTunerPreset(library);
+  const selected = selectedTunerPreset(library);
+  const tabPreset = resolveTabTuning(tabTuningNotes, tabTuningName);
+  const [useTabTuning, setUseTabTuning] = useState(tabPreset != null);
   const [dialog, setDialog] = useState<"new" | "edit" | null>(null);
   const [lockedIndex, setLockedIndex] = useState<number | null>(null);
   const [plucking, setPlucking] = useState(false);
@@ -49,6 +89,7 @@ function GuitarTuner() {
   const pluckStopRef = useRef<(() => void) | null>(null);
   const pluckToken = useRef(0);
   const mountedRef = useRef(true);
+  const appliedTabRef = useRef(false);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -58,6 +99,26 @@ function GuitarTuner() {
       void pluckContextRef.current?.close();
     };
   }, []);
+
+  useEffect(() => {
+    if (appliedTabRef.current || tabPreset == null) {
+      return;
+    }
+    appliedTabRef.current = true;
+    setUseTabTuning(true);
+    if (tabPreset.id !== "tab-tuning") {
+      selectTunerPreset(tabPreset.id);
+    }
+  }, [tabPreset]);
+
+  const preset =
+    useTabTuning && tabPreset != null
+      ? tabPreset.id === "tab-tuning"
+        ? tabPreset
+        : selected.id === tabPreset.id
+          ? selected
+          : tabPreset
+      : selected;
 
   const playString = (index: number) => {
     pluckStopRef.current?.();
@@ -89,9 +150,10 @@ function GuitarTuner() {
       });
   };
 
+  const idleMeter = plucking || status !== "listening";
   const judgedStrings =
     lockedIndex == null ? preset.strings : [preset.strings[lockedIndex]];
-  const heardHz = plucking || status !== "listening" ? null : pitchHz;
+  const heardHz = idleMeter ? null : pitchHz;
   const match = heardHz == null ? null : matchPitch(heardHz, judgedStrings);
   const rawReading: PitchReading | null =
     match == null
@@ -100,7 +162,7 @@ function GuitarTuner() {
           stringIndex: lockedIndex ?? match.stringIndex,
           cents: match.cents,
         };
-  const stable = useStablePitch(rawReading, pitchFrame);
+  const stable = useStablePitch(rawReading, pitchFrame, idleMeter);
   const highlightedIndex = lockedIndex ?? stable?.stringIndex ?? null;
   const cents = useSteppedCents(stable?.cents ?? null);
   const noteName =
@@ -109,15 +171,29 @@ function GuitarTuner() {
       : null;
   const inTune = cents === 0;
   const needle = cents == null ? 0 : clampNeedle(cents);
+  const selectValue =
+    useTabTuning && tabPreset?.id === "tab-tuning"
+      ? "tab-tuning"
+      : preset.id;
 
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col items-center gap-8 py-4">
+    <div
+      className={cn(
+        "mx-auto flex w-full max-w-lg flex-col items-center gap-8 py-4",
+        className,
+      )}
+    >
       <div className="grid w-full max-w-sm gap-2">
         <Label htmlFor="tuning-preset">Tuning</Label>
         <Select
-          value={preset.id}
+          value={selectValue}
           onValueChange={(value) => {
+            if (value === "tab-tuning") {
+              setUseTabTuning(true);
+              return;
+            }
             if (presets.some((option) => option.id === value)) {
+              setUseTabTuning(false);
               selectTunerPreset(value);
             }
           }}
@@ -126,6 +202,12 @@ function GuitarTuner() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
+            {tabPreset?.id === "tab-tuning" ? (
+              <>
+                <SelectItem value="tab-tuning">{tabPreset.name}</SelectItem>
+                <SelectSeparator />
+              </>
+            ) : null}
             {presets
               .filter((option) => !option.custom)
               .map((option) => (

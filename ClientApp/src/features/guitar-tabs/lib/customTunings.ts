@@ -98,6 +98,26 @@ export function selectedTunerPreset(library: TunerLibrary = current) {
   return tuningPresetById(library.selectedId, listTunerPresets(library));
 }
 
+export function presetNotesKey(preset: TuningPreset): string {
+  return preset.strings.map((tunerString) => tunerString.name).join(" ");
+}
+
+export function findPresetMatchingNotes(
+  notesText: string,
+  library: TunerLibrary = current,
+): TuningPreset | null {
+  const parsed = parseTuningNotes(notesText);
+  if ("error" in parsed) {
+    return null;
+  }
+  const key = parsed.notes.join(" ");
+  return (
+    listTunerPresets(library).find(
+      (preset) => presetNotesKey(preset) === key,
+    ) ?? null
+  );
+}
+
 export function selectTunerPreset(id: string) {
   const known = listTunerPresets().some((preset) => preset.id === id);
   write({

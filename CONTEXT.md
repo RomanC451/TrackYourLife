@@ -47,7 +47,7 @@ If the user has no favorite channels, the home page shows an empty state linking
 
 ### Guitar Tuner
 
-The first item in the Guitar Tabs menu, labeled Tuner (`/guitar-tabs/tuner`), and the only way to open it. The tab page does not link to it. It listens to a played note and shows how sharp or flat it is against the **Selected Tuning**, and can play one of that tuning's pitches. It does not belong to a saved tab. **Custom Tunings** and the last **Selected Tuning** stay in this browser. A visit still starts in **Nearest mode**.
+The first item in the Guitar Tabs menu, labeled Tuner (`/guitar-tabs/tuner`). The tab page also opens it in a dialog so you can tune to that tab's **Tab Tuning**. It listens to a played note and shows how sharp or flat it is against the **Selected Tuning**, and can play one of that tuning's pitches. Opening from a tab selects the matching preset when the open strings match one, or uses the tab's notes for that session. **Custom Tunings** and the last **Selected Tuning** stay in this browser. A visit still starts in **Nearest mode**.
 
 _Avoid_: Tunner, pitch detector
 
@@ -77,7 +77,7 @@ _Avoid_: Tab Tuning, song tuning
 
 ### Meter
 
-The **Guitar Tuner** display of the judged string's note name with no octave number, signed cents, and a needle from 50 cents flat to 50 cents sharp. Past that range the needle pegs. The number and the needle move in steps of 5 cents. Within 5 cents both sit at zero. A step holds until the pitch has moved 5 cents away from it. A reading within 20 cents of the one on the meter replaces it at once. A farther reading, such as a brief jump to 150 cents flat, is shown only after that pitch holds for three readings in a row. Silence clears the meter at once. With no stable pitch it idles: needle centered, no cents, and **Nearest mode** highlights no string. The note is the judged string's pitch, not the name of whatever was heard.
+The **Guitar Tuner** display of the judged string's note name with no octave number, signed cents, and a needle from 50 cents flat to 50 cents sharp. Past that range the needle pegs. The number and the needle move in steps of 5 cents. Within 5 cents both sit at zero. A step holds until the pitch has moved 5 cents away from it. A reading within 20 cents of the one on the meter replaces it at once. A farther reading, such as a brief jump to 150 cents flat, is shown only after that pitch holds for three readings in a row. Brief silence keeps the previous note and cents so the meter does not flinch empty between detections. A **Reference pluck**, or leaving **Listening**, clears the meter until a pitch returns. With no stable pitch yet it idles: needle centered, no cents, and **Nearest mode** highlights no string. The note is the judged string's pitch, not the name of whatever was heard.
 
 _Avoid_: chromatic readout
 
@@ -125,19 +125,19 @@ _Avoid_: unlock, manual off
 
 ### Tab Tuning
 
-The tuning a guitar tab declares: a name, a pitch list such as `E A D G B E`, and an optional capo. Shown on the tab page. The **Guitar Tuner** does not read it.
+The tuning a guitar tab declares: a name, a pitch list such as `E A D G B E`, and an optional capo. Shown on the tab page next to a Tune control that opens the **Guitar Tuner** dialog on those open strings. Capo stays informational; the tuner judges open-string pitches.
 
 _Avoid_: Selected Tuning
 
 ### Flagged ambiguities
 
-- "Tuning" means both **Tab Tuning** and **Selected Tuning**. The tuner uses only **Selected Tuning**.
+- "Tuning" means both **Tab Tuning** and **Selected Tuning**. Opening the tuner from a tab applies **Tab Tuning** as the session's **Selected Tuning** when the notes match a known preset, otherwise as a temporary set of open strings.
 - The note on the **Meter** is the judged string, not the chromatic name of the note that was played.
 - A pitch one octave off the target still counts as that **String**. Displayed cents ignore that octave.
 
 ## Example dialogue
 
 > **Dev:** "This tab is Drop D. Does the Tuner open in Drop D?"
-> **Domain expert:** "No. The Tuner opens on the last **Selected Tuning**, which starts as Standard, in **Nearest mode**. **Tab Tuning** stays on the tab page. A tuning you create, like C# Tuning, stays in this browser."
+> **Domain expert:** "From the tab's Tune control, yes — it selects Drop D when the open strings match. From the Tuner page alone, it opens on the last **Selected Tuning**, which starts as Standard, in **Nearest mode**. A tuning you create, like C# Tuning, stays in this browser."
 > **Dev:** "The low E comes through an octave high."
 > **Domain expert:** "That is still the low E, and it can read in tune. Lock a string when Drop D's two D strings are both close."

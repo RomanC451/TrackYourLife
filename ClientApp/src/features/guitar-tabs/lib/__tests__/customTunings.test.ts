@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import {
+  findPresetMatchingNotes,
   getTunerLibrary,
   resetTunerLibrary,
   saveCustomTuning,
@@ -58,5 +59,14 @@ describe("custom tunings", () => {
     const result = saveCustomTuning("   ", "E A D G B E");
     expect(result).toEqual({ error: "Name the tuning." });
     expect(getTunerLibrary().customTunings).toHaveLength(0);
+  });
+
+  it("finds a preset whose open strings match the tab notes", () => {
+    expect(findPresetMatchingNotes("D A D G B E")?.id).toBe("drop-d");
+    expect(findPresetMatchingNotes("E A D G B E")?.name).toBe("Standard");
+    expect(findPresetMatchingNotes("C# F# B E G# C#")).toBeNull();
+
+    saveCustomTuning("C# Tuning", "C# F# B E G# C#");
+    expect(findPresetMatchingNotes("C# F# B E G# C#")?.name).toBe("C# Tuning");
   });
 });

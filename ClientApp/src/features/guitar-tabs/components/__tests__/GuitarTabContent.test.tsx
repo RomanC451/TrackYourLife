@@ -6,6 +6,29 @@ import { createQueryClientWrapper } from "@/test/queryClientWrapper";
 import { getGuitarTabDevices, type GuitarTabContent } from "../../api/guitarTabsApi";
 import GuitarTabContentView from "../GuitarTabContent";
 
+vi.mock("@/contexts/AppGeneralContextProvider", () => ({
+  useAppGeneralStateContext: () => ({
+    screenSize: { width: 1400 },
+    queryToolsRef: { current: null },
+    routerToolsRef: { current: null },
+  }),
+}));
+
+vi.mock("../../hooks/useTunerMicrophone", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../hooks/useTunerMicrophone")
+  >("../../hooks/useTunerMicrophone");
+  return {
+    ...actual,
+    useTunerMicrophone: () => ({
+      status: "listening",
+      pitchHz: null,
+      pitchFrame: 0,
+      request: vi.fn(),
+    }),
+  };
+});
+
 vi.mock("../../api/guitarTabsApi", async () => {
   const actual = await vi.importActual<typeof import("../../api/guitarTabsApi")>(
     "../../api/guitarTabsApi",
@@ -70,9 +93,13 @@ describe("GuitarTabContentView", () => {
 
     expect(screen.getByRole("heading", { name: "Viu" })).toBeInTheDocument();
     expect(screen.getByText(/Bosquito/)).toBeInTheDocument();
-    expect(
-      screen.getByText("Key F#m · Capo 2 · Tuning E A D G B E"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Key")).toBeInTheDocument();
+    expect(screen.getByText("F#m")).toBeInTheDocument();
+    expect(screen.getByText("Capo")).toBeInTheDocument();
+    expect(screen.getByText("Tuning")).toBeInTheDocument();
+    expect(screen.getByText("E A D G B E")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tune" })).toBeInTheDocument();
+    expect(screen.getByText("Capo").parentElement).toHaveTextContent("Capo2");
     expect(screen.getByText("Intro")).toBeInTheDocument();
     expect(screen.getByText("Verse 1")).toBeInTheDocument();
     expect(screen.getAllByText("Am").length).toBeGreaterThan(0);
