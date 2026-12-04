@@ -17,6 +17,7 @@ import { Route as ErrorRouteImport } from './routes/error'
 import { Route as NotFoundRouteImport } from './routes/not-found'
 import { Route as TmpRouteImport } from './routes/tmp'
 import { Route as AuthenticatedSidebarPageLayoutRouteImport } from './routes/_authenticated/_sidebarPageLayout'
+import { Route as DemoGuitarTabsRouteImport } from './routes/demo.guitar-tabs'
 import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout'
 import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutBillingRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/billing'
 import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutDebugRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/debug'
@@ -133,6 +134,11 @@ const AuthenticatedSidebarPageLayoutRoute =
     id: '/_sidebarPageLayout',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const DemoGuitarTabsRoute = DemoGuitarTabsRouteImport.update({
+  id: '/demo/guitar-tabs',
+  path: '/demo/guitar-tabs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedSidebarPageLayoutNavbarPageLayoutRoute =
   AuthenticatedSidebarPageLayoutNavbarPageLayoutRouteImport.update({
     id: '/_navbarPageLayout',
@@ -770,6 +776,7 @@ export interface FileRoutesByFullPath {
   '/error': typeof ErrorRoute
   '/not-found': typeof NotFoundRoute
   '/tmp': typeof TmpRoute
+  '/demo/guitar-tabs': typeof DemoGuitarTabsRoute
   '/billing': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutBillingRoute
   '/debug': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutDebugRoute
   '/home': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutHomeRoute
@@ -845,6 +852,7 @@ export interface FileRoutesByTo {
   '/error': typeof ErrorRoute
   '/not-found': typeof NotFoundRoute
   '/tmp': typeof TmpRoute
+  '/demo/guitar-tabs': typeof DemoGuitarTabsRoute
   '/billing': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutBillingRoute
   '/debug': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutDebugRoute
   '/home': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutHomeRoute
@@ -921,6 +929,7 @@ export interface FileRoutesById {
   '/not-found': typeof NotFoundRoute
   '/tmp': typeof TmpRoute
   '/_authenticated/_sidebarPageLayout': typeof AuthenticatedSidebarPageLayoutRouteWithChildren
+  '/demo/guitar-tabs': typeof DemoGuitarTabsRoute
   '/_authenticated/_sidebarPageLayout/_navbarPageLayout': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutRouteWithChildren
   '/_authenticated/_sidebarPageLayout/_navbarPageLayout/billing': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutBillingRoute
   '/_authenticated/_sidebarPageLayout/_navbarPageLayout/debug': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutDebugRoute
@@ -1007,6 +1016,7 @@ export interface FileRouteTypes {
     | '/error'
     | '/not-found'
     | '/tmp'
+    | '/demo/guitar-tabs'
     | '/billing'
     | '/debug'
     | '/home'
@@ -1082,6 +1092,7 @@ export interface FileRouteTypes {
     | '/error'
     | '/not-found'
     | '/tmp'
+    | '/demo/guitar-tabs'
     | '/billing'
     | '/debug'
     | '/home'
@@ -1157,6 +1168,7 @@ export interface FileRouteTypes {
     | '/not-found'
     | '/tmp'
     | '/_authenticated/_sidebarPageLayout'
+    | '/demo/guitar-tabs'
     | '/_authenticated/_sidebarPageLayout/_navbarPageLayout'
     | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/billing'
     | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/debug'
@@ -1243,6 +1255,7 @@ export interface RootRouteChildren {
   ErrorRoute: typeof ErrorRoute
   NotFoundRoute: typeof NotFoundRoute
   TmpRoute: typeof TmpRoute
+  DemoGuitarTabsRoute: typeof DemoGuitarTabsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1302,6 +1315,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedSidebarPageLayoutRouteImport
       parentRoute: typeof AuthenticatedRoute
+    }
+    '/demo/guitar-tabs': {
+      id: '/demo/guitar-tabs'
+      path: '/demo/guitar-tabs'
+      fullPath: '/demo/guitar-tabs'
+      preLoaderRoute: typeof DemoGuitarTabsRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/_sidebarPageLayout/_navbarPageLayout': {
       id: '/_authenticated/_sidebarPageLayout/_navbarPageLayout'
@@ -2339,6 +2359,7 @@ const rootRouteChildren: RootRouteChildren = {
   ErrorRoute: ErrorRoute,
   NotFoundRoute: NotFoundRoute,
   TmpRoute: TmpRoute,
+  DemoGuitarTabsRoute: DemoGuitarTabsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
