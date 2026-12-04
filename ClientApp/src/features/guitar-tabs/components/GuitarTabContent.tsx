@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 
 import type { GuitarTabChord, GuitarTabChordShape, GuitarTabContent } from "../api/guitarTabsApi";
 import {
@@ -310,23 +312,27 @@ function PerformanceMeta({
   tuningNotes: string | null;
   tuningName: string | null;
 }) {
-  const details = [
-    tonality ? `Key ${tonality}` : null,
-    capo != null ? `Capo ${capo}` : null,
-    tuning ? `Tuning ${tuning}` : null,
-  ]
-    .filter((part): part is string => part != null)
-    .join(" · ");
+  const chips = [
+    tonality ? { key: "key", label: `Key ${tonality}` } : null,
+    capo != null ? { key: "capo", label: `Capo ${capo}` } : null,
+    tuning ? { key: "tuning", label: tuning } : null,
+  ].filter((chip): chip is { key: string; label: string } => chip != null);
 
-  if (!details && tuningNotes == null) {
+  if (chips.length === 0 && tuningNotes == null) {
     return null;
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      {details ? (
-        <p className="text-sm text-muted-foreground">{details}</p>
-      ) : null}
+    <div className="flex flex-wrap items-center gap-2">
+      {chips.map((chip) => (
+        <Badge
+          key={chip.key}
+          variant="secondary"
+          className="font-normal text-muted-foreground"
+        >
+          {chip.label}
+        </Badge>
+      ))}
       {tuningNotes != null && (
         <GuitarTunerDialog
           tuningNotes={tuningNotes}
@@ -361,65 +367,78 @@ function GuitarTabContentView({
   const tuning = tuningLabel(tab);
 
   return (
-    <div className="flex flex-col gap-6">
-      <GuitarTabDeviceSettingsBar
-        speed={speed}
-        semitones={semitones}
-        useFlats={useFlats}
-        onApply={(settings) => {
-          setSpeed(settings.speed);
-          setSemitones(settings.semitones);
-          setUseFlats(settings.useFlats);
-        }}
-      />
+    <div className="flex flex-col gap-8">
+      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border/50 pb-6">
+        <div className="min-w-0 space-y-3">
+          <div>
+            <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+              {tab.songName}
+            </h2>
+            <p className="mt-1.5 text-base text-muted-foreground">
+              {tab.artistName}
+              <span className="mx-1.5 text-border">·</span>
+              {tab.type}
+            </p>
+          </div>
+          <PerformanceMeta
+            tonality={tonality}
+            capo={tab.capo}
+            tuning={tuning}
+            tuningNotes={tab.tuning}
+            tuningName={tab.tuningName}
+          />
+        </div>
+        {actions && (
+          <div className="shrink-0" aria-label="Library">
+            {actions}
+          </div>
+        )}
+      </header>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="order-2 flex min-w-0 flex-col gap-5 lg:order-1">
-          <header className="flex flex-wrap items-start justify-between gap-4">
-            <div className="flex min-w-0 flex-col gap-2">
-              <div>
-                <h2 className="text-3xl font-bold tracking-tight">{tab.songName}</h2>
-                <p className="mt-1 text-muted-foreground">
-                  {tab.artistName}
-                  <span className="mx-1.5 text-border">·</span>
-                  {tab.type}
-                </p>
-              </div>
-              <PerformanceMeta
-                tonality={tonality}
-                capo={tab.capo}
-                tuning={tuning}
-                tuningNotes={tab.tuning}
-                tuningName={tab.tuningName}
-              />
-            </div>
-            {actions && <div className="ml-auto shrink-0">{actions}</div>}
-          </header>
-
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="order-2 flex min-w-0 flex-col gap-6 lg:order-1">
           {chords.length > 0 && (
-            <div className="flex flex-wrap gap-4">
-              {chords.map((chord, index) => (
-                <ChordDiagram key={`${chord.name}-${index}`} chord={chord} />
-              ))}
+            <div className="-mx-1 overflow-x-auto rounded-xl bg-muted/35 px-4 py-3">
+              <div className="flex w-max gap-5">
+                {chords.map((chord, index) => (
+                  <ChordDiagram key={`${chord.name}-${index}`} chord={chord} />
+                ))}
+              </div>
             </div>
           )}
 
-          <div className="sticky top-0 z-10 -mx-1 border-b border-border/50 bg-background/95 px-1 py-2 backdrop-blur">
-            <div className="flex flex-wrap items-center gap-3">
-              <GuitarTabAutoscroll speed={speed} onSpeedChange={setSpeed} />
-              <div className="hidden h-6 w-px bg-border sm:block" aria-hidden />
-              <GuitarTabTranspose
+          <div
+            className="sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-border/60 bg-background/90 px-3 py-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/75"
+            aria-label="Practice controls"
+          >
+            <GuitarTabAutoscroll speed={speed} onSpeedChange={setSpeed} />
+            <Separator
+              orientation="vertical"
+              className="hidden h-6 sm:block"
+            />
+            <GuitarTabTranspose
+              semitones={semitones}
+              useFlats={useFlats}
+              onSemitonesChange={setSemitones}
+              onUseFlatsChange={setUseFlats}
+            />
+            <div className="ml-auto flex items-center gap-2">
+              <GuitarTabDeviceSettingsBar
+                speed={speed}
                 semitones={semitones}
                 useFlats={useFlats}
-                onSemitonesChange={setSemitones}
-                onUseFlatsChange={setUseFlats}
+                onApply={(settings) => {
+                  setSpeed(settings.speed);
+                  setSemitones(settings.semitones);
+                  setUseFlats(settings.useFlats);
+                }}
               />
             </div>
           </div>
 
           <div
             ref={sheetRef}
-            className="relative w-full min-w-0 overflow-x-clip font-mono text-sm leading-6"
+            className="relative w-full min-w-0 overflow-x-clip font-mono text-sm leading-7"
           >
             <span
               data-tab-probe=""
@@ -430,14 +449,14 @@ function GuitarTabContentView({
             </span>
             {blocks.map((block, index) => {
               if (block.kind === "blank") {
-                return <div key={index} className="h-6" />;
+                return <div key={index} className="h-5" />;
               }
 
               if (block.kind === "section") {
                 return (
                   <div
                     key={index}
-                    className="mt-4 mb-1 font-sans text-base font-semibold first:mt-0"
+                    className="mb-2 mt-6 border-b border-border/40 pb-1 font-sans text-sm font-semibold tracking-wide text-muted-foreground first:mt-0"
                   >
                     {block.title}
                   </div>
@@ -475,9 +494,9 @@ function GuitarTabContentView({
           </div>
         </div>
         {player && (
-          <div className="order-1 lg:sticky lg:top-4 lg:order-2 lg:self-start">
+          <aside className="order-1 lg:sticky lg:top-4 lg:order-2 lg:self-start">
             {player}
-          </div>
+          </aside>
         )}
       </div>
     </div>

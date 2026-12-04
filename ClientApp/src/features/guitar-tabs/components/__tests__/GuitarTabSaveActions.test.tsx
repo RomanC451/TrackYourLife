@@ -33,10 +33,9 @@ describe("GuitarTabSaveControls", () => {
     expect(onFavoriteChange).toHaveBeenCalledWith(true);
   });
 
-  it("places the audio control before the heart", () => {
+  it("keeps library actions as favorite then playlists", () => {
     render(
       <GuitarTabSaveControls
-        audio={<button type="button">Add audio</button>}
         isFavorite={false}
         playlists={playlists}
         selectedPlaylistIds={[]}
@@ -47,11 +46,12 @@ describe("GuitarTabSaveControls", () => {
       />,
     );
 
-    const audio = screen.getByRole("button", { name: "Add audio" });
     const heart = screen.getByRole("button", { name: "Add to favorites" });
+    const playlistsButton = screen.getByRole("button", { name: /Playlists/i });
 
     expect(
-      audio.compareDocumentPosition(heart) & Node.DOCUMENT_POSITION_FOLLOWING,
+      heart.compareDocumentPosition(playlistsButton) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 
@@ -92,8 +92,8 @@ describe("GuitarTabSaveControls", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Playlists" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Acoustic" }));
+    fireEvent.click(screen.getByRole("button", { name: /Playlists/i }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Acoustic/i }));
 
     expect(onPlaylistsChange).toHaveBeenCalledWith(["playlist-1"]);
   });

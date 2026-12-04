@@ -93,9 +93,9 @@ describe("GuitarTabContentView", () => {
 
     expect(screen.getByRole("heading", { name: "Viu" })).toBeInTheDocument();
     expect(screen.getByText(/Bosquito/)).toBeInTheDocument();
-    expect(
-      screen.getByText("Key F#m · Capo 2 · Tuning E A D G B E"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Key F#m")).toBeInTheDocument();
+    expect(screen.getByText("Capo 2")).toBeInTheDocument();
+    expect(screen.getByText("E A D G B E")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Tune to E A D G B E" }),
     ).toBeInTheDocument();
@@ -131,9 +131,8 @@ describe("GuitarTabContentView", () => {
       wrapper: createQueryClientWrapper(),
     });
 
-    expect(await screen.findByRole("combobox", { name: "Device" })).toHaveTextContent(
-      "Laptop",
-    );
+    expect(await screen.findByRole("button", { name: "Device" })).toBeInTheDocument();
+    expect(await screen.findByText("Laptop")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Save settings" })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Increase speed" }));
@@ -144,7 +143,8 @@ describe("GuitarTabContentView", () => {
       "0.3",
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Reset settings" }));
+    fireEvent.click(screen.getByRole("button", { name: "Device" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Reset settings" }));
 
     expect(screen.getByRole("spinbutton", { name: "Speed" })).toHaveAttribute(
       "aria-valuenow",
