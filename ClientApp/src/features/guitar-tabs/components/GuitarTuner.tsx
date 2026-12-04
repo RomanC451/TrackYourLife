@@ -18,6 +18,7 @@ import {
   useTunerMicrophone,
 } from "../hooks/useTunerMicrophone";
 import {
+  findPresetMatchingNotes,
   listTunerPresets,
   removeCustomTuning,
   selectTunerPreset,
@@ -35,13 +36,55 @@ import {
   formatCents,
   frequencyFromMidi,
   matchPitch,
+  parseTuningNotes,
+  tuningFromNotes,
+  type TuningPreset,
 } from "../lib/tuningPresets";
 
-function GuitarTuner() {
+export type GuitarTunerProps = {
+  /** Space-separated open-string notes from a tab, low to high. */
+  tabTuningNotes?: string | null;
+  /** Optional label from the tab's tuning name. */
+  tabTuningName?: string | null;
+  /** Lock to the tab tuning and hide the preset selector (Tune dialog). */
+  compact?: boolean;
+  className?: string;
+};
+
+function resolveTabTuning(
+  notesText: string | null | undefined,
+  name: string | null | undefined,
+): TuningPreset | null {
+  if (notesText == null || notesText.trim().length === 0) {
+    return null;
+  }
+  const matched = findPresetMatchingNotes(notesText);
+  if (matched) {
+    return matched;
+  }
+  const parsed = parseTuningNotes(notesText);
+  if ("error" in parsed) {
+    return null;
+  }
+  const label =
+    name != null && name.trim().length > 0 && name.trim() !== "Standard"
+      ? name.trim()
+      : parsed.notes.join(" ");
+  return tuningFromNotes("tab-tuning", label, parsed.notes, false);
+}
+
+function GuitarTuner({
+  tabTuningNotes,
+  tabTuningName,
+  compact = false,
+  className,
+}: GuitarTunerProps = {}) {
   const { status, pitchHz, pitchFrame, request } = useTunerMicrophone();
   const library = useTunerLibrary();
   const presets = listTunerPresets(library);
-  const preset = selectedTunerPreset(library);
+  const selected = selectedTunerPreset(library);
+  const tabPreset = resolveTabTuning(tabTuningNotes, tabTuningName);
+  const [useTabTuning, setUseTabTuning] = useState(tabPreset != null);
   const [dialog, setDialog] = useState<"new" | "edit" | null>(null);
   const [lockedIndex, setLockedIndex] = useState<number | null>(null);
   const [plucking, setPlucking] = useState(false);
@@ -58,6 +101,13 @@ function GuitarTuner() {
       void pluckContextRef.current?.close();
     };
   }, []);
+
+  const preset =
+    compact && tabPreset != null
+      ? tabPreset
+      : useTabTuning && tabPreset != null
+        ? tabPreset
+        : selected;
 
   const playString = (index: number) => {
     pluckStopRef.current?.();
@@ -89,9 +139,10 @@ function GuitarTuner() {
       });
   };
 
+  const idleMeter = plucking || status !== "listening";
   const judgedStrings =
     lockedIndex == null ? preset.strings : [preset.strings[lockedIndex]];
-  const heardHz = plucking || status !== "listening" ? null : pitchHz;
+  const heardHz = idleMeter ? null : pitchHz;
   const match = heardHz == null ? null : matchPitch(heardHz, judgedStrings);
   const rawReading: PitchReading | null =
     match == null
@@ -100,7 +151,7 @@ function GuitarTuner() {
           stringIndex: lockedIndex ?? match.stringIndex,
           cents: match.cents,
         };
-  const stable = useStablePitch(rawReading, pitchFrame);
+  const stable = useStablePitch(rawReading, pitchFrame, idleMeter);
   const highlightedIndex = lockedIndex ?? stable?.stringIndex ?? null;
   const cents = useSteppedCents(stable?.cents ?? null);
   const noteName =
@@ -109,86 +160,133 @@ function GuitarTuner() {
       : null;
   const inTune = cents === 0;
   const needle = cents == null ? 0 : clampNeedle(cents);
+  const selectValue =
+    useTabTuning && tabPreset != null
+      ? tabPreset.id === "tab-tuning"
+        ? "tab-tuning"
+        : `tab:${tabPreset.id}`
+      : preset.id;
 
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col items-center gap-8 py-4">
-      <div className="grid w-full max-w-sm gap-2">
-        <Label htmlFor="tuning-preset">Tuning</Label>
-        <Select
-          value={preset.id}
-          onValueChange={(value) => {
-            if (presets.some((option) => option.id === value)) {
-              selectTunerPreset(value);
-            }
-          }}
-        >
-          <SelectTrigger id="tuning-preset" className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {presets
-              .filter((option) => !option.custom)
-              .map((option) => (
-                <SelectItem key={option.id} value={option.id}>
-                  {option.name}
-                </SelectItem>
-              ))}
-            {presets.some((option) => option.custom) ? <SelectSeparator /> : null}
-            {presets
-              .filter((option) => option.custom)
-              .map((option) => (
-                <SelectItem key={option.id} value={option.id}>
-                  {option.name}
-                </SelectItem>
-              ))}
-          </SelectContent>
-        </Select>
-        <div className="flex gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            className="flex-1"
-            onClick={() => setDialog("new")}
-          >
-            New tuning
-          </Button>
-          {preset.custom ? (
-            <Button
-              type="button"
-              variant="outline"
-              className="flex-1"
-              onClick={() => setDialog("edit")}
-            >
-              Edit
-            </Button>
-          ) : null}
-          {preset.custom ? (
-            <Button
-              type="button"
-              variant="outline"
-              className="flex-1"
-              onClick={() => removeCustomTuning(preset.id)}
-            >
-              Remove
-            </Button>
-          ) : null}
-        </div>
-        {dialog ? (
-          <CreateTuningDialog
-            open
-            tuning={
-              dialog === "edit"
-                ? library.customTunings.find((item) => item.id === preset.id)
-                : undefined
-            }
-            onOpenChange={(nextOpen) => {
-              if (!nextOpen) {
-                setDialog(null);
+    <div
+      className={cn(
+        "mx-auto flex w-full max-w-lg flex-col items-center gap-6",
+        compact ? "py-1" : "gap-8 py-4",
+        className,
+      )}
+    >
+      {!compact ? (
+        <div className="grid w-full max-w-sm gap-2">
+          <Label htmlFor="tuning-preset">Tuning</Label>
+          <Select
+            value={selectValue}
+            onValueChange={(value) => {
+              if (value === "tab-tuning" || value.startsWith("tab:")) {
+                setUseTabTuning(true);
+                return;
+              }
+              if (presets.some((option) => option.id === value)) {
+                setUseTabTuning(false);
+                selectTunerPreset(value);
               }
             }}
-          />
-        ) : null}
-      </div>
+          >
+            <SelectTrigger id="tuning-preset" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {tabPreset != null ? (
+                <>
+                  <SelectItem
+                    value={
+                      tabPreset.id === "tab-tuning"
+                        ? "tab-tuning"
+                        : `tab:${tabPreset.id}`
+                    }
+                  >
+                    {tabPreset.name}
+                  </SelectItem>
+                  <SelectSeparator />
+                </>
+              ) : null}
+              {presets
+                .filter(
+                  (option) =>
+                    !option.custom &&
+                    !(useTabTuning && tabPreset?.id === option.id),
+                )
+                .map((option) => (
+                  <SelectItem key={option.id} value={option.id}>
+                    {option.name}
+                  </SelectItem>
+                ))}
+              {presets.some(
+                (option) =>
+                  option.custom &&
+                  !(useTabTuning && tabPreset?.id === option.id),
+              ) ? (
+                <SelectSeparator />
+              ) : null}
+              {presets
+                .filter(
+                  (option) =>
+                    option.custom &&
+                    !(useTabTuning && tabPreset?.id === option.id),
+                )
+                .map((option) => (
+                  <SelectItem key={option.id} value={option.id}>
+                    {option.name}
+                  </SelectItem>
+                ))}
+            </SelectContent>
+          </Select>
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="flex-1"
+              onClick={() => setDialog("new")}
+            >
+              New tuning
+            </Button>
+            {preset.custom ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="flex-1"
+                onClick={() => setDialog("edit")}
+              >
+                Edit
+              </Button>
+            ) : null}
+            {preset.custom ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="flex-1"
+                onClick={() => removeCustomTuning(preset.id)}
+              >
+                Remove
+              </Button>
+            ) : null}
+          </div>
+          {dialog ? (
+            <CreateTuningDialog
+              open
+              tuning={
+                dialog === "edit"
+                  ? library.customTunings.find((item) => item.id === preset.id)
+                  : undefined
+              }
+              onOpenChange={(nextOpen) => {
+                if (!nextOpen) {
+                  setDialog(null);
+                }
+              }}
+            />
+          ) : null}
+        </div>
+      ) : null}
 
       <div
         className="flex w-full flex-col items-center gap-4"
@@ -243,7 +341,14 @@ function GuitarTuner() {
               You can still play each string.
             </p>
             <Button asChild variant="outline">
-              <a href={localhostTunerHref(window.location)}>Open on localhost</a>
+              <a
+                href={localhostTunerHref(
+                  window.location,
+                  "/guitar-tabs/tuner",
+                )}
+              >
+                Open on localhost
+              </a>
             </Button>
           </div>
         )}
@@ -265,7 +370,7 @@ function GuitarTuner() {
         )}
       </div>
 
-      <div className="flex w-full items-stretch gap-2">
+      <div className="flex w-full flex-wrap items-stretch gap-2 sm:flex-nowrap">
         {preset.strings.map((tunerString, index) => (
           <Button
             key={`${preset.id}-${index}`}
@@ -273,7 +378,7 @@ function GuitarTuner() {
             variant={highlightedIndex === index ? "default" : "outline"}
             aria-pressed={highlightedIndex === index}
             aria-label={`${tunerString.name}, string ${index + 1}`}
-            className="h-14 min-w-0 flex-1 px-0 text-lg font-semibold"
+            className="h-12 min-w-[2.75rem] flex-1 px-0 text-base font-semibold sm:h-14 sm:text-lg"
             onClick={() => playString(index)}
           >
             {tunerString.name}
@@ -283,7 +388,7 @@ function GuitarTuner() {
           type="button"
           variant={lockedIndex == null ? "default" : "outline"}
           aria-pressed={lockedIndex == null}
-          className="h-14 min-w-0 flex-1 px-0 text-base font-semibold"
+          className="h-12 min-w-[2.75rem] flex-1 px-0 text-sm font-semibold sm:h-14 sm:text-base"
           onClick={() => setLockedIndex(null)}
         >
           Auto

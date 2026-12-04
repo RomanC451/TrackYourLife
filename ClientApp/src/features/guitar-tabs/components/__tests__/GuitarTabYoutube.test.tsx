@@ -17,12 +17,11 @@ import {
   getGuitarTabPlaybackSettings,
   resetGuitarTabPlaybackSettings,
 } from "../../lib/playbackSettings";
-import { GuitarTabAudioButton, GuitarTabYoutubePlayer } from "../GuitarTabYoutube";
-
-function openMenu(name: string) {
-  const button = screen.getByRole("button", { name });
-  fireEvent.keyDown(button, { key: "Enter" });
-}
+import {
+  GuitarTabAudioButton,
+  GuitarTabSyncAudioControl,
+  GuitarTabYoutubePlayer,
+} from "../GuitarTabYoutube";
 
 describe("GuitarTabYoutubePlayer", () => {
   beforeEach(() => {
@@ -94,13 +93,11 @@ describe("GuitarTabYoutubePlayer", () => {
       />,
     );
 
-    expect(
-      screen.getByText(/This tab has no YouTube video/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/No video yet/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add audio" })).not.toBeInTheDocument();
   });
 
-  it("edits or removes a saved video from the audio menu", async () => {
+  it("edits or removes a saved video from the audio actions", async () => {
     const onSave = vi.fn();
     render(
       <GuitarTabAudioButton
@@ -113,8 +110,7 @@ describe("GuitarTabYoutubePlayer", () => {
 
     expect(screen.queryByRole("button", { name: "Add audio" })).not.toBeInTheDocument();
 
-    openMenu("Audio");
-    fireEvent.click(screen.getByRole("menuitem", { name: "Edit audio" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit audio" }));
     expect(
       await screen.findByRole("dialog", { name: "Edit audio" }),
     ).toBeInTheDocument();
@@ -123,19 +119,18 @@ describe("GuitarTabYoutubePlayer", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    openMenu("Audio");
-    const sync = screen.getByRole("menuitemcheckbox", { name: "Sync audio" });
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    expect(onSave).toHaveBeenCalledWith(null);
+  });
+
+  it("toggles sync audio from the dedicated control", () => {
+    render(<GuitarTabSyncAudioControl />);
+
+    const sync = screen.getByRole("checkbox", { name: "Sync audio" });
     expect(sync).toHaveAttribute("aria-checked", "true");
     fireEvent.click(sync);
     expect(getGuitarTabPlaybackSettings().syncVideo).toBe(false);
     expect(sync).toHaveAttribute("aria-checked", "false");
-    expect(screen.getByRole("button", { name: "Audio" })).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
-
-    fireEvent.click(screen.getByRole("menuitem", { name: "Remove audio" }));
-    expect(onSave).toHaveBeenCalledWith(null);
   });
 
   it("uses the saved video instead of the tab video", () => {

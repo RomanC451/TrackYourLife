@@ -23,13 +23,15 @@ describe("GuitarTabTranspose", () => {
     render(<Harness />);
 
     fireEvent.click(screen.getByRole("button", { name: "Transpose Up" }));
-    expect(screen.getByRole("spinbutton", { name: "Transpose" })).toHaveTextContent(
+    expect(screen.getByRole("spinbutton", { name: "Transpose" })).toHaveAttribute(
+      "aria-valuetext",
       "Tr. 1",
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Transpose Down" }));
     fireEvent.click(screen.getByRole("button", { name: "Transpose Down" }));
-    expect(screen.getByRole("spinbutton", { name: "Transpose" })).toHaveTextContent(
+    expect(screen.getByRole("spinbutton", { name: "Transpose" })).toHaveAttribute(
+      "aria-valuetext",
       "Tr. -1",
     );
 

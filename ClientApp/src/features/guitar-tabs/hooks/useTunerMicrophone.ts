@@ -4,13 +4,16 @@ import { detectPitch } from "../lib/pitchDetection";
 
 export type MicrophoneStatus = "requesting" | "listening" | "denied" | "insecure";
 
-export function localhostTunerHref(location: {
-  port: string;
-  pathname: string;
-  search: string;
-}) {
+export function localhostTunerHref(
+  location: {
+    port: string;
+    pathname: string;
+    search?: string;
+  },
+  pathname = location.pathname,
+) {
   const port = location.port ? `:${location.port}` : "";
-  return `http://127.0.0.1${port}${location.pathname}${location.search}`;
+  return `http://127.0.0.1${port}${pathname}`;
 }
 
 function microphoneIsBlockedByAddress() {

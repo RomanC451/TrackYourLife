@@ -73,9 +73,12 @@ describe("pitch stability", () => {
     expect(switched.shown).toEqual(read(1, 1));
   });
 
-  it("clears the meter as soon as the pitch goes silent", () => {
+  it("keeps the shown pitch through silence and drops a pending jump", () => {
     const shown = feed(idle, [read(4), read(4), read(4)]);
     const pending = stabilizePitch(shown, read(-150));
-    expect(stabilizePitch(pending, null)).toEqual(idle);
+    expect(stabilizePitch(pending, null)).toEqual({
+      shown: read(4),
+      pending: null,
+    });
   });
 });

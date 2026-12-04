@@ -23,12 +23,18 @@ function readingsAgree(left: PitchReading, right: PitchReading) {
   );
 }
 
+export function clearPitchStability(): PitchStability {
+  return { shown: null, pending: null };
+}
+
 export function stabilizePitch(
   state: PitchStability,
   next: PitchReading | null,
 ): PitchStability {
   if (next == null) {
-    return { shown: null, pending: null };
+    // Hold the last stable reading through silence so the meter does not
+    // flinch empty between detections of the same note.
+    return { shown: state.shown, pending: null };
   }
 
   if (state.shown != null && readingsAgree(state.shown, next)) {
@@ -83,15 +89,21 @@ export function useSteppedCents(cents: number | null): number | null {
 export function useStablePitch(
   reading: PitchReading | null,
   frame: number,
+  clear = false,
 ): PitchReading | null {
   const state = useRef<PitchStability & { key: string }>({
     shown: null,
     pending: null,
     key: "",
   });
-  const key = `${frame}:${reading == null ? "silent" : "pitch"}`;
+  const key = clear
+    ? `${frame}:clear`
+    : `${frame}:${reading == null ? "silent" : "pitch"}`;
   if (state.current.key !== key) {
-    state.current = { ...stabilizePitch(state.current, reading), key };
+    state.current = {
+      ...(clear ? clearPitchStability() : stabilizePitch(state.current, reading)),
+      key,
+    };
   }
   return state.current.shown;
 }

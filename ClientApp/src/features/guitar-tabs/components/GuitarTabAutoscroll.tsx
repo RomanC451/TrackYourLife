@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Minus, MoreHorizontal, Pause, Play, Plus, RotateCcw } from "lucide-react";
+import { MoreHorizontal, Pause, Play, RotateCcw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -8,6 +8,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 import {
   resetAutoscrollAndVideo,
@@ -17,6 +23,7 @@ import {
   useAutoscrollPlaying,
 } from "../lib/playbackSession";
 import { getKnownVideoDuration } from "../lib/videoDuration";
+import PracticeStepper from "./PracticeStepper";
 
 const minSpeed = 0.1;
 const maxSpeed = 20;
@@ -181,116 +188,107 @@ function GuitarTabAutoscroll({
     };
   }, [playing]);
 
+  return (
+    <TooltipProvider delayDuration={400}>
+      <div className="inline-flex h-8 shrink-0 overflow-hidden rounded-lg border border-yellow-500/25">
+        <Button
+          type="button"
+          size="sm"
+          variant="default"
+          className={
+            playing
+              ? "h-full rounded-none bg-yellow-400 px-3 text-black shadow-none hover:bg-yellow-500"
+              : "h-full rounded-none bg-yellow-400/85 px-3 text-black shadow-none hover:bg-yellow-400"
+          }
+          aria-pressed={playing}
+          data-autoscroll-toggle=""
+          onClick={() => toggleAutoscrollControl()}
+        >
+          {playing ? <Pause /> : <Play />}
+          {playing ? "Pause" : "Autoscroll"}
+        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              size="icon"
+              variant="secondary"
+              className="size-8 shrink-0 rounded-none border-l border-yellow-500/30 bg-yellow-400/15 text-foreground hover:bg-yellow-400/25"
+              aria-label="Reset"
+              onClick={() => resetAutoscrollAndVideo()}
+            >
+              <RotateCcw />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Reset scroll and video</TooltipContent>
+        </Tooltip>
+      </div>
+    </TooltipProvider>
+  );
+}
+
+function GuitarTabSpeed({
+  speed,
+  onSpeedChange,
+}: {
+  speed: number;
+  onSpeedChange: (speed: number) => void;
+}) {
+  const adjustSpeed = (direction: -1 | 1) => {
+    onSpeedChange(changeAutoscrollSpeed(speed, direction));
+  };
+
   const recalculateSpeed = () => {
     const next = speedForCurrentSheet();
     if (next == null) {
       return;
     }
 
-    applySpeed(next);
-  };
-
-  const adjustSpeed = (direction: -1 | 1) => {
-    applySpeed((current) => changeAutoscrollSpeed(current, direction));
+    onSpeedChange(next);
   };
 
   return (
-    <>
-      <div className="flex flex-wrap items-center gap-2">
-      <Button
-        type="button"
-        size="sm"
-        variant="default"
-        className={
-          playing
-            ? "bg-yellow-400 text-black shadow hover:bg-yellow-500"
-            : "bg-yellow-400/70 text-black shadow hover:bg-yellow-400"
-        }
-        aria-pressed={playing}
-        data-autoscroll-toggle=""
-        onClick={() => toggleAutoscrollControl()}
-      >
-        {playing ? <Pause /> : <Play />}
-        {playing ? "Pause" : "Autoscroll"}
-      </Button>
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        onClick={() => resetAutoscrollAndVideo()}
-      >
-        <RotateCcw />
-        Reset
-      </Button>
-      <div
-        role="spinbutton"
-        aria-label="Speed"
-        aria-valuemin={minSpeed}
-        aria-valuemax={maxSpeed}
-        aria-valuenow={speed}
-        aria-valuetext={speed.toFixed(1)}
-        tabIndex={0}
-        data-autoscroll-speed=""
-        className="flex items-center gap-1"
-        onKeyDown={(event) => {
-          if (event.key === "ArrowUp" || event.key === "ArrowRight") {
-            event.preventDefault();
-            adjustSpeed(1);
-          }
-          if (event.key === "ArrowDown" || event.key === "ArrowLeft") {
-            event.preventDefault();
-            adjustSpeed(-1);
-          }
-        }}
-      >
-        <span className="text-sm text-muted-foreground">Speed</span>
-        <Button
-          type="button"
-          size="icon"
-          variant="outline"
-          className="size-8"
-          aria-label="Decrease speed"
-          disabled={speed <= minSpeed}
-          onClick={() => adjustSpeed(-1)}
-        >
-          <Minus />
-        </Button>
-        <span className="min-w-8 text-center text-sm tabular-nums">{speed.toFixed(1)}</span>
-        <Button
-          type="button"
-          size="icon"
-          variant="outline"
-          className="size-8"
-          aria-label="Increase speed"
-          disabled={speed >= maxSpeed}
-          onClick={() => adjustSpeed(1)}
-        >
-          <Plus />
-        </Button>
-      </div>
-      </div>
-      <div className="order-last">
-        <DropdownMenu modal={false}>
-          <DropdownMenuTrigger asChild>
-            <Button
-              type="button"
-              size="icon"
-              variant="outline"
-              className="size-8"
-              aria-label="More"
-            >
-              <MoreHorizontal />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={recalculateSpeed}>
-              Recalculate speed
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    </>
+    <PracticeStepper
+      label="Speed"
+      value={speed}
+      valueText={speed.toFixed(1)}
+      min={minSpeed}
+      max={maxSpeed}
+      onDecrease={() => adjustSpeed(-1)}
+      onIncrease={() => adjustSpeed(1)}
+      decreaseLabel="Decrease speed"
+      increaseLabel="Increase speed"
+      data-autoscroll-speed=""
+      trailing={
+        <TooltipProvider delayDuration={400}>
+          <DropdownMenu modal={false}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    className="size-8 shrink-0 rounded-none border-l border-border/60"
+                    aria-label="More"
+                  >
+                    <MoreHorizontal />
+                  </Button>
+                </DropdownMenuTrigger>
+              </TooltipTrigger>
+              <TooltipContent>More speed options</TooltipContent>
+            </Tooltip>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={recalculateSpeed}>
+                Recalculate speed
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </TooltipProvider>
+      }
+    />
   );
 }
 
+export { GuitarTabSpeed };
 export default GuitarTabAutoscroll;

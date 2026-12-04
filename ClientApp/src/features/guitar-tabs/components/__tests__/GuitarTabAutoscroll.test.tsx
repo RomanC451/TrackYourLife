@@ -1,14 +1,26 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { resetGuitarTabPlaybackSettings, setGuitarTabPlaybackSettings } from "../../lib/playbackSettings";
 import { resetPlaybackSession } from "../../lib/playbackSession";
 import { playerCommandType, playerResetType } from "../../lib/youtubePlayerBridge";
 import GuitarTabAutoscroll, {
+  GuitarTabSpeed,
   autoscrollSpeedForSheet,
   changeAutoscrollSpeed,
 } from "../GuitarTabAutoscroll";
 import { setKnownVideoDuration } from "../../lib/videoDuration";
+
+function AutoscrollHarness() {
+  const [speed, setSpeed] = useState(0.2);
+  return (
+    <>
+      <GuitarTabAutoscroll speed={speed} onSpeedChange={setSpeed} />
+      <GuitarTabSpeed speed={speed} onSpeedChange={setSpeed} />
+    </>
+  );
+}
 
 describe("changeAutoscrollSpeed", () => {
   it("steps between 0.1 and 20", () => {
@@ -56,7 +68,7 @@ describe("GuitarTabAutoscroll", () => {
   });
 
   it("jumps to the autoscroll button when starting above it", () => {
-    render(<GuitarTabAutoscroll />);
+    render(<AutoscrollHarness />);
     const button = screen.getByRole("button", { name: "Autoscroll" });
     const scroller = installScroller(40);
     button.getBoundingClientRect = () =>
@@ -68,7 +80,7 @@ describe("GuitarTabAutoscroll", () => {
   });
 
   it("keeps the current position when the page is already past the autoscroll button", () => {
-    render(<GuitarTabAutoscroll />);
+    render(<AutoscrollHarness />);
     const button = screen.getByRole("button", { name: "Autoscroll" });
     const scroller = installScroller(500);
     button.getBoundingClientRect = () =>
@@ -80,7 +92,7 @@ describe("GuitarTabAutoscroll", () => {
   });
 
   it("keeps the current speed when autoscroll starts or resets", () => {
-    render(<GuitarTabAutoscroll />);
+    render(<AutoscrollHarness />);
     installScroller(0);
     Object.defineProperty(document.documentElement, "scrollHeight", {
       configurable: true,
@@ -106,7 +118,7 @@ describe("GuitarTabAutoscroll", () => {
   });
 
   it("recalculates the speed from the menu", () => {
-    render(<GuitarTabAutoscroll />);
+    render(<AutoscrollHarness />);
     installScroller(0);
     Object.defineProperty(document.documentElement, "scrollHeight", {
       configurable: true,
@@ -129,7 +141,7 @@ describe("GuitarTabAutoscroll", () => {
   });
 
   it("starts and pauses scrolling", () => {
-    render(<GuitarTabAutoscroll />);
+    render(<AutoscrollHarness />);
 
     fireEvent.click(screen.getByRole("button", { name: "Autoscroll" }));
     expect(screen.getByRole("button", { name: "Pause" })).toHaveAttribute(
@@ -145,7 +157,7 @@ describe("GuitarTabAutoscroll", () => {
   });
 
   it("toggles autoscroll with the space bar", () => {
-    render(<GuitarTabAutoscroll />);
+    render(<AutoscrollHarness />);
 
     fireEvent.keyDown(window, { code: "Space", key: " " });
     expect(screen.getByRole("button", { name: "Pause" })).toHaveAttribute(
@@ -167,7 +179,7 @@ describe("GuitarTabAutoscroll", () => {
     };
     window.addEventListener(playerCommandType, onCommand);
 
-    render(<GuitarTabAutoscroll />);
+    render(<AutoscrollHarness />);
     fireEvent.keyDown(window, { code: "Space", key: " " });
 
     expect(commands).toEqual([true]);
@@ -182,7 +194,7 @@ describe("GuitarTabAutoscroll", () => {
     };
     window.addEventListener(playerCommandType, onCommand);
 
-    render(<GuitarTabAutoscroll />);
+    render(<AutoscrollHarness />);
     fireEvent.keyDown(window, { code: "Space", key: " " });
 
     expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
@@ -209,7 +221,7 @@ describe("GuitarTabAutoscroll", () => {
   });
 
   it("changes the speed with the arrow keys", () => {
-    render(<GuitarTabAutoscroll />);
+    render(<AutoscrollHarness />);
 
     fireEvent.keyDown(window, { code: "ArrowUp", key: "ArrowUp" });
     expect(screen.getByRole("spinbutton", { name: "Speed" })).toHaveAttribute(
@@ -228,7 +240,7 @@ describe("GuitarTabAutoscroll", () => {
     render(
       <>
         <input aria-label="Note" />
-        <GuitarTabAutoscroll />
+        <AutoscrollHarness />
       </>,
     );
 
@@ -249,7 +261,7 @@ describe("GuitarTabAutoscroll", () => {
       resets += 1;
     };
     window.addEventListener(playerResetType, onReset);
-    render(<GuitarTabAutoscroll />);
+    render(<AutoscrollHarness />);
 
     fireEvent.click(screen.getByRole("button", { name: "Autoscroll" }));
     fireEvent.click(screen.getByRole("button", { name: "Reset" }));
@@ -263,7 +275,7 @@ describe("GuitarTabAutoscroll", () => {
   });
 
   it("changes the speed with the plus and minus buttons", () => {
-    render(<GuitarTabAutoscroll />);
+    render(<AutoscrollHarness />);
 
     expect(screen.getByRole("spinbutton", { name: "Speed" })).toHaveAttribute(
       "aria-valuenow",

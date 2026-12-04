@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { MonitorSmartphone } from "lucide-react";
 import { useLocalStorage } from "usehooks-ts";
 import { v4 as uuidv4 } from "uuid";
 
@@ -15,12 +16,23 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 import type { GuitarTabDeviceSettings } from "../api/guitarTabsApi";
 import {
@@ -66,6 +78,7 @@ function GuitarTabDeviceSettingsBar({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [saved, setSaved] = useState<GuitarTabDeviceSettings | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const initialized = useRef(false);
   const onApplyRef = useRef(onApply);
   onApplyRef.current = onApply;
@@ -76,6 +89,7 @@ function GuitarTabDeviceSettingsBar({
   const selected = devices.find((device) => device.deviceId === selectedId);
   const currentDeviceSaved = devices.some((device) => device.deviceId === deviceId);
   const dirty = !sameSettings(saved ?? defaultSettings, current);
+  const triggerLabel = selected?.name ?? "Device";
 
   useEffect(() => {
     if (!devicesQuery.isSuccess || initialized.current) {
@@ -135,54 +149,121 @@ function GuitarTabDeviceSettingsBar({
     setDialogOpen(false);
   };
 
+  const saveLabel = selectedId ? "Save settings" : "Save device";
+
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Label htmlFor="guitar-tab-device">Device</Label>
-      <Select
-        value={selectedId ?? "unset"}
-        onValueChange={selectDevice}
-        disabled={devices.length === 0}
-      >
-        <SelectTrigger id="guitar-tab-device" className="w-56" aria-label="Device">
-          <SelectValue placeholder="Select a device">{selected?.name}</SelectValue>
-        </SelectTrigger>
-        <SelectContent>
-          {devices.map((device) => (
-            <SelectItem key={device.deviceId} value={device.deviceId}>
-              {device.name}
-              {device.deviceId === deviceId ? " · this device" : ""}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      {devicesQuery.isFetched && !currentDeviceSaved && (
-        <Button type="button" variant="outline" onClick={() => setDialogOpen(true)}>
-          New device
+    <div className="flex shrink-0 items-center gap-2">
+      {dirty && (
+        <Button
+          type="button"
+          size="sm"
+          className="h-8"
+          onClick={() => void save()}
+          disabled={updateSettings.isPending || createDevice.isPending}
+        >
+          {saveLabel}
         </Button>
       )}
-      {dirty && (
-        <>
-          <Button
-            type="button"
-            onClick={() => void save()}
-            disabled={updateSettings.isPending || createDevice.isPending}
-          >
-            Save settings
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onApply(saved ?? defaultSettings)}
-          >
-            Reset settings
-          </Button>
-        </>
-      )}
-      {selected && selected.deviceId !== deviceId && (
-        <p className="text-sm text-muted-foreground">
-          These settings are saved for {selected.name}.
-        </p>
-      )}
+      <TooltipProvider delayDuration={400}>
+        <Popover open={open} onOpenChange={setOpen}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <PopoverTrigger asChild>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  aria-label="Device"
+                  className="relative h-8 gap-1.5 border-border/70 bg-muted/45 px-2.5"
+                >
+                  <MonitorSmartphone className="size-4 shrink-0" />
+                  <span className="text-xs">{triggerLabel}</span>
+                  {dirty ? (
+                    <span
+                      className="size-1.5 rounded-full bg-primary"
+                      aria-hidden
+                    />
+                  ) : null}
+                </Button>
+              </PopoverTrigger>
+            </TooltipTrigger>
+            <TooltipContent>Device speed and transpose presets</TooltipContent>
+          </Tooltip>
+        <PopoverContent align="end" className="w-80 space-y-4">
+          <div className="space-y-1">
+            <p className="text-sm font-medium">Device settings</p>
+            <p className="text-xs text-muted-foreground">
+              Speed, transpose, and flats are saved per device.
+            </p>
+          </div>
+          {devices.length > 0 ? (
+            <div className="space-y-2">
+              <Label htmlFor="guitar-tab-device">Device</Label>
+              <Select
+                value={selectedId ?? "unset"}
+                onValueChange={selectDevice}
+              >
+                <SelectTrigger id="guitar-tab-device" aria-label="Device">
+                  <SelectValue placeholder="Select a device">
+                    {selected?.name}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {devices.map((device) => (
+                    <SelectItem key={device.deviceId} value={device.deviceId}>
+                      {device.name}
+                      {device.deviceId === deviceId ? " · this device" : ""}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              No devices yet. Save this browser as a device to keep your speed
+              and transpose.
+            </p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {devicesQuery.isFetched && !currentDeviceSaved && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setDialogOpen(true)}
+              >
+                New device
+              </Button>
+            )}
+            {dirty && (
+              <>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => void save()}
+                  disabled={updateSettings.isPending || createDevice.isPending}
+                >
+                  {saveLabel}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => onApply(saved ?? defaultSettings)}
+                >
+                  Reset settings
+                </Button>
+              </>
+            )}
+          </div>
+          {selected && selected.deviceId !== deviceId && (
+            <p className="text-xs text-muted-foreground">
+              Using settings from {selected.name}.
+            </p>
+          )}
+        </PopoverContent>
+        </Popover>
+      </TooltipProvider>
       {dialogOpen && (
         <NewDeviceDialog
           pending={createDevice.isPending}

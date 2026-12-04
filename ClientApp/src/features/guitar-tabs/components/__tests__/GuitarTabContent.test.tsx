@@ -1,10 +1,41 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createQueryClientWrapper } from "@/test/queryClientWrapper";
 
 import { getGuitarTabDevices, type GuitarTabContent } from "../../api/guitarTabsApi";
 import GuitarTabContentView from "../GuitarTabContent";
+
+class ResizeObserverMock {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+vi.stubGlobal("ResizeObserver", ResizeObserverMock);
+
+vi.mock("@/contexts/AppGeneralContextProvider", () => ({
+  useAppGeneralStateContext: () => ({
+    screenSize: { width: 1400 },
+    queryToolsRef: { current: null },
+    routerToolsRef: { current: null },
+  }),
+}));
+
+vi.mock("../../hooks/useTunerMicrophone", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../hooks/useTunerMicrophone")
+  >("../../hooks/useTunerMicrophone");
+  return {
+    ...actual,
+    useTunerMicrophone: () => ({
+      status: "listening",
+      pitchHz: null,
+      pitchFrame: 0,
+      request: vi.fn(),
+    }),
+  };
+});
 
 vi.mock("../../api/guitarTabsApi", async () => {
   const actual = await vi.importActual<typeof import("../../api/guitarTabsApi")>(
@@ -70,8 +101,11 @@ describe("GuitarTabContentView", () => {
 
     expect(screen.getByRole("heading", { name: "Viu" })).toBeInTheDocument();
     expect(screen.getByText(/Bosquito/)).toBeInTheDocument();
+    expect(screen.getByText("Key F#m")).toBeInTheDocument();
+    expect(screen.getByText("Capo 2")).toBeInTheDocument();
+    expect(screen.getByText("E A D G B E")).toBeInTheDocument();
     expect(
-      screen.getByText("Key F#m · Capo 2 · Tuning E A D G B E"),
+      screen.getByRole("button", { name: "Tune to E A D G B E" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Intro")).toBeInTheDocument();
     expect(screen.getByText("Verse 1")).toBeInTheDocument();
@@ -105,25 +139,33 @@ describe("GuitarTabContentView", () => {
       wrapper: createQueryClientWrapper(),
     });
 
-    expect(await screen.findByRole("combobox", { name: "Device" })).toHaveTextContent(
-      "Laptop",
-    );
+    const deviceButton = await screen.findByRole("button", { name: "Device" });
+    await waitFor(() => {
+      expect(deviceButton).toHaveTextContent("Laptop");
+    });
     expect(screen.queryByRole("button", { name: "Save settings" })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Increase speed" }));
 
-    expect(screen.getByRole("button", { name: "Save settings" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Save settings" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("spinbutton", { name: "Speed" })).toHaveAttribute(
       "aria-valuenow",
       "0.3",
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Reset settings" }));
+    fireEvent.click(screen.getByRole("button", { name: "Device" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Reset settings" }),
+    );
 
     expect(screen.getByRole("spinbutton", { name: "Speed" })).toHaveAttribute(
       "aria-valuenow",
       "0.2",
     );
-    expect(screen.queryByRole("button", { name: "Save settings" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Save settings" }),
+    ).not.toBeInTheDocument();
   });
 });

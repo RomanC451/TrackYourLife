@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ChevronDown } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -10,19 +10,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useCustomQuery } from "@/hooks/useCustomQuery";
 
 import type { GuitarTabContent } from "../api/guitarTabsApi";
 import { applyRemoteVideoState } from "../lib/playbackSession";
+import {
+  setGuitarTabPlaybackSettings,
+  useGuitarTabPlaybackSettings,
+} from "../lib/playbackSettings";
+import { rememberVideoDuration } from "../lib/videoDuration";
 import {
   listenToPlayer,
   playerCommandType,
@@ -32,14 +29,26 @@ import {
   postPlayerReset,
   readRemotePlaying,
 } from "../lib/youtubePlayerBridge";
-import {
-  setGuitarTabPlaybackSettings,
-  useGuitarTabPlaybackSettings,
-} from "../lib/playbackSettings";
-import { rememberVideoDuration } from "../lib/videoDuration";
 import { youtubePlayerSrc, youtubeVideoId } from "../lib/youtubeUrl";
 import { useSetGuitarTabYoutubeMutation } from "../mutations/useSavedGuitarTabMutations";
 import { guitarTabsQueryOptions } from "../queries/guitarTabsQueries";
+
+export function GuitarTabSyncAudioControl() {
+  const settings = useGuitarTabPlaybackSettings();
+
+  return (
+    <label className="flex items-center gap-2 text-sm text-muted-foreground">
+      <Checkbox
+        checked={settings.syncVideo}
+        onCheckedChange={(checked) =>
+          setGuitarTabPlaybackSettings({ syncVideo: checked === true })
+        }
+        aria-label="Sync audio"
+      />
+      Sync scroll
+    </label>
+  );
+}
 
 export function GuitarTabYoutubePlayer({
   songName,
@@ -114,9 +123,9 @@ export function GuitarTabYoutubePlayer({
     rememberVideoDuration(youtubeVideoId(activeUrl));
   }, [activeUrl]);
 
-  return (
-    <section className="flex flex-col gap-3" aria-label="Song player">
-      {embedUrl ? (
+  if (embedUrl) {
+    return (
+      <div className="space-y-2">
         <iframe
           ref={frameRef}
           src={embedUrl}
@@ -126,27 +135,36 @@ export function GuitarTabYoutubePlayer({
               listenToPlayer(event.currentTarget);
             }
           }}
-          className="aspect-video w-full overflow-hidden rounded-md"
+          className="aspect-video w-full overflow-hidden rounded-lg bg-muted"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           referrerPolicy="strict-origin-when-cross-origin"
           allowFullScreen
         />
-      ) : canSaveVideo ? (
+        {!savedUrl && suggestedUrl && (
+          <p className="text-xs text-muted-foreground">
+            Playing the video linked on the tab.
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  if (canSaveVideo) {
+    return (
+      <div className="rounded-lg bg-muted/35 px-4 py-8 text-center">
         <p className="text-sm text-muted-foreground">
-          This tab has no YouTube video. Paste a link to play the song while you
-          read.
+          No video yet. Add a YouTube link to play along.
         </p>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          Add this song to Favorites or a playlist to save a video.
-        </p>
-      )}
-      {embedUrl && !savedUrl && suggestedUrl && (
-        <p className="text-sm text-muted-foreground">
-          Playing the video linked on the tab.
-        </p>
-      )}
-    </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-lg bg-muted/35 px-4 py-8 text-center">
+      <p className="text-sm text-muted-foreground">
+        Favorite or playlist this song to attach audio.
+      </p>
+    </div>
   );
 }
 
@@ -195,8 +213,6 @@ export function GuitarTabAudioButton({
     setEditing(false);
   };
 
-  const settings = useGuitarTabPlaybackSettings();
-
   const editor = (
     <Dialog open={editing} onOpenChange={setEditing}>
       <DialogContent>
@@ -238,6 +254,7 @@ export function GuitarTabAudioButton({
       <>
         <Button
           type="button"
+          size="sm"
           variant="outline"
           disabled={pending}
           onClick={openEditor}
@@ -251,40 +268,24 @@ export function GuitarTabAudioButton({
 
   return (
     <>
-      <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild>
-          <Button type="button" variant="outline" disabled={pending}>
-            Audio
-            <ChevronDown />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuCheckboxItem
-            checked={settings.syncVideo}
-            onCheckedChange={(checked) =>
-              setGuitarTabPlaybackSettings({ syncVideo: checked === true })
-            }
-          >
-            Sync audio
-          </DropdownMenuCheckboxItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            onSelect={() => {
-              window.setTimeout(openEditor, 0);
-            }}
-          >
-            Edit audio
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={() => {
-              setEditing(false);
-              onSave(null);
-            }}
-          >
-            Remove audio
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        disabled={pending}
+        onClick={openEditor}
+      >
+        Edit audio
+      </Button>
+      <Button
+        type="button"
+        size="sm"
+        variant="ghost"
+        disabled={pending}
+        onClick={() => onSave(null)}
+      >
+        Remove
+      </Button>
       {editor}
     </>
   );
@@ -330,15 +331,31 @@ function GuitarTabYoutube({ tab }: { tab: GuitarTabContent }) {
   const canSaveVideo = Boolean(
     library && (library.isFavorite || library.playlistIds.length > 0),
   );
+  const suggestedUrl = tab.youtubeUrl;
+  const savedUrl = library?.youtubeUrl ?? null;
+  const hasVideo = Boolean(savedUrl ?? suggestedUrl);
 
   return (
-    <GuitarTabYoutubePlayer
-      songName={tab.songName}
-      artistName={tab.artistName}
-      suggestedUrl={tab.youtubeUrl}
-      savedUrl={library?.youtubeUrl ?? null}
-      canSaveVideo={canSaveVideo}
-    />
+    <section
+      className="overflow-hidden rounded-xl bg-muted/35"
+      aria-label="Song audio"
+    >
+      <div className="space-y-3 p-3">
+        <GuitarTabYoutubePlayer
+          songName={tab.songName}
+          artistName={tab.artistName}
+          suggestedUrl={suggestedUrl}
+          savedUrl={savedUrl}
+          canSaveVideo={canSaveVideo}
+        />
+        {(canSaveVideo || hasVideo) && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border/40 pt-3">
+            <GuitarTabAudioActions tab={tab} />
+            {hasVideo ? <GuitarTabSyncAudioControl /> : null}
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 

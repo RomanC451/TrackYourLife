@@ -55,7 +55,7 @@ async function flushPluckStart() {
   });
 }
 
-import { resetTunerLibrary } from "../../lib/customTunings";
+import { getTunerLibrary, resetTunerLibrary } from "../../lib/customTunings";
 import GuitarTuner from "../GuitarTuner";
 
 describe("GuitarTuner", () => {
@@ -180,6 +180,55 @@ describe("GuitarTuner", () => {
     );
   });
 
+  it("keeps the note through silence, then clears when listening stops", () => {
+    const view = render(<GuitarTuner />);
+    hear(view.rerender, frequencyFromMidi(45));
+
+    expect(screen.getByTestId("tuner-note")).toHaveTextContent("A");
+    expect(screen.getByTestId("tuner-cents")).toHaveTextContent("0");
+
+    hear(view.rerender, null, 1);
+
+    expect(screen.getByTestId("tuner-note")).toHaveTextContent("A");
+    expect(screen.getByTestId("tuner-cents")).toHaveTextContent("0");
+
+    microphone.status = "denied";
+    hear(view.rerender, null, 1);
+
+    expect(screen.getByTestId("tuner-note")).toHaveTextContent("—");
+    expect(screen.getByTestId("tuner-cents")).toHaveTextContent("");
+  });
+
+  it("opens on the tab tuning when notes are provided", () => {
+    render(
+      <GuitarTuner tabTuningNotes="D A D G B E" tabTuningName="Drop D" />,
+    );
+
+    expect(screen.getByRole("combobox")).toHaveTextContent("Drop D");
+    expect(screen.getByRole("button", { name: "D, string 1" })).toBeInTheDocument();
+  });
+
+  it("locks compact mode to tab notes without a tuning selector", () => {
+    render(
+      <GuitarTuner
+        tabTuningNotes="C# F# B E G# C#"
+        tabTuningName="C# Tuning"
+        compact
+      />,
+    );
+
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "C#, string 1" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "F#, string 2" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "New tuning" }),
+    ).not.toBeInTheDocument();
+    expect(getTunerLibrary()).toEqual({
+      customTunings: [],
+      selectedId: "standard",
+    });
+  });
+
   it("idles the meter while the reference pluck is playing", async () => {
     let finishPluck = () => {};
     pluck.play.mockImplementation(() => ({
@@ -231,7 +280,7 @@ describe("GuitarTuner", () => {
     ).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open on localhost" })).toHaveAttribute(
       "href",
-      expect.stringMatching(/^http:\/\/127\.0\.0\.1(:\d+)?\//),
+      expect.stringMatching(/^http:\/\/127\.0\.0\.1(:\d+)?\/guitar-tabs\/tuner$/),
     );
   });
 
