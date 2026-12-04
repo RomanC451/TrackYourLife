@@ -55,7 +55,7 @@ async function flushPluckStart() {
   });
 }
 
-import { resetTunerLibrary } from "../../lib/customTunings";
+import { getTunerLibrary, resetTunerLibrary } from "../../lib/customTunings";
 import GuitarTuner from "../GuitarTuner";
 
 describe("GuitarTuner", () => {
@@ -224,6 +224,10 @@ describe("GuitarTuner", () => {
       screen.queryByRole("button", { name: "New tuning" }),
     ).not.toBeInTheDocument();
     expect(screen.getByRole("combobox")).toHaveTextContent(/this tab/);
+    expect(getTunerLibrary()).toEqual({
+      customTunings: [],
+      selectedId: "standard",
+    });
   });
 
   it("idles the meter while the reference pluck is playing", async () => {
@@ -277,7 +281,7 @@ describe("GuitarTuner", () => {
     ).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open on localhost" })).toHaveAttribute(
       "href",
-      expect.stringMatching(/^http:\/\/127\.0\.0\.1(:\d+)?\//),
+      expect.stringMatching(/^http:\/\/127\.0\.0\.1(:\d+)?\/guitar-tabs\/tuner$/),
     );
   });
 

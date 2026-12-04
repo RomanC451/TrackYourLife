@@ -206,15 +206,29 @@ function GuitarTuner({
               </>
             ) : null}
             {presets
-              .filter((option) => !option.custom)
+              .filter(
+                (option) =>
+                  !option.custom &&
+                  !(useTabTuning && tabPreset?.id === option.id),
+              )
               .map((option) => (
                 <SelectItem key={option.id} value={option.id}>
                   {option.name}
                 </SelectItem>
               ))}
-            {presets.some((option) => option.custom) ? <SelectSeparator /> : null}
+            {presets.some(
+              (option) =>
+                option.custom &&
+                !(useTabTuning && tabPreset?.id === option.id),
+            ) ? (
+              <SelectSeparator />
+            ) : null}
             {presets
-              .filter((option) => option.custom)
+              .filter(
+                (option) =>
+                  option.custom &&
+                  !(useTabTuning && tabPreset?.id === option.id),
+              )
               .map((option) => (
                 <SelectItem key={option.id} value={option.id}>
                   {option.name}
@@ -324,7 +338,14 @@ function GuitarTuner({
               You can still play each string.
             </p>
             <Button asChild variant="outline">
-              <a href={localhostTunerHref(window.location)}>Open on localhost</a>
+              <a
+                href={localhostTunerHref(
+                  window.location,
+                  "/guitar-tabs/tuner",
+                )}
+              >
+                Open on localhost
+              </a>
             </Button>
           </div>
         )}

@@ -101,19 +101,19 @@ _Avoid_: chromatic, auto-detect all notes
 
 ### String
 
-One of the six open-string positions on the **Guitar Tuner**, ordered from low to high and shown in one row with the low string on the left. Each is labeled with its note name and no octave number. Its pitch comes from the **Selected Tuning**.
+One of the six open-string positions on the **Guitar Tuner**, ordered from low to high and shown in one row with the low string on the left. Each is labeled with its note name and no octave number. Its pitch comes from the **Selected Tuning**, or from **Tab Tuning** while the tab's Tune dialog is open on those strings.
 
 _Avoid_: note, pitch
 
 ### Locked string
 
-The **String** the meter judges exclusively. Tapping a string locks it and plays that pitch once. Tapping it again plays the pitch again and stays locked. Tapping another string moves the lock and plays that pitch. Changing the **Selected Tuning** keeps the same **String**, updates its pitch, and does not play a **Reference pluck**. The locked string stays highlighted until **Auto**, including while no note is playing.
+The **String** the meter judges exclusively. Tapping a string locks it and plays that pitch once. Tapping it again plays the pitch again and stays locked. Tapping another string moves the lock and plays that pitch. Changing the judged tuning keeps the same **String**, updates its pitch, and does not play a **Reference pluck**. The locked string stays highlighted until **Auto**, including while no note is playing.
 
 _Avoid_: manual mode
 
 ### Reference pluck
 
-A synthesized string tone, about one and a half seconds, of one pitch in the **Selected Tuning**. A string tap plays it, and the meter idles until it ends.
+A synthesized string tone, about one and a half seconds, of one pitch in the judged tuning. A string tap plays it, and the meter idles until it ends.
 
 _Avoid_: drone, sine, sample
 
