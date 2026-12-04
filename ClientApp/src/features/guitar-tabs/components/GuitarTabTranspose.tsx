@@ -20,7 +20,7 @@ function GuitarTabTranspose({
   };
 
   return (
-    <div className="flex items-center gap-1" data-transpose="">
+    <div className="flex shrink-0 items-center gap-1" data-transpose="">
       <div
         role="spinbutton"
         aria-label="Transpose"
@@ -51,7 +51,9 @@ function GuitarTabTranspose({
         >
           <Minus />
         </Button>
-        <span className="w-14 text-center text-sm tabular-nums">Tr. {semitones}</span>
+        <span className="w-11 text-center text-sm tabular-nums @[36rem]/practice:w-14">
+          Tr. {semitones}
+        </span>
         <Button
           type="button"
           size="icon"

@@ -1,8 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ScrollBar } from "@/components/ui/scroll-area";
+import { cn } from "@/lib/utils";
 
 import type { GuitarTabChord, GuitarTabChordShape, GuitarTabContent } from "../api/guitarTabsApi";
 import {
@@ -18,6 +21,27 @@ import GuitarTabAutoscroll from "./GuitarTabAutoscroll";
 import GuitarTabDeviceSettingsBar from "./GuitarTabDeviceSettings";
 import GuitarTabTranspose from "./GuitarTabTranspose";
 import GuitarTunerDialog from "./GuitarTunerDialog";
+
+function HorizontalScroll({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <ScrollAreaPrimitive.Root
+      type="auto"
+      className={cn("relative w-full min-w-0 overflow-hidden", className)}
+    >
+      <ScrollAreaPrimitive.Viewport className="w-full max-w-full min-w-0 rounded-[inherit] [&>div]:block!">
+        {children}
+      </ScrollAreaPrimitive.Viewport>
+      <ScrollBar orientation="horizontal" className="px-3" />
+      <ScrollAreaPrimitive.Corner />
+    </ScrollAreaPrimitive.Root>
+  );
+}
 
 const stringGap = 12;
 const fretGap = 16;
@@ -37,11 +61,11 @@ function ChordDiagram({ chord }: { chord: GuitarTabChord }) {
   }
 
   return (
-    <figure className="flex w-[5.5rem] flex-col items-center gap-1 sm:w-auto">
+    <figure className="flex shrink-0 flex-col items-center gap-1">
       <figcaption className="text-sm font-medium">{chord.name}</figcaption>
       <ChordShape shape={shape} />
       {count > 1 && (
-        <div className="flex items-center gap-0.5">
+        <div className="flex items-center gap-1">
           <Button
             type="button"
             size="icon"
@@ -52,8 +76,8 @@ function ChordDiagram({ chord }: { chord: GuitarTabChord }) {
           >
             <ChevronLeft />
           </Button>
-          <span className="min-w-10 text-center text-[11px] tabular-nums text-muted-foreground sm:min-w-12 sm:text-xs">
-            {current + 1}/{count}
+          <span className="min-w-12 text-center text-xs tabular-nums text-muted-foreground">
+            {current + 1} of {count}
           </span>
           <Button
             type="button"
@@ -397,22 +421,22 @@ function GuitarTabContentView({
       <div className="grid items-start gap-5 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="order-2 flex min-w-0 flex-col gap-4 sm:gap-6 lg:order-1">
           {chords.length > 0 && (
-            <div className="rounded-xl bg-muted/35 px-2 py-3 sm:px-4">
-              <div className="grid grid-cols-2 justify-items-center gap-3 sm:flex sm:flex-wrap sm:justify-start sm:gap-5">
+            <HorizontalScroll className="rounded-xl bg-muted/35">
+              <div className="flex w-max items-start gap-5 px-3 py-3 pb-4 sm:px-4">
                 {chords.map((chord, index) => (
                   <ChordDiagram key={`${chord.name}-${index}`} chord={chord} />
                 ))}
               </div>
-            </div>
+            </HorizontalScroll>
           )}
 
           <div
-            className="sticky top-0 z-10 rounded-xl border border-border/60 bg-background/90 px-2 py-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:px-3"
+            className="@container/practice sticky top-0 z-10 rounded-xl border border-border/60 bg-background/90 px-2 py-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:px-3"
             aria-label="Practice controls"
           >
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-2 @[36rem]/practice:gap-x-3">
               <GuitarTabAutoscroll speed={speed} onSpeedChange={setSpeed} />
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <GuitarTabTranspose
                   semitones={semitones}
                   useFlats={useFlats}

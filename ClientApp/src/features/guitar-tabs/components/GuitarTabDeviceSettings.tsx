@@ -146,7 +146,7 @@ function GuitarTabDeviceSettingsBar({
   const saveLabel = selectedId ? "Save settings" : "Save device";
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex shrink-0 items-center gap-2">
       {dirty && (
         <Button
           type="button"
@@ -167,7 +167,9 @@ function GuitarTabDeviceSettingsBar({
             className="gap-2"
           >
             <MonitorSmartphone className="size-4" />
-            <span className="max-w-20 truncate sm:max-w-28">{triggerLabel}</span>
+            <span className="hidden max-w-24 truncate @[42rem]/practice:inline">
+              {triggerLabel}
+            </span>
             {dirty ? (
               <span className="size-1.5 rounded-full bg-primary" aria-hidden />
             ) : null}

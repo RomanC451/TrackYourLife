@@ -195,15 +195,15 @@ function GuitarTabAutoscroll({
   };
 
   return (
-    <div className="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto sm:gap-2">
+    <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
       <Button
         type="button"
         size="sm"
         variant="default"
         className={
           playing
-            ? "shrink-0 bg-yellow-400 text-black shadow hover:bg-yellow-500"
-            : "shrink-0 bg-yellow-400/70 text-black shadow hover:bg-yellow-400"
+            ? "bg-yellow-400 text-black shadow hover:bg-yellow-500"
+            : "bg-yellow-400/70 text-black shadow hover:bg-yellow-400"
         }
         aria-pressed={playing}
         data-autoscroll-toggle=""
@@ -216,11 +216,11 @@ function GuitarTabAutoscroll({
         type="button"
         size="sm"
         variant="outline"
-        className="shrink-0"
+        aria-label="Reset"
         onClick={() => resetAutoscrollAndVideo()}
       >
         <RotateCcw />
-        Reset
+        <span className="hidden @[34rem]/practice:inline">Reset</span>
       </Button>
       <div
         role="spinbutton"
@@ -231,7 +231,7 @@ function GuitarTabAutoscroll({
         aria-valuetext={speed.toFixed(1)}
         tabIndex={0}
         data-autoscroll-speed=""
-        className="flex shrink-0 items-center gap-1"
+        className="flex items-center gap-1"
         onKeyDown={(event) => {
           if (event.key === "ArrowUp" || event.key === "ArrowRight") {
             event.preventDefault();
@@ -243,7 +243,7 @@ function GuitarTabAutoscroll({
           }
         }}
       >
-        <span className="hidden text-sm text-muted-foreground md:inline">
+        <span className="hidden text-sm text-muted-foreground @[40rem]/practice:inline">
           Speed
         </span>
         <Button
@@ -278,7 +278,7 @@ function GuitarTabAutoscroll({
             type="button"
             size="icon"
             variant="outline"
-            className="size-8 shrink-0"
+            className="size-8"
             aria-label="More"
           >
             <MoreHorizontal />
