@@ -151,7 +151,7 @@ function GuitarTabDeviceSettingsBar({
         <Button
           type="button"
           size="sm"
-          className="h-8"
+          className="h-8 @max-[28rem]/practice:hidden"
           onClick={() => void save()}
           disabled={updateSettings.isPending || createDevice.isPending}
         >
@@ -166,7 +166,7 @@ function GuitarTabDeviceSettingsBar({
             variant="outline"
             aria-label="Device"
             title={triggerLabel}
-            className="relative size-8 border-border/70 bg-muted/45"
+            className="relative size-7 border-border/70 bg-muted/45 @[28rem]/practice:size-8"
           >
             <MonitorSmartphone className="size-4" />
             {dirty ? (

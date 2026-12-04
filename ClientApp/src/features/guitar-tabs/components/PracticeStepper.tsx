@@ -63,28 +63,28 @@ function PracticeStepper({
         }
       }}
     >
-      <span className="flex items-center border-r border-border/60 px-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+      <span className="flex items-center border-r border-border/60 px-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground @max-[28rem]/practice:hidden">
         {label}
       </span>
       <Button
         type="button"
         size="icon"
         variant="ghost"
-        className="size-8 shrink-0 rounded-none"
+        className="size-7 shrink-0 rounded-none @[28rem]/practice:size-8"
         aria-label={decreaseLabel}
         disabled={value <= min}
         onClick={onDecrease}
       >
         <Minus />
       </Button>
-      <span className="flex min-w-9 items-center justify-center px-1 text-sm tabular-nums">
+      <span className="flex min-w-7 items-center justify-center px-0.5 text-sm tabular-nums @[28rem]/practice:min-w-9 @[28rem]/practice:px-1">
         {displayValue}
       </span>
       <Button
         type="button"
         size="icon"
         variant="ghost"
-        className="size-8 shrink-0 rounded-none"
+        className="size-7 shrink-0 rounded-none @[28rem]/practice:size-8"
         aria-label={increaseLabel}
         disabled={value >= max}
         onClick={onIncrease}

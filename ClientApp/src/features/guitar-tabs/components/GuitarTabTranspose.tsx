@@ -39,8 +39,8 @@ function GuitarTabTranspose({
             variant={useFlats ? "default" : "ghost"}
             className={
               useFlats
-                ? "h-8 rounded-none border-l border-border/60 px-2.5"
-                : "h-8 rounded-none border-l border-border/60 px-2.5 hover:text-foreground"
+                ? "h-7 rounded-none border-l border-border/60 px-1.5 @max-[22rem]/practice:hidden @[28rem]/practice:h-8 @[28rem]/practice:px-2.5"
+                : "h-7 rounded-none border-l border-border/60 px-1.5 hover:text-foreground @max-[22rem]/practice:hidden @[28rem]/practice:h-8 @[28rem]/practice:px-2.5"
             }
             aria-pressed={useFlats}
             aria-label="Use Flats"

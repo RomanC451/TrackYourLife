@@ -190,21 +190,24 @@ function GuitarTabAutoscroll({
         variant="default"
         className={
           playing
-            ? "h-full rounded-none bg-yellow-400 px-3 text-black shadow-none hover:bg-yellow-500"
-            : "h-full rounded-none bg-yellow-400/85 px-3 text-black shadow-none hover:bg-yellow-400"
+            ? "h-full rounded-none bg-yellow-400 px-2 text-black shadow-none hover:bg-yellow-500 @[30rem]/practice:px-3"
+            : "h-full rounded-none bg-yellow-400/85 px-2 text-black shadow-none hover:bg-yellow-400 @[30rem]/practice:px-3"
         }
         aria-pressed={playing}
+        aria-label={playing ? "Pause" : "Autoscroll"}
         data-autoscroll-toggle=""
         onClick={() => toggleAutoscrollControl()}
       >
         {playing ? <Pause /> : <Play />}
-        {playing ? "Pause" : "Autoscroll"}
+        <span className="@max-[30rem]/practice:hidden">
+          {playing ? "Pause" : "Autoscroll"}
+        </span>
       </Button>
       <Button
         type="button"
         size="icon"
         variant="secondary"
-        className="size-8 shrink-0 rounded-none border-l border-yellow-500/30 bg-yellow-400/15 text-foreground hover:bg-yellow-400/25"
+        className="size-7 shrink-0 rounded-none border-l border-yellow-500/30 bg-yellow-400/15 text-foreground hover:bg-yellow-400/25 @[28rem]/practice:size-8"
         aria-label="Reset"
         onClick={() => resetAutoscrollAndVideo()}
       >
@@ -253,7 +256,7 @@ function GuitarTabSpeed({
               type="button"
               size="icon"
               variant="ghost"
-              className="size-8 shrink-0 rounded-none border-l border-border/60"
+              className="size-8 shrink-0 rounded-none border-l border-border/60 @max-[32rem]/practice:hidden"
               aria-label="More"
             >
               <MoreHorizontal />
