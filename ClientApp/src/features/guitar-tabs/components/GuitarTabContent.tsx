@@ -437,22 +437,24 @@ function GuitarTabContentView({
             <div className="flex flex-wrap items-center gap-2">
               <GuitarTabAutoscroll speed={speed} onSpeedChange={setSpeed} />
               <GuitarTabSpeed speed={speed} onSpeedChange={setSpeed} />
-              <GuitarTabTranspose
-                semitones={semitones}
-                useFlats={useFlats}
-                onSemitonesChange={setSemitones}
-                onUseFlatsChange={setUseFlats}
-              />
-              <GuitarTabDeviceSettingsBar
-                speed={speed}
-                semitones={semitones}
-                useFlats={useFlats}
-                onApply={(settings) => {
-                  setSpeed(settings.speed);
-                  setSemitones(settings.semitones);
-                  setUseFlats(settings.useFlats);
-                }}
-              />
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <GuitarTabTranspose
+                  semitones={semitones}
+                  useFlats={useFlats}
+                  onSemitonesChange={setSemitones}
+                  onUseFlatsChange={setUseFlats}
+                />
+                <GuitarTabDeviceSettingsBar
+                  speed={speed}
+                  semitones={semitones}
+                  useFlats={useFlats}
+                  onApply={(settings) => {
+                    setSpeed(settings.speed);
+                    setSemitones(settings.semitones);
+                    setUseFlats(settings.useFlats);
+                  }}
+                />
+              </div>
             </div>
           </div>
 
