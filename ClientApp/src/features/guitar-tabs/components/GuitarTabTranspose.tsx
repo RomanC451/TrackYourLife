@@ -27,7 +27,7 @@ function GuitarTabTranspose({
   return (
     <div className="shrink-0" data-transpose="">
       <PracticeStepper
-        label="Transpose"
+        label="Trans"
         ariaLabel="Transpose"
         value={semitones}
         valueText={`Tr. ${semitones}`}
