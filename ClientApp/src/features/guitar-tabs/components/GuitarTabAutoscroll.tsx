@@ -195,8 +195,7 @@ function GuitarTabAutoscroll({
   };
 
   return (
-    <>
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <Button
         type="button"
         size="sm"
@@ -243,7 +242,9 @@ function GuitarTabAutoscroll({
           }
         }}
       >
-        <span className="text-sm text-muted-foreground">Speed</span>
+        <span className="hidden text-sm text-muted-foreground sm:inline">
+          Speed
+        </span>
         <Button
           type="button"
           size="icon"
@@ -255,7 +256,9 @@ function GuitarTabAutoscroll({
         >
           <Minus />
         </Button>
-        <span className="min-w-8 text-center text-sm tabular-nums">{speed.toFixed(1)}</span>
+        <span className="min-w-8 text-center text-sm tabular-nums">
+          {speed.toFixed(1)}
+        </span>
         <Button
           type="button"
           size="icon"
@@ -268,28 +271,25 @@ function GuitarTabAutoscroll({
           <Plus />
         </Button>
       </div>
-      </div>
-      <div className="order-last">
-        <DropdownMenu modal={false}>
-          <DropdownMenuTrigger asChild>
-            <Button
-              type="button"
-              size="icon"
-              variant="outline"
-              className="size-8"
-              aria-label="More"
-            >
-              <MoreHorizontal />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={recalculateSpeed}>
-              Recalculate speed
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    </>
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger asChild>
+          <Button
+            type="button"
+            size="icon"
+            variant="outline"
+            className="size-8"
+            aria-label="More"
+          >
+            <MoreHorizontal />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={recalculateSpeed}>
+            Recalculate speed
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   );
 }
 

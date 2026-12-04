@@ -143,6 +143,8 @@ function GuitarTabDeviceSettingsBar({
     setDialogOpen(false);
   };
 
+  const saveLabel = selectedId ? "Save settings" : "Save device";
+
   return (
     <div className="flex items-center gap-2">
       {dirty && (
@@ -152,7 +154,7 @@ function GuitarTabDeviceSettingsBar({
           onClick={() => void save()}
           disabled={updateSettings.isPending || createDevice.isPending}
         >
-          Save settings
+          {saveLabel}
         </Button>
       )}
       <Popover open={open} onOpenChange={setOpen}>
@@ -165,7 +167,7 @@ function GuitarTabDeviceSettingsBar({
             className="gap-2"
           >
             <MonitorSmartphone className="size-4" />
-            <span className="max-w-28 truncate">{triggerLabel}</span>
+            <span className="max-w-20 truncate sm:max-w-28">{triggerLabel}</span>
             {dirty ? (
               <span className="size-1.5 rounded-full bg-primary" aria-hidden />
             ) : null}
@@ -178,28 +180,34 @@ function GuitarTabDeviceSettingsBar({
               Speed, transpose, and flats are saved per device.
             </p>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="guitar-tab-device">Device</Label>
-            <Select
-              value={selectedId ?? "unset"}
-              onValueChange={selectDevice}
-              disabled={devices.length === 0}
-            >
-              <SelectTrigger id="guitar-tab-device" aria-label="Device">
-                <SelectValue placeholder="Select a device">
-                  {selected?.name}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {devices.map((device) => (
-                  <SelectItem key={device.deviceId} value={device.deviceId}>
-                    {device.name}
-                    {device.deviceId === deviceId ? " · this device" : ""}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          {devices.length > 0 ? (
+            <div className="space-y-2">
+              <Label htmlFor="guitar-tab-device">Device</Label>
+              <Select
+                value={selectedId ?? "unset"}
+                onValueChange={selectDevice}
+              >
+                <SelectTrigger id="guitar-tab-device" aria-label="Device">
+                  <SelectValue placeholder="Select a device">
+                    {selected?.name}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {devices.map((device) => (
+                    <SelectItem key={device.deviceId} value={device.deviceId}>
+                      {device.name}
+                      {device.deviceId === deviceId ? " · this device" : ""}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              No devices yet. Save this browser as a device to keep your speed
+              and transpose.
+            </p>
+          )}
           <div className="flex flex-wrap gap-2">
             {devicesQuery.isFetched && !currentDeviceSaved && (
               <Button
@@ -219,7 +227,7 @@ function GuitarTabDeviceSettingsBar({
                   onClick={() => void save()}
                   disabled={updateSettings.isPending || createDevice.isPending}
                 >
-                  Save settings
+                  {saveLabel}
                 </Button>
                 <Button
                   type="button"

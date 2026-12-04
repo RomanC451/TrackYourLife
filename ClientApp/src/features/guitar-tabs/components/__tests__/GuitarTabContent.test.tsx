@@ -137,19 +137,25 @@ describe("GuitarTabContentView", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Increase speed" }));
 
-    expect(screen.getByRole("button", { name: "Save settings" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Save settings" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("spinbutton", { name: "Speed" })).toHaveAttribute(
       "aria-valuenow",
       "0.3",
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Device" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Reset settings" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Reset settings" }),
+    );
 
     expect(screen.getByRole("spinbutton", { name: "Speed" })).toHaveAttribute(
       "aria-valuenow",
       "0.2",
     );
-    expect(screen.queryByRole("button", { name: "Save settings" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Save settings" }),
+    ).not.toBeInTheDocument();
   });
 });

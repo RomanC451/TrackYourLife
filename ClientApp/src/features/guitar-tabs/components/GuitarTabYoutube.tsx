@@ -151,18 +151,18 @@ export function GuitarTabYoutubePlayer({
 
   if (canSaveVideo) {
     return (
-      <div className="flex aspect-video w-full items-center justify-center rounded-lg border border-dashed border-border/70 bg-muted/30 px-6 text-center">
+      <div className="rounded-lg bg-muted/35 px-4 py-8 text-center">
         <p className="text-sm text-muted-foreground">
-          No video yet. Paste a YouTube link below to play along.
+          No video yet. Add a YouTube link to play along.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="flex aspect-video w-full items-center justify-center rounded-lg border border-dashed border-border/70 bg-muted/30 px-6 text-center">
+    <div className="rounded-lg bg-muted/35 px-4 py-8 text-center">
       <p className="text-sm text-muted-foreground">
-        Favorite or add to a playlist to attach audio here.
+        Favorite or playlist this song to attach audio.
       </p>
     </div>
   );
@@ -337,7 +337,7 @@ function GuitarTabYoutube({ tab }: { tab: GuitarTabContent }) {
 
   return (
     <section
-      className="overflow-hidden rounded-xl border border-border/60 bg-card text-card-foreground shadow-sm"
+      className="overflow-hidden rounded-xl bg-muted/35"
       aria-label="Song audio"
     >
       <div className="space-y-3 p-3">
@@ -348,15 +348,12 @@ function GuitarTabYoutube({ tab }: { tab: GuitarTabContent }) {
           savedUrl={savedUrl}
           canSaveVideo={canSaveVideo}
         />
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border/50 pt-3">
-          <GuitarTabAudioActions tab={tab} />
-          {hasVideo ? <GuitarTabSyncAudioControl /> : null}
-          {!canSaveVideo && (
-            <p className="text-xs text-muted-foreground">
-              Save the song to unlock audio.
-            </p>
-          )}
-        </div>
+        {(canSaveVideo || hasVideo) && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border/40 pt-3">
+            <GuitarTabAudioActions tab={tab} />
+            {hasVideo ? <GuitarTabSyncAudioControl /> : null}
+          </div>
+        )}
       </div>
     </section>
   );

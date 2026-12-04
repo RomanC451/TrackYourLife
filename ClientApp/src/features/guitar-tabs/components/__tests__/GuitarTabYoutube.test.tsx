@@ -93,9 +93,7 @@ describe("GuitarTabYoutubePlayer", () => {
       />,
     );
 
-    expect(
-      screen.getByText(/No video yet/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/No video yet/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add audio" })).not.toBeInTheDocument();
   });
 
