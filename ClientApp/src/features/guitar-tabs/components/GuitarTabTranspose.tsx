@@ -1,8 +1,7 @@
-import { Minus, Plus } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
 
 import { changeTranspose } from "../lib/transposeChord";
+import PracticeStepper from "./PracticeStepper";
 
 function GuitarTabTranspose({
   semitones,
@@ -20,61 +19,37 @@ function GuitarTabTranspose({
   };
 
   return (
-    <div className="flex shrink-0 items-center gap-1" data-transpose="">
-      <div
-        role="spinbutton"
-        aria-label="Transpose"
-        aria-valuenow={semitones}
-        aria-valuemin={-11}
-        aria-valuemax={11}
-        aria-valuetext={`Tr. ${semitones}`}
-        tabIndex={0}
-        className="flex items-center gap-1"
-        onKeyDown={(event) => {
-          if (event.key === "ArrowUp" || event.key === "ArrowRight") {
-            event.preventDefault();
-            adjust(1);
-          }
-          if (event.key === "ArrowDown" || event.key === "ArrowLeft") {
-            event.preventDefault();
-            adjust(-1);
-          }
-        }}
-      >
-        <Button
-          type="button"
-          size="icon"
-          variant="outline"
-          className="size-8"
-          aria-label="Transpose Down"
-          onClick={() => adjust(-1)}
-        >
-          <Minus />
-        </Button>
-        <span className="w-11 text-center text-sm tabular-nums @[36rem]/practice:w-14">
-          Tr. {semitones}
-        </span>
-        <Button
-          type="button"
-          size="icon"
-          variant="outline"
-          className="size-8"
-          aria-label="Transpose Up"
-          onClick={() => adjust(1)}
-        >
-          <Plus />
-        </Button>
-      </div>
-      <Button
-        type="button"
-        size="sm"
-        variant={useFlats ? "default" : "outline"}
-        aria-pressed={useFlats}
-        aria-label="Use Flats"
-        onClick={() => onUseFlatsChange(!useFlats)}
-      >
-        ♭
-      </Button>
+    <div className="flex shrink-0 items-center gap-2" data-transpose="">
+      <PracticeStepper
+        label="Tr"
+        ariaLabel="Transpose"
+        value={semitones}
+        valueText={`Tr. ${semitones}`}
+        displayValue={String(semitones)}
+        min={-11}
+        max={11}
+        onDecrease={() => adjust(-1)}
+        onIncrease={() => adjust(1)}
+        decreaseLabel="Transpose Down"
+        increaseLabel="Transpose Up"
+        trailing={
+          <Button
+            type="button"
+            size="sm"
+            variant={useFlats ? "default" : "ghost"}
+            className={
+              useFlats
+                ? "h-8 rounded-none border-l border-border/60 px-2.5"
+                : "h-8 rounded-none border-l border-border/60 px-2.5 hover:text-foreground"
+            }
+            aria-pressed={useFlats}
+            aria-label="Use Flats"
+            onClick={() => onUseFlatsChange(!useFlats)}
+          >
+            ♭
+          </Button>
+        }
+      />
     </div>
   );
 }

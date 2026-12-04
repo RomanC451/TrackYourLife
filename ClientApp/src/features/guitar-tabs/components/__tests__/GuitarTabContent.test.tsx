@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createQueryClientWrapper } from "@/test/queryClientWrapper";
@@ -139,8 +139,10 @@ describe("GuitarTabContentView", () => {
       wrapper: createQueryClientWrapper(),
     });
 
-    expect(await screen.findByRole("button", { name: "Device" })).toBeInTheDocument();
-    expect(await screen.findByText("Laptop")).toBeInTheDocument();
+    const deviceButton = await screen.findByRole("button", { name: "Device" });
+    await waitFor(() => {
+      expect(deviceButton).toHaveAttribute("title", "Laptop");
+    });
     expect(screen.queryByRole("button", { name: "Save settings" })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Increase speed" }));

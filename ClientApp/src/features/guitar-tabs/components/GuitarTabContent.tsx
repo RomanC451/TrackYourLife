@@ -431,12 +431,12 @@ function GuitarTabContentView({
           )}
 
           <div
-            className="@container/practice sticky top-0 z-10 rounded-xl border border-border/60 bg-background/90 px-2 py-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:px-3"
+            className="@container/practice sticky top-0 z-10 rounded-xl border border-border/60 bg-background/90 px-2.5 py-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/75"
             aria-label="Practice controls"
           >
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-2 @[36rem]/practice:gap-x-3">
+            <div className="flex flex-wrap items-center gap-2">
               <GuitarTabAutoscroll speed={speed} onSpeedChange={setSpeed} />
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <GuitarTabTranspose
                   semitones={semitones}
                   useFlats={useFlats}

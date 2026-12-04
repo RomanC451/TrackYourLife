@@ -151,6 +151,7 @@ function GuitarTabDeviceSettingsBar({
         <Button
           type="button"
           size="sm"
+          className="h-8"
           onClick={() => void save()}
           disabled={updateSettings.isPending || createDevice.isPending}
         >
@@ -161,17 +162,15 @@ function GuitarTabDeviceSettingsBar({
         <PopoverTrigger asChild>
           <Button
             type="button"
-            size="sm"
-            variant="outline"
+            size="icon"
+            variant="ghost"
             aria-label="Device"
-            className="gap-2"
+            title={triggerLabel}
+            className="relative size-8 rounded-lg border border-border/70 bg-muted/45"
           >
             <MonitorSmartphone className="size-4" />
-            <span className="hidden max-w-24 truncate @[42rem]/practice:inline">
-              {triggerLabel}
-            </span>
             {dirty ? (
-              <span className="size-1.5 rounded-full bg-primary" aria-hidden />
+              <span className="absolute right-1 top-1 size-1.5 rounded-full bg-primary" aria-hidden />
             ) : null}
           </Button>
         </PopoverTrigger>

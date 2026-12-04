@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Minus, MoreHorizontal, Pause, Play, Plus, RotateCcw } from "lucide-react";
+import { MoreHorizontal, Pause, Play, RotateCcw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -17,6 +17,7 @@ import {
   useAutoscrollPlaying,
 } from "../lib/playbackSession";
 import { getKnownVideoDuration } from "../lib/videoDuration";
+import PracticeStepper from "./PracticeStepper";
 
 const minSpeed = 0.1;
 const maxSpeed = 20;
@@ -195,101 +196,67 @@ function GuitarTabAutoscroll({
   };
 
   return (
-    <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-      <Button
-        type="button"
-        size="sm"
-        variant="default"
-        className={
-          playing
-            ? "bg-yellow-400 text-black shadow hover:bg-yellow-500"
-            : "bg-yellow-400/70 text-black shadow hover:bg-yellow-400"
-        }
-        aria-pressed={playing}
-        data-autoscroll-toggle=""
-        onClick={() => toggleAutoscrollControl()}
-      >
-        {playing ? <Pause /> : <Play />}
-        {playing ? "Pause" : "Autoscroll"}
-      </Button>
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        aria-label="Reset"
-        onClick={() => resetAutoscrollAndVideo()}
-      >
-        <RotateCcw />
-        <span className="hidden @[34rem]/practice:inline">Reset</span>
-      </Button>
-      <div
-        role="spinbutton"
-        aria-label="Speed"
-        aria-valuemin={minSpeed}
-        aria-valuemax={maxSpeed}
-        aria-valuenow={speed}
-        aria-valuetext={speed.toFixed(1)}
-        tabIndex={0}
-        data-autoscroll-speed=""
-        className="flex items-center gap-1"
-        onKeyDown={(event) => {
-          if (event.key === "ArrowUp" || event.key === "ArrowRight") {
-            event.preventDefault();
-            adjustSpeed(1);
-          }
-          if (event.key === "ArrowDown" || event.key === "ArrowLeft") {
-            event.preventDefault();
-            adjustSpeed(-1);
-          }
-        }}
-      >
-        <span className="hidden text-sm text-muted-foreground @[40rem]/practice:inline">
-          Speed
-        </span>
+    <div className="flex shrink-0 items-center gap-2">
+      <div className="inline-flex items-center overflow-hidden rounded-lg shadow-sm">
         <Button
           type="button"
-          size="icon"
-          variant="outline"
-          className="size-8"
-          aria-label="Decrease speed"
-          disabled={speed <= minSpeed}
-          onClick={() => adjustSpeed(-1)}
+          size="sm"
+          variant="default"
+          className={
+            playing
+              ? "h-8 rounded-none rounded-l-lg bg-yellow-400 px-3 text-black shadow-none hover:bg-yellow-500"
+              : "h-8 rounded-none rounded-l-lg bg-yellow-400/80 px-3 text-black shadow-none hover:bg-yellow-400"
+          }
+          aria-pressed={playing}
+          data-autoscroll-toggle=""
+          onClick={() => toggleAutoscrollControl()}
         >
-          <Minus />
+          {playing ? <Pause /> : <Play />}
+          {playing ? "Pause" : "Autoscroll"}
         </Button>
-        <span className="min-w-8 text-center text-sm tabular-nums">
-          {speed.toFixed(1)}
-        </span>
         <Button
           type="button"
           size="icon"
-          variant="outline"
-          className="size-8"
-          aria-label="Increase speed"
-          disabled={speed >= maxSpeed}
-          onClick={() => adjustSpeed(1)}
+          variant="secondary"
+          className="size-8 rounded-none rounded-r-lg border-l border-yellow-500/30 bg-yellow-400/20 text-foreground hover:bg-yellow-400/30"
+          aria-label="Reset"
+          onClick={() => resetAutoscrollAndVideo()}
         >
-          <Plus />
+          <RotateCcw />
         </Button>
       </div>
-      <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            size="icon"
-            variant="outline"
-            className="size-8"
-            aria-label="More"
-          >
-            <MoreHorizontal />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={recalculateSpeed}>
-            Recalculate speed
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <PracticeStepper
+        label="Speed"
+        value={speed}
+        valueText={speed.toFixed(1)}
+        min={minSpeed}
+        max={maxSpeed}
+        onDecrease={() => adjustSpeed(-1)}
+        onIncrease={() => adjustSpeed(1)}
+        decreaseLabel="Decrease speed"
+        increaseLabel="Increase speed"
+        data-autoscroll-speed=""
+        trailing={
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                className="size-8 shrink-0 rounded-none border-l border-border/60"
+                aria-label="More"
+              >
+                <MoreHorizontal />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={recalculateSpeed}>
+                Recalculate speed
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        }
+      />
     </div>
   );
 }
