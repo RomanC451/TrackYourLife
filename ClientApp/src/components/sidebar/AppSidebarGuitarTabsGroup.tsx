@@ -83,8 +83,17 @@ function AppSidebarGuitarTabsGroup({
     [pathname],
   );
 
+  const isPracticeActive = useMemo(
+    () =>
+      pathname === "/guitar-tabs/practice" ||
+      pathname === "/guitar-tabs/overview" ||
+      pathname === "/guitar-tabs/history",
+    [pathname],
+  );
+
   const [collapsibleOpen, setCollapsibleOpen] = useState(isSectionActive);
   const [playlistsOpen, setPlaylistsOpen] = useState(isPlaylistActive);
+  const [practiceOpen, setPracticeOpen] = useState(isPracticeActive);
 
   useEffect(() => {
     if (isSectionActive) {
@@ -97,6 +106,12 @@ function AppSidebarGuitarTabsGroup({
       setPlaylistsOpen(true);
     }
   }, [isPlaylistActive]);
+
+  useEffect(() => {
+    if (isPracticeActive) {
+      setPracticeOpen(true);
+    }
+  }, [isPracticeActive]);
 
   const { query, pendingState } = useCustomQuery(
     guitarTabsQueryOptions.playlists(),
@@ -200,63 +215,87 @@ function AppSidebarGuitarTabsGroup({
               </SidebarMenuSubItem>
 
               <SidebarMenuSubItem>
-                <SidebarMenuButton asChild>
-                  <Link
-                    to="/guitar-tabs/practice"
-                    activeOptions={{ exact: true, includeSearch: false }}
-                    onClick={closeMobileSidebar}
-                    preload="intent"
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <Shuffle />
-                        <span className={isActive ? "font-extrabold" : ""}>
-                          Practice
-                        </span>
-                      </>
-                    )}
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuSubItem>
-
-              <SidebarMenuSubItem>
-                <SidebarMenuButton asChild>
-                  <Link
-                    to="/guitar-tabs/overview"
-                    activeOptions={{ exact: true, includeSearch: false }}
-                    onClick={closeMobileSidebar}
-                    preload="intent"
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <ChartColumn />
-                        <span className={isActive ? "font-extrabold" : ""}>
-                          Overview
-                        </span>
-                      </>
-                    )}
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuSubItem>
-
-              <SidebarMenuSubItem>
-                <SidebarMenuButton asChild>
-                  <Link
-                    to="/guitar-tabs/history"
-                    activeOptions={{ exact: true, includeSearch: false }}
-                    onClick={closeMobileSidebar}
-                    preload="intent"
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <History />
-                        <span className={isActive ? "font-extrabold" : ""}>
-                          History
-                        </span>
-                      </>
-                    )}
-                  </Link>
-                </SidebarMenuButton>
+                <Collapsible
+                  open={practiceOpen && (open || isHovered || openMobile)}
+                  onOpenChange={(state) => setPracticeOpen(state)}
+                  className="group/practice"
+                >
+                  <CollapsibleTrigger asChild>
+                    <SidebarMenuButton>
+                      <Shuffle />
+                      <span className={isPracticeActive ? "font-extrabold" : ""}>
+                        Practice
+                      </span>
+                      <ChevronDown
+                        className={cn(
+                          "ml-auto size-4 transition-all group-data-[collapsible=icon]:hidden",
+                          practiceOpen && (open || isHovered) ? "rotate-180" : "",
+                        )}
+                      />
+                    </SidebarMenuButton>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <SidebarMenuSub>
+                      <SidebarMenuSubItem>
+                        <SidebarMenuButton asChild>
+                          <Link
+                            to="/guitar-tabs/practice"
+                            activeOptions={{ exact: true, includeSearch: false }}
+                            onClick={closeMobileSidebar}
+                            preload="intent"
+                          >
+                            {({ isActive }) => (
+                              <>
+                                <Shuffle />
+                                <span className={isActive ? "font-extrabold" : ""}>
+                                  Start
+                                </span>
+                              </>
+                            )}
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuSubItem>
+                      <SidebarMenuSubItem>
+                        <SidebarMenuButton asChild>
+                          <Link
+                            to="/guitar-tabs/overview"
+                            activeOptions={{ exact: true, includeSearch: false }}
+                            onClick={closeMobileSidebar}
+                            preload="intent"
+                          >
+                            {({ isActive }) => (
+                              <>
+                                <ChartColumn />
+                                <span className={isActive ? "font-extrabold" : ""}>
+                                  Overview
+                                </span>
+                              </>
+                            )}
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuSubItem>
+                      <SidebarMenuSubItem>
+                        <SidebarMenuButton asChild>
+                          <Link
+                            to="/guitar-tabs/history"
+                            activeOptions={{ exact: true, includeSearch: false }}
+                            onClick={closeMobileSidebar}
+                            preload="intent"
+                          >
+                            {({ isActive }) => (
+                              <>
+                                <History />
+                                <span className={isActive ? "font-extrabold" : ""}>
+                                  History
+                                </span>
+                              </>
+                            )}
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuSubItem>
+                    </SidebarMenuSub>
+                  </CollapsibleContent>
+                </Collapsible>
               </SidebarMenuSubItem>
 
               <SidebarMenuSubItem>
