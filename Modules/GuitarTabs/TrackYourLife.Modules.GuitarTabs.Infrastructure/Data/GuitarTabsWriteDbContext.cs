@@ -3,7 +3,9 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
 using TrackYourLife.Modules.GuitarTabs.Domain.Features.GuitarPlaylistSongs;
 using TrackYourLife.Modules.GuitarTabs.Domain.Features.GuitarPlaylists;
+using TrackYourLife.Modules.GuitarTabs.Domain.Features.GuitarPracticeSessions;
 using TrackYourLife.Modules.GuitarTabs.Domain.Features.GuitarTabDevices;
+using TrackYourLife.Modules.GuitarTabs.Domain.Features.GuitarTabPlays;
 using TrackYourLife.Modules.GuitarTabs.Domain.Features.SavedGuitarTabs;
 using TrackYourLife.SharedLib.Domain.OutboxMessages;
 using TrackYourLife.SharedLib.Infrastructure.Extensions;
@@ -22,6 +24,8 @@ public sealed class GuitarTabsWriteDbContext(
     public DbSet<SavedGuitarTab> SavedGuitarTabs { get; set; } = null!;
     public DbSet<GuitarPlaylistSong> GuitarPlaylistSongs { get; set; } = null!;
     public DbSet<GuitarTabDevice> GuitarTabDevices { get; set; } = null!;
+    public DbSet<GuitarPracticeSession> GuitarPracticeSessions { get; set; } = null!;
+    public DbSet<GuitarTabPlay> GuitarTabPlays { get; set; } = null!;
     public DbSet<OutboxMessage> OutboxMessages { get; set; } = null!;
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
