@@ -24,7 +24,7 @@ function GuitarTabPracticeStartButton({
       className="gap-2"
       disabled={disabled || songs.length === 0}
       onClick={() => {
-        start(source, songs);
+        void start(source, songs);
       }}
     >
       <Shuffle className="size-4" />

@@ -6,14 +6,22 @@ import { cn } from "@/lib/utils";
 
 import type { PracticeSong } from "../lib/practiceSession";
 
+function formatElapsed(totalSeconds: number) {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
 function GuitarTabPracticeDock({
   sourceLabel,
   song,
+  elapsedSeconds,
   onNext,
   onEnd,
 }: {
   sourceLabel: string;
   song: PracticeSong;
+  elapsedSeconds: number;
   onNext: () => void;
   onEnd: () => void;
 }) {
@@ -57,6 +65,10 @@ function GuitarTabPracticeDock({
           )}
           <p className="truncate text-xs text-muted-foreground">
             {song.artistName}
+            {" · "}
+            <span className="font-mono tabular-nums">
+              {formatElapsed(elapsedSeconds)}
+            </span>
           </p>
         </div>
       </div>

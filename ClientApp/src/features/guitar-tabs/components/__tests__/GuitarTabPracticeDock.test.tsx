@@ -36,10 +36,13 @@ describe("GuitarTabPracticeDock", () => {
           songName: "Indigo",
           artistName: "Sam Barber",
         }}
+        elapsedSeconds={125}
         onNext={onNext}
         onEnd={onEnd}
       />,
     );
+
+    expect(screen.getByText(/2:05/)).toBeInTheDocument();
 
     expect(screen.getByRole("region", { name: "Practice session" })).toBeInTheDocument();
     expect(screen.getByText("Practice · Favorites")).toBeInTheDocument();

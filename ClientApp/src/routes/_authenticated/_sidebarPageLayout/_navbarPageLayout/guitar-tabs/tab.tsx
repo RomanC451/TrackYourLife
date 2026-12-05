@@ -5,6 +5,7 @@ import PageCard from "@/components/common/PageCard";
 import GuitarTabContentView from "@/features/guitar-tabs/components/GuitarTabContent";
 import GuitarTabSaveActions from "@/features/guitar-tabs/components/GuitarTabSaveActions";
 import GuitarTabYoutube from "@/features/guitar-tabs/components/GuitarTabYoutube";
+import { useGuitarTabPlayTracker } from "@/features/guitar-tabs/hooks/useGuitarTabPlayTracker";
 import { guitarTabsQueryOptions } from "@/features/guitar-tabs/queries/guitarTabsQueries";
 import { useCustomQuery } from "@/hooks/useCustomQuery";
 
@@ -24,6 +25,13 @@ function GuitarTabPage() {
   } = useCustomQuery({
     ...guitarTabsQueryOptions.tab(url),
     enabled: url.length > 0,
+  });
+
+  useGuitarTabPlayTracker({
+    tabUrl: data?.tabUrl ?? url,
+    songName: data?.songName ?? "",
+    artistName: data?.artistName ?? "",
+    enabled: data != null,
   });
 
   return (

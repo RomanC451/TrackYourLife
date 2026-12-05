@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { Link } from "@tanstack/react-router";
 import { Play, Shuffle } from "lucide-react";
 
 import PageCard from "@/components/common/PageCard";
@@ -16,7 +15,6 @@ import {
 import { useCustomQuery } from "@/hooks/useCustomQuery";
 
 import { useGuitarTabPractice } from "../context/GuitarTabPracticeHostProvider";
-import { currentPracticeSong } from "../lib/practiceSession";
 import { guitarTabsQueryOptions } from "../queries/guitarTabsQueries";
 
 type SourceChoice =
@@ -24,7 +22,7 @@ type SourceChoice =
   | { kind: "playlist"; playlistId: string };
 
 function GuitarTabPracticePage() {
-  const { session, start, end } = useGuitarTabPractice();
+  const { session, start, end, resume } = useGuitarTabPractice();
   const { query: favoritesQuery } = useCustomQuery(
     guitarTabsQueryOptions.favorites(),
   );
@@ -34,9 +32,9 @@ function GuitarTabPracticePage() {
   const playlists = playlistsQuery.data ?? [];
   const [choice, setChoice] = useState<SourceChoice>({ kind: "favorites" });
   const [error, setError] = useState<string | null>(null);
+  const [starting, setStarting] = useState(false);
 
-  const playlistId =
-    choice.kind === "playlist" ? choice.playlistId : "";
+  const playlistId = choice.kind === "playlist" ? choice.playlistId : "";
   const { query: playlistSongsQuery } = useCustomQuery({
     ...guitarTabsQueryOptions.playlistSongs(playlistId),
     enabled: choice.kind === "playlist" && playlistId.length > 0,
@@ -58,9 +56,7 @@ function GuitarTabPracticePage() {
       ? favoritesQuery.isPending
       : playlistSongsQuery.isPending;
 
-  const current = session ? currentPracticeSong(session) : null;
-
-  const begin = () => {
+  const begin = async () => {
     setError(null);
     if (pool.length === 0) {
       setError(
@@ -80,9 +76,13 @@ function GuitarTabPracticePage() {
             label: selectedPlaylist?.name ?? "Playlist",
           };
 
-    const started = start(source, pool);
+    setStarting(true);
+    const started = await start(source, pool);
+    setStarting(false);
     if (!started) {
-      setError("Couldn't start a practice session.");
+      setError(
+        "Couldn't start a practice session. End the active one first if needed.",
+      );
     }
   };
 
@@ -90,28 +90,34 @@ function GuitarTabPracticePage() {
     <PageCard>
       <PageTitle title="Practice" />
       <p className="max-w-xl text-sm text-muted-foreground">
-        Start a practice session from Favorites or a playlist. The app opens a
-        random tab, and a floating control lets you jump to another random song
-        or end the session.
+        Start a practice session from Favorites or a playlist. Time is tracked
+        for history and overview charts. Closing the app ends the session
+        automatically; leaving a tab inside the app keeps it resumable.
       </p>
 
-      {session && current ? (
+      {session ? (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/10 p-4">
           <div>
             <p className="text-xs font-medium tracking-wide text-primary uppercase">
-              In progress · {session.source.label}
+              In progress · {session.sourceLabel}
             </p>
-            <p className="font-medium">{current.songName}</p>
-            <p className="text-sm text-muted-foreground">{current.artistName}</p>
+            <p className="font-medium">{session.currentSongName}</p>
+            <p className="text-sm text-muted-foreground">
+              {session.currentArtistName}
+            </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button asChild className="gap-2">
-              <Link to="/guitar-tabs/tab" search={{ url: current.tabUrl }}>
-                <Play className="size-4" />
-                Continue
-              </Link>
+            <Button type="button" className="gap-2" onClick={resume}>
+              <Play className="size-4" />
+              Resume
             </Button>
-            <Button type="button" variant="outline" onClick={end}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                void end();
+              }}
+            >
               End session
             </Button>
           </div>
@@ -152,10 +158,7 @@ function GuitarTabPracticePage() {
                   : ""}
               </SelectItem>
               {playlists.map((playlist) => (
-                <SelectItem
-                  key={playlist.id}
-                  value={`playlist:${playlist.id}`}
-                >
+                <SelectItem key={playlist.id} value={`playlist:${playlist.id}`}>
                   {playlist.name}
                 </SelectItem>
               ))}
@@ -176,12 +179,19 @@ function GuitarTabPracticePage() {
         <Button
           type="button"
           className="w-fit gap-2"
-          onClick={begin}
-          disabled={poolPending || pool.length === 0}
+          onClick={() => {
+            void begin();
+          }}
+          disabled={poolPending || pool.length === 0 || starting || session != null}
         >
           <Shuffle className="size-4" />
-          {session ? "Start new session" : "Start practice"}
+          Start practice
         </Button>
+        {session ? (
+          <p className="text-xs text-muted-foreground">
+            End the current session before starting a new one.
+          </p>
+        ) : null}
       </div>
     </PageCard>
   );

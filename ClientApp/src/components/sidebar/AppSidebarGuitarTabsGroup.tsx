@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
+  ChartColumn,
   ChevronDown,
+  History,
   ListMusic,
   LucideProps,
   Mic,
@@ -42,6 +44,8 @@ const guitarTabPages = new Set([
   "/guitar-tabs/search",
   "/guitar-tabs/favorites",
   "/guitar-tabs/practice",
+  "/guitar-tabs/overview",
+  "/guitar-tabs/history",
   "/guitar-tabs/settings",
   "/guitar-tabs/tab",
 ]);
@@ -208,6 +212,46 @@ function AppSidebarGuitarTabsGroup({
                         <Shuffle />
                         <span className={isActive ? "font-extrabold" : ""}>
                           Practice
+                        </span>
+                      </>
+                    )}
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuSubItem>
+
+              <SidebarMenuSubItem>
+                <SidebarMenuButton asChild>
+                  <Link
+                    to="/guitar-tabs/overview"
+                    activeOptions={{ exact: true, includeSearch: false }}
+                    onClick={closeMobileSidebar}
+                    preload="intent"
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <ChartColumn />
+                        <span className={isActive ? "font-extrabold" : ""}>
+                          Overview
+                        </span>
+                      </>
+                    )}
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuSubItem>
+
+              <SidebarMenuSubItem>
+                <SidebarMenuButton asChild>
+                  <Link
+                    to="/guitar-tabs/history"
+                    activeOptions={{ exact: true, includeSearch: false }}
+                    onClick={closeMobileSidebar}
+                    preload="intent"
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <History />
+                        <span className={isActive ? "font-extrabold" : ""}>
+                          History
                         </span>
                       </>
                     )}
