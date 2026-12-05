@@ -50,6 +50,9 @@ import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsTunerR
 import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsTabRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/tab'
 import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsSettingsRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/settings'
 import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsSearchRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/search'
+import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsPracticeRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/practice'
+import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsOverviewRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/overview'
+import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsHistoryRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/history'
 import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsFavoritesRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/favorites'
 import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsPlaylistIdRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/$playlistId'
 import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutTrainingsWorkoutsIndexRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/trainings/workouts/index'
@@ -380,6 +383,30 @@ const AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsSearchRoute =
     {
       id: '/guitar-tabs/search',
       path: '/guitar-tabs/search',
+      getParentRoute: () => AuthenticatedSidebarPageLayoutNavbarPageLayoutRoute,
+    } as any,
+  )
+const AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsPracticeRoute =
+  AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsPracticeRouteImport.update(
+    {
+      id: '/guitar-tabs/practice',
+      path: '/guitar-tabs/practice',
+      getParentRoute: () => AuthenticatedSidebarPageLayoutNavbarPageLayoutRoute,
+    } as any,
+  )
+const AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsOverviewRoute =
+  AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsOverviewRouteImport.update(
+    {
+      id: '/guitar-tabs/overview',
+      path: '/guitar-tabs/overview',
+      getParentRoute: () => AuthenticatedSidebarPageLayoutNavbarPageLayoutRoute,
+    } as any,
+  )
+const AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsHistoryRoute =
+  AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsHistoryRouteImport.update(
+    {
+      id: '/guitar-tabs/history',
+      path: '/guitar-tabs/history',
       getParentRoute: () => AuthenticatedSidebarPageLayoutNavbarPageLayoutRoute,
     } as any,
   )
@@ -801,6 +828,9 @@ export interface FileRoutesByFullPath {
   '/upgrade': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutUpgradeRoute
   '/guitar-tabs/$playlistId': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsPlaylistIdRoute
   '/guitar-tabs/favorites': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsFavoritesRoute
+  '/guitar-tabs/history': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsHistoryRoute
+  '/guitar-tabs/overview': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsOverviewRoute
+  '/guitar-tabs/practice': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsPracticeRoute
   '/guitar-tabs/search': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsSearchRoute
   '/guitar-tabs/settings': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsSettingsRoute
   '/guitar-tabs/tab': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsTabRoute
@@ -877,6 +907,9 @@ export interface FileRoutesByTo {
   '/upgrade': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutUpgradeRoute
   '/guitar-tabs/$playlistId': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsPlaylistIdRoute
   '/guitar-tabs/favorites': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsFavoritesRoute
+  '/guitar-tabs/history': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsHistoryRoute
+  '/guitar-tabs/overview': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsOverviewRoute
+  '/guitar-tabs/practice': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsPracticeRoute
   '/guitar-tabs/search': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsSearchRoute
   '/guitar-tabs/settings': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsSettingsRoute
   '/guitar-tabs/tab': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsTabRoute
@@ -955,6 +988,9 @@ export interface FileRoutesById {
   '/_authenticated/_sidebarPageLayout/_navbarPageLayout/upgrade': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutUpgradeRoute
   '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/$playlistId': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsPlaylistIdRoute
   '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/favorites': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsFavoritesRoute
+  '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/history': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsHistoryRoute
+  '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/overview': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsOverviewRoute
+  '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/practice': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsPracticeRoute
   '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/search': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsSearchRoute
   '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/settings': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsSettingsRoute
   '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/tab': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsTabRoute
@@ -1042,6 +1078,9 @@ export interface FileRouteTypes {
     | '/upgrade'
     | '/guitar-tabs/$playlistId'
     | '/guitar-tabs/favorites'
+    | '/guitar-tabs/history'
+    | '/guitar-tabs/overview'
+    | '/guitar-tabs/practice'
     | '/guitar-tabs/search'
     | '/guitar-tabs/settings'
     | '/guitar-tabs/tab'
@@ -1118,6 +1157,9 @@ export interface FileRouteTypes {
     | '/upgrade'
     | '/guitar-tabs/$playlistId'
     | '/guitar-tabs/favorites'
+    | '/guitar-tabs/history'
+    | '/guitar-tabs/overview'
+    | '/guitar-tabs/practice'
     | '/guitar-tabs/search'
     | '/guitar-tabs/settings'
     | '/guitar-tabs/tab'
@@ -1195,6 +1237,9 @@ export interface FileRouteTypes {
     | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/upgrade'
     | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/$playlistId'
     | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/favorites'
+    | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/history'
+    | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/overview'
+    | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/practice'
     | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/search'
     | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/settings'
     | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/tab'
@@ -1557,6 +1602,27 @@ declare module '@tanstack/react-router' {
       path: '/guitar-tabs/search'
       fullPath: '/guitar-tabs/search'
       preLoaderRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsSearchRouteImport
+      parentRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutRoute
+    }
+    '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/practice': {
+      id: '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/practice'
+      path: '/guitar-tabs/practice'
+      fullPath: '/guitar-tabs/practice'
+      preLoaderRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsPracticeRouteImport
+      parentRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutRoute
+    }
+    '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/overview': {
+      id: '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/overview'
+      path: '/guitar-tabs/overview'
+      fullPath: '/guitar-tabs/overview'
+      preLoaderRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsOverviewRouteImport
+      parentRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutRoute
+    }
+    '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/history': {
+      id: '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/history'
+      path: '/guitar-tabs/history'
+      fullPath: '/guitar-tabs/history'
+      preLoaderRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsHistoryRouteImport
       parentRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutRoute
     }
     '/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/favorites': {
@@ -2273,6 +2339,9 @@ interface AuthenticatedSidebarPageLayoutNavbarPageLayoutRouteChildren {
   AuthenticatedSidebarPageLayoutNavbarPageLayoutUpgradeRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutUpgradeRoute
   AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsPlaylistIdRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsPlaylistIdRoute
   AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsFavoritesRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsFavoritesRoute
+  AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsHistoryRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsHistoryRoute
+  AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsOverviewRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsOverviewRoute
+  AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsPracticeRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsPracticeRoute
   AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsSearchRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsSearchRoute
   AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsSettingsRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsSettingsRoute
   AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsTabRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsTabRoute
@@ -2313,6 +2382,12 @@ const AuthenticatedSidebarPageLayoutNavbarPageLayoutRouteChildren: Authenticated
       AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsPlaylistIdRoute,
     AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsFavoritesRoute:
       AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsFavoritesRoute,
+    AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsHistoryRoute:
+      AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsHistoryRoute,
+    AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsOverviewRoute:
+      AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsOverviewRoute,
+    AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsPracticeRoute:
+      AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsPracticeRoute,
     AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsSearchRoute:
       AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsSearchRoute,
     AuthenticatedSidebarPageLayoutNavbarPageLayoutGuitarTabsSettingsRoute:

@@ -102,12 +102,59 @@ export type GuitarTabSaveRequest = {
   type: string;
 };
 
+export type GuitarPracticeSourceKind = 0 | 1;
+
+export type GuitarPracticeOverviewType =
+  | "Daily"
+  | "Weekly"
+  | "Monthly"
+  | "Yearly";
+
+export type GuitarPracticeSession = {
+  id: string;
+  sourceKind: GuitarPracticeSourceKind;
+  playlistId: string | null;
+  sourceLabel: string;
+  currentTabUrl: string;
+  currentSongName: string;
+  currentArtistName: string;
+  startedOnUtc: string;
+  finishedOnUtc: string | null;
+  sessionDate: string | null;
+  durationSeconds: number | null;
+  isActive: boolean;
+};
+
+export type GuitarPracticeOverview = {
+  totalSessions: number;
+  totalDurationSeconds: number;
+  hasActiveSession: boolean;
+};
+
+export type GuitarPracticeDurationHistoryItem = {
+  date: string;
+  value: number;
+  periodStart: string;
+  periodEnd: string;
+};
+
+export type GuitarTabMostPlayed = {
+  tabUrl: string;
+  songName: string;
+  artistName: string;
+  playCount: number;
+  totalDurationSeconds: number;
+};
+
 const playlistsPath = `${BASE_PATH}/api/guitar-tabs/playlists`;
 const devicesPath = `${BASE_PATH}/api/guitar-tabs/devices`;
 const searchPath = `${BASE_PATH}/api/guitar-tabs/search`;
 const tabPath = `${BASE_PATH}/api/guitar-tabs/tabs`;
 const savedTabsPath = `${BASE_PATH}/api/guitar-tabs/saved-tabs`;
 const favoritesPath = `${BASE_PATH}/api/guitar-tabs/favorites`;
+const practiceSessionsPath = `${BASE_PATH}/api/guitar-tabs/practice-sessions`;
+const practicePath = `${BASE_PATH}/api/guitar-tabs/practice`;
+const tabPlaysPath = `${BASE_PATH}/api/guitar-tabs/tab-plays`;
 
 export async function getGuitarPlaylists(): Promise<GuitarPlaylist[]> {
   const response = await axios.get<GuitarPlaylist[]>(playlistsPath);
@@ -244,4 +291,144 @@ export async function removeGuitarTabFromPlaylist(
   songId: string,
 ): Promise<void> {
   await axios.delete(`${playlistsPath}/${playlistId}/songs/${songId}`);
+}
+
+export async function startPracticeSession(request: {
+  sourceKind: GuitarPracticeSourceKind;
+  playlistId?: string | null;
+  sourceLabel: string;
+  currentTabUrl: string;
+  songName: string;
+  artistName: string;
+}): Promise<GuitarPlaylistIdResponse> {
+  const response = await axios.post<GuitarPlaylistIdResponse>(
+    practiceSessionsPath,
+    request,
+  );
+  return response.data;
+}
+
+export async function getActivePracticeSession(): Promise<GuitarPracticeSession | null> {
+  const response = await axios.get<GuitarPracticeSession | null>(
+    `${practiceSessionsPath}/active`,
+  );
+  return response.data;
+}
+
+export async function getPracticeSessionHistory(): Promise<
+  GuitarPracticeSession[]
+> {
+  const response = await axios.get<GuitarPracticeSession[]>(practiceSessionsPath);
+  return response.data;
+}
+
+export async function finishPracticeSession(
+  sessionId: string,
+  request: { durationSeconds?: number | null; sessionDate?: string | null } = {},
+): Promise<void> {
+  await axios.post(`${practiceSessionsPath}/${sessionId}/finish`, request);
+}
+
+export async function cancelPracticeSession(sessionId: string): Promise<void> {
+  await axios.delete(`${practiceSessionsPath}/${sessionId}`);
+}
+
+export async function updatePracticeSessionCurrentTab(
+  sessionId: string,
+  request: { tabUrl: string; songName: string; artistName: string },
+): Promise<void> {
+  await axios.put(`${practiceSessionsPath}/${sessionId}/current-tab`, request);
+}
+
+export async function getPracticeOverview(
+  startDate: string,
+  endDate: string,
+): Promise<GuitarPracticeOverview> {
+  const response = await axios.get<GuitarPracticeOverview>(
+    `${practicePath}/overview`,
+    { params: { startDate, endDate } },
+  );
+  return response.data;
+}
+
+export async function getPracticeDurationHistory(
+  overviewType: GuitarPracticeOverviewType,
+  startDate: string,
+  endDate: string,
+): Promise<GuitarPracticeDurationHistoryItem[]> {
+  const response = await axios.get<GuitarPracticeDurationHistoryItem[]>(
+    `${practicePath}/duration-history`,
+    { params: { overviewType, startDate, endDate } },
+  );
+  return response.data;
+}
+
+export async function getMostPlayedGuitarTabs(
+  startDate: string,
+  endDate: string,
+  limit = 10,
+): Promise<GuitarTabMostPlayed[]> {
+  const response = await axios.get<GuitarTabMostPlayed[]>(
+    `${practicePath}/most-played`,
+    { params: { startDate, endDate, limit } },
+  );
+  return response.data;
+}
+
+export async function startGuitarTabPlay(request: {
+  tabUrl: string;
+  songName: string;
+  artistName: string;
+  practiceSessionId?: string | null;
+}): Promise<GuitarPlaylistIdResponse> {
+  const response = await axios.post<GuitarPlaylistIdResponse>(
+    tabPlaysPath,
+    request,
+  );
+  return response.data;
+}
+
+export async function endGuitarTabPlay(
+  playId: string,
+  durationSeconds?: number | null,
+): Promise<void> {
+  await axios.post(`${tabPlaysPath}/${playId}/end`, { durationSeconds });
+}
+
+function authHeaders(): HeadersInit {
+  const auth = axios.defaults.headers.common.Authorization;
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (typeof auth === "string" && auth.length > 0) {
+    headers.Authorization = auth;
+  }
+  return headers;
+}
+
+/** Best-effort finish when the tab/app is closing (keeps auth header). */
+export function finishPracticeSessionKeepAlive(
+  sessionId: string,
+  durationSeconds: number,
+): void {
+  void fetch(`${practiceSessionsPath}/${sessionId}/finish`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({ durationSeconds }),
+    keepalive: true,
+    credentials: "same-origin",
+  });
+}
+
+export function endGuitarTabPlayKeepAlive(
+  playId: string,
+  durationSeconds: number,
+): void {
+  void fetch(`${tabPlaysPath}/${playId}/end`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({ durationSeconds }),
+    keepalive: true,
+    credentials: "same-origin",
+  });
 }

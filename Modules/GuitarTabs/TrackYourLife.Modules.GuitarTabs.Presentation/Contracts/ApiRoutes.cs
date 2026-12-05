@@ -9,4 +9,7 @@ internal static class ApiRoutes
     public const string SavedGuitarTabs = $"{Root}/guitar-tabs/saved-tabs";
     public const string GuitarTabFavorites = $"{Root}/guitar-tabs/favorites";
     public const string GuitarTabDevices = $"{Root}/guitar-tabs/devices";
+    public const string GuitarPracticeSessions = $"{Root}/guitar-tabs/practice-sessions";
+    public const string GuitarPractice = $"{Root}/guitar-tabs/practice";
+    public const string GuitarTabPlays = $"{Root}/guitar-tabs/tab-plays";
 }

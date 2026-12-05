@@ -1,6 +1,7 @@
 import { Outlet } from "@tanstack/react-router";
 
 import AppNavbar from "@/components/navbar/AppNavbar";
+import { GuitarTabPracticeHostProvider } from "@/features/guitar-tabs/context/GuitarTabPracticeHostProvider";
 import ReadingSessionHostProvider from "@/features/reading/ongoing-session/context/ReadingSessionHostProvider";
 import { YoutubePlayerHostProvider } from "@/features/youtube/contexts/YoutubePlayerHostContext";
 
@@ -11,11 +12,13 @@ function NavbarPageLayout() {
   return (
     <YoutubePlayerHostProvider>
       <ReadingSessionHostProvider>
-        <NavBarLayout navBarElement={<AppNavbar />}>
-          <FullSizeLayout>
-            <Outlet />
-          </FullSizeLayout>
-        </NavBarLayout>
+        <GuitarTabPracticeHostProvider>
+          <NavBarLayout navBarElement={<AppNavbar />}>
+            <FullSizeLayout>
+              <Outlet />
+            </FullSizeLayout>
+          </NavBarLayout>
+        </GuitarTabPracticeHostProvider>
       </ReadingSessionHostProvider>
     </YoutubePlayerHostProvider>
   );

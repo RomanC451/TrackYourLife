@@ -73,6 +73,67 @@ namespace TrackYourLife.Modules.GuitarTabs.Infrastructure.Migrations
                     b.ToTable("GuitarPlaylist", "GuitarTabs");
                 });
 
+            modelBuilder.Entity("TrackYourLife.Modules.GuitarTabs.Domain.Features.GuitarPracticeSessions.GuitarPracticeSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CurrentArtistName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("CurrentSongName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("CurrentTabUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int?>("DurationSeconds")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("FinishedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ModifiedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("PlaylistId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly?>("SessionDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("SourceKind")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SourceLabel")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<DateTime>("StartedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "FinishedOnUtc");
+
+                    b.ToTable("GuitarPracticeSession", "GuitarTabs");
+                });
+
             modelBuilder.Entity("TrackYourLife.Modules.GuitarTabs.Domain.Features.GuitarTabDevices.GuitarTabDevice", b =>
                 {
                     b.Property<Guid>("Id")
@@ -111,6 +172,58 @@ namespace TrackYourLife.Modules.GuitarTabs.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("GuitarTabDevice", "GuitarTabs");
+                });
+
+            modelBuilder.Entity("TrackYourLife.Modules.GuitarTabs.Domain.Features.GuitarTabPlays.GuitarTabPlay", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ArtistName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("CreatedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("DurationSeconds")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("EndedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ModifiedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("PracticeSessionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SongName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("StartedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TabUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TabUrl");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "EndedOnUtc");
+
+                    b.ToTable("GuitarTabPlay", "GuitarTabs");
                 });
 
             modelBuilder.Entity("TrackYourLife.Modules.GuitarTabs.Domain.Features.SavedGuitarTabs.SavedGuitarTab", b =>

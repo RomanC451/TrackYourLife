@@ -208,7 +208,7 @@ function GuitarTabDeviceSettingsBar({
                     {selected?.name}
                   </SelectValue>
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="z-[110]">
                   {devices.map((device) => (
                     <SelectItem key={device.deviceId} value={device.deviceId}>
                       {device.name}
