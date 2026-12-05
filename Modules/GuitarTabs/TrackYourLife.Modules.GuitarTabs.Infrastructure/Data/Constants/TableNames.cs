@@ -6,4 +6,6 @@ internal static class TableNames
     internal const string SavedGuitarTab = nameof(SavedGuitarTab);
     internal const string GuitarPlaylistSong = nameof(GuitarPlaylistSong);
     internal const string GuitarTabDevice = nameof(GuitarTabDevice);
+    internal const string GuitarPracticeSession = nameof(GuitarPracticeSession);
+    internal const string GuitarTabPlay = nameof(GuitarTabPlay);
 }
