@@ -1,6 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { ChevronDown, ListMusic, LucideProps, Mic, Plus, Search, Settings, Star } from "lucide-react";
+import {
+  ChevronDown,
+  ListMusic,
+  LucideProps,
+  Mic,
+  Plus,
+  Search,
+  Settings,
+  Shuffle,
+  Star,
+} from "lucide-react";
 
 import { useCustomQuery } from "@/hooks/useCustomQuery";
 import { cn } from "@/lib/utils";
@@ -31,6 +41,7 @@ const guitarTabPages = new Set([
   "/guitar-tabs/tuner",
   "/guitar-tabs/search",
   "/guitar-tabs/favorites",
+  "/guitar-tabs/practice",
   "/guitar-tabs/settings",
   "/guitar-tabs/tab",
 ]);
@@ -177,6 +188,26 @@ function AppSidebarGuitarTabsGroup({
                         <Star />
                         <span className={isActive ? "font-extrabold" : ""}>
                           Favorites
+                        </span>
+                      </>
+                    )}
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuSubItem>
+
+              <SidebarMenuSubItem>
+                <SidebarMenuButton asChild>
+                  <Link
+                    to="/guitar-tabs/practice"
+                    activeOptions={{ exact: true, includeSearch: false }}
+                    onClick={closeMobileSidebar}
+                    preload="intent"
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <Shuffle />
+                        <span className={isActive ? "font-extrabold" : ""}>
+                          Practice
                         </span>
                       </>
                     )}

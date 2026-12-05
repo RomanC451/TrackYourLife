@@ -19,6 +19,7 @@ import { useCustomQuery } from "@/hooks/useCustomQuery";
 import { useDeleteGuitarPlaylistMutation } from "../mutations/useGuitarPlaylistMutations";
 import { useRemoveGuitarTabFromPlaylistMutation } from "../mutations/useSavedGuitarTabMutations";
 import { guitarTabsQueryOptions } from "../queries/guitarTabsQueries";
+import GuitarTabPracticeStartButton from "./GuitarTabPracticeStartButton";
 import GuitarTabSongList from "./GuitarTabSongList";
 import RenamePlaylistDialog from "./RenamePlaylistDialog";
 
@@ -55,9 +56,20 @@ function GuitarPlaylistPage({ playlistId }: { playlistId: string }) {
 
   const playlist = query.data;
 
+  const songs = songsQuery.data ?? [];
+
   return (
     <PageCard>
       <PageTitle title={playlist.name}>
+        <GuitarTabPracticeStartButton
+          source={{
+            kind: "playlist",
+            playlistId: playlist.id,
+            label: playlist.name,
+          }}
+          songs={songs}
+          disabled={songsQuery.isPending || songsQuery.isError}
+        />
         <Button type="button" variant="outline" onClick={() => setRenameOpen(true)}>
           Rename
         </Button>
