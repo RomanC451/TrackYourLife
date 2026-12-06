@@ -1,9 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-import GuitarTabPracticePage from "@/features/guitar-tabs/components/GuitarTabPracticePage";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute(
   "/_authenticated/_sidebarPageLayout/_navbarPageLayout/guitar-tabs/practice",
 )({
-  component: GuitarTabPracticePage,
+  beforeLoad: () => {
+    throw redirect({ to: "/guitar-tabs/overview" });
+  },
 });
