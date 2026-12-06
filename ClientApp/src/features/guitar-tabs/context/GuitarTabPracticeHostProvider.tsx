@@ -35,8 +35,10 @@ import {
 import {
   clearPracticeTimerStorage,
   isPracticeIdleExpired,
+  readPracticePausedAt,
   writePracticePausedAt,
 } from "../lib/practiceIdle";
+import { foldPracticeTimerIfRunning } from "../lib/practiceTimerStorage";
 import {
   PracticeTimerProvider,
   useOptionalPracticeTimer,
@@ -190,22 +192,34 @@ function GuitarTabPracticeSessionController({
     return () => window.clearInterval(id);
   }, [finishIdleSession, session]);
 
+  const onTabRoute = location.pathname === "/guitar-tabs/tab";
+
   const pauseSessionClock = useCallback(() => {
     const active = sessionRef.current;
     if (active == null) {
       return;
     }
     timer?.pause();
-    writePracticePausedAt(active.id, Date.now());
+    foldPracticeTimerIfRunning(active.id);
+    // Keep the earliest pause timestamp so the 10-minute idle window is stable.
+    if (readPracticePausedAt(active.id) == null) {
+      writePracticePausedAt(active.id, Date.now());
+    }
   }, [timer]);
 
   useEffect(() => {
-    if (session == null || !onTabRef.current) {
+    if (session == null) {
       return;
     }
-    writePracticePausedAt(session.id, null);
-    timer?.start();
-  }, [session, timer]);
+    if (onTabRoute && onTabRef.current) {
+      writePracticePausedAt(session.id, null);
+      timer?.start();
+      return;
+    }
+    if (!onTabRoute) {
+      pauseSessionClock();
+    }
+  }, [onTabRoute, pauseSessionClock, session, timer]);
 
   useEffect(() => {
     if (session == null) {
@@ -220,16 +234,6 @@ function GuitarTabPracticeSessionController({
     window.addEventListener("pagehide", onPageHide);
     return () => window.removeEventListener("pagehide", onPageHide);
   }, [pauseSessionClock, session]);
-
-  useEffect(() => {
-    if (session == null) {
-      return;
-    }
-    const onTabPage = location.pathname === "/guitar-tabs/tab";
-    if (!onTabPage && !onTabRef.current) {
-      pauseSessionClock();
-    }
-  }, [location.pathname, pauseSessionClock, session]);
 
   const ensureOnTab = useCallback(
     async (tab: TabPresence) => {
@@ -432,11 +436,22 @@ export function GuitarTabPracticeHostProvider({
 }: {
   children: ReactNode;
 }) {
+  const location = useLocation();
   const { data: rawSession } = useQuery(guitarPracticeQueryOptions.active());
   const session = isValidSession(rawSession) ? rawSession : null;
+  const onTabRoute = location.pathname === "/guitar-tabs/tab";
+  const sessionId = session?.id ?? "inactive";
+
+  // Fold before children read localStorage so a refresh off-tab doesn't keep ticking.
+  if (session != null && !onTabRoute) {
+    foldPracticeTimerIfRunning(session.id);
+  }
 
   return (
-    <PracticeTimerProvider sessionId={session?.id ?? "inactive"}>
+    <PracticeTimerProvider
+      sessionId={sessionId}
+      enabled={session != null && onTabRoute}
+    >
       <GuitarTabPracticeSessionController>
         {children}
       </GuitarTabPracticeSessionController>

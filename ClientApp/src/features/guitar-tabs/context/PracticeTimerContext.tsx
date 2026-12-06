@@ -3,7 +3,9 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -23,9 +25,12 @@ const PracticeTimerContext = createContext<PracticeTimerContextValue | null>(
 
 export function PracticeTimerProvider({
   sessionId,
+  enabled,
   children,
 }: {
   sessionId: string;
+  /** When false, the clock stays paused even if localStorage still has a startedAt. */
+  enabled: boolean;
   children: ReactNode;
 }) {
   const storageKey = `guitar-practice-timer-${sessionId}`;
@@ -38,8 +43,29 @@ export function PracticeTimerProvider({
     0,
   );
   const [tick, setTick] = useState(0);
+  const enabledRef = useRef(enabled);
+  enabledRef.current = enabled;
+  const startedAtRef = useRef(startedAt);
+  startedAtRef.current = startedAt;
+  const accumulatedRef = useRef(accumulated);
+  accumulatedRef.current = accumulated;
 
-  const isRunning = startedAt !== null;
+  const isRunning = enabled && startedAt !== null;
+
+  useLayoutEffect(() => {
+    if (enabled) {
+      return;
+    }
+    const runningStartedAt = startedAtRef.current;
+    if (runningStartedAt == null) {
+      return;
+    }
+    setAccumulated(
+      accumulatedRef.current +
+        Math.max(0, Math.floor((Date.now() - runningStartedAt) / 1000)),
+    );
+    setStartedAt(null);
+  }, [enabled, sessionId, setAccumulated, setStartedAt]);
 
   useEffect(() => {
     if (!isRunning) {
@@ -50,14 +76,17 @@ export function PracticeTimerProvider({
   }, [isRunning]);
 
   const elapsedSeconds = useMemo(() => {
-    if (!startedAt) {
+    if (!enabled || !startedAt) {
       return accumulated;
     }
     return accumulated + Math.floor((Date.now() - startedAt) / 1000);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accumulated, startedAt, tick]);
+  }, [accumulated, enabled, startedAt, tick]);
 
   const start = useCallback(() => {
+    if (!enabledRef.current) {
+      return;
+    }
     if (startedAt === null) {
       setStartedAt(Date.now());
     }
