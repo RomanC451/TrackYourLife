@@ -406,20 +406,6 @@ function authHeaders(): HeadersInit {
   return headers;
 }
 
-/** Best-effort finish when the tab/app is closing (keeps auth header). */
-export function finishPracticeSessionKeepAlive(
-  sessionId: string,
-  durationSeconds: number,
-): void {
-  void fetch(`${practiceSessionsPath}/${sessionId}/finish`, {
-    method: "POST",
-    headers: authHeaders(),
-    body: JSON.stringify({ durationSeconds }),
-    keepalive: true,
-    credentials: "same-origin",
-  });
-}
-
 export function endGuitarTabPlayKeepAlive(
   playId: string,
   durationSeconds: number,

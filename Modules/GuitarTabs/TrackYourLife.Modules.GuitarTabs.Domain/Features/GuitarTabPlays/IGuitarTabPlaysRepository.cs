@@ -12,4 +12,6 @@ public interface IGuitarTabPlaysRepository
     Task AddAsync(GuitarTabPlay play, CancellationToken cancellationToken = default);
 
     void Update(GuitarTabPlay play);
+
+    void Remove(GuitarTabPlay play);
 }

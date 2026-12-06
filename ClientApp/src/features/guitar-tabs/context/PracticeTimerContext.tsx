@@ -42,13 +42,6 @@ export function PracticeTimerProvider({
   const isRunning = startedAt !== null;
 
   useEffect(() => {
-    if (sessionId === "inactive" || startedAt !== null || accumulated !== 0) {
-      return;
-    }
-    setStartedAt(Date.now());
-  }, [accumulated, sessionId, setStartedAt, startedAt]);
-
-  useEffect(() => {
     if (!isRunning) {
       return;
     }

@@ -27,24 +27,12 @@ internal sealed class GuitarTabPlaysQuery(GuitarTabsReadDbContext dbContext) : I
             .ToListAsync(cancellationToken);
 
         return finishedPlays
+            .Where(play => ResolvedDurationSeconds(play) >= GuitarTabPlay.MinCountedDurationSeconds)
             .GroupBy(play => play.TabUrl)
             .Select(group =>
             {
                 var latest = group.OrderByDescending(play => play.EndedOnUtc).First();
-                var totalDurationSeconds = group.Sum(play =>
-                {
-                    if (play.DurationSeconds.HasValue)
-                    {
-                        return (long)play.DurationSeconds.Value;
-                    }
-
-                    if (play.EndedOnUtc.HasValue)
-                    {
-                        return (long)(play.EndedOnUtc.Value - play.StartedOnUtc).TotalSeconds;
-                    }
-
-                    return 0L;
-                });
+                var totalDurationSeconds = group.Sum(play => (long)ResolvedDurationSeconds(play));
 
                 return new GuitarTabMostPlayedReadModel(
                     group.Key,
@@ -59,5 +47,20 @@ internal sealed class GuitarTabPlaysQuery(GuitarTabsReadDbContext dbContext) : I
             .ThenBy(item => item.SongName)
             .Take(limit)
             .ToList();
+    }
+
+    private static int ResolvedDurationSeconds(GuitarTabPlayReadModel play)
+    {
+        if (play.DurationSeconds.HasValue)
+        {
+            return play.DurationSeconds.Value;
+        }
+
+        if (play.EndedOnUtc.HasValue)
+        {
+            return (int)(play.EndedOnUtc.Value - play.StartedOnUtc).TotalSeconds;
+        }
+
+        return 0;
     }
 }

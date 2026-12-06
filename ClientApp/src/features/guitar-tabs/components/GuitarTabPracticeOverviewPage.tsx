@@ -41,7 +41,7 @@ function toDateParam(date: Date) {
 }
 
 function GuitarTabPracticeOverviewPage() {
-  const { session, resume } = useGuitarTabPractice();
+  const { session, openCurrent } = useGuitarTabPractice();
   const [overviewType, setOverviewType] =
     useState<GuitarPracticeOverviewType>("Weekly");
   const range = useMemo(() => {
@@ -95,8 +95,8 @@ function GuitarTabPracticeOverviewPage() {
               {session.sourceLabel}
             </p>
           </div>
-          <Button type="button" onClick={resume}>
-            Resume
+          <Button type="button" onClick={openCurrent}>
+            Open current tab
           </Button>
         </div>
       ) : null}
