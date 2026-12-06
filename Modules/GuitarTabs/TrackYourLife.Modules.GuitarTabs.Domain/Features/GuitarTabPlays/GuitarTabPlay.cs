@@ -13,6 +13,11 @@ public sealed class GuitarTabPlay : Entity<GuitarTabPlayId>, IAuditableEntity
     public const int SongNameMaxLength = 200;
     public const int ArtistNameMaxLength = 200;
 
+    /// <summary>
+    /// Plays shorter than this are discarded and do not count toward most-played.
+    /// </summary>
+    public const int MinCountedDurationSeconds = 30;
+
     public UserId UserId { get; private set; } = UserId.Empty;
     public string TabUrl { get; private set; } = string.Empty;
     public string SongName { get; private set; } = string.Empty;

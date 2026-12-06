@@ -85,7 +85,6 @@ function AppSidebarGuitarTabsGroup({
 
   const isPracticeActive = useMemo(
     () =>
-      pathname === "/guitar-tabs/practice" ||
       pathname === "/guitar-tabs/overview" ||
       pathname === "/guitar-tabs/history",
     [pathname],
@@ -236,25 +235,6 @@ function AppSidebarGuitarTabsGroup({
                   </CollapsibleTrigger>
                   <CollapsibleContent>
                     <SidebarMenuSub>
-                      <SidebarMenuSubItem>
-                        <SidebarMenuButton asChild>
-                          <Link
-                            to="/guitar-tabs/practice"
-                            activeOptions={{ exact: true, includeSearch: false }}
-                            onClick={closeMobileSidebar}
-                            preload="intent"
-                          >
-                            {({ isActive }) => (
-                              <>
-                                <Shuffle />
-                                <span className={isActive ? "font-extrabold" : ""}>
-                                  Start
-                                </span>
-                              </>
-                            )}
-                          </Link>
-                        </SidebarMenuButton>
-                      </SidebarMenuSubItem>
                       <SidebarMenuSubItem>
                         <SidebarMenuButton asChild>
                           <Link

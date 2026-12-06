@@ -26,7 +26,18 @@ internal sealed class EndGuitarTabPlayCommandHandler(
             return Result.Failure(GuitarTabPlayErrors.NotOwned(request.Id));
         }
 
-        var endResult = play.End(dateTimeProvider.UtcNow, request.DurationSeconds);
+        var endedOnUtc = dateTimeProvider.UtcNow;
+        var durationSeconds =
+            request.DurationSeconds
+            ?? (int)Math.Max(0, (endedOnUtc - play.StartedOnUtc).TotalSeconds);
+
+        if (durationSeconds < GuitarTabPlay.MinCountedDurationSeconds)
+        {
+            guitarTabPlaysRepository.Remove(play);
+            return Result.Success();
+        }
+
+        var endResult = play.End(endedOnUtc, durationSeconds);
 
         if (endResult.IsFailure)
         {

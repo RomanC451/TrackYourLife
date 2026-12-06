@@ -10,15 +10,25 @@ internal sealed class GetActivePracticeSession(ISender sender) : EndpointWithout
         Get("/active");
         Group<GuitarPracticeSessionsGroup>();
         Description(builder =>
-            builder.Produces<GuitarPracticeSessionResponse>(StatusCodes.Status200OK)
+            builder
+                .Produces<GuitarPracticeSessionResponse>(StatusCodes.Status200OK)
+                .Produces(StatusCodes.Status204NoContent)
         );
     }
 
     public override async Task<IResult> ExecuteAsync(CancellationToken ct)
     {
-        return await Result
+        var result = await Result
             .Create(new GetActivePracticeSessionQuery())
-            .BindAsync(query => sender.Send(query, ct))
-            .ToActionResultAsync(session => session);
+            .BindAsync(query => sender.Send(query, ct));
+
+        if (result.IsFailure)
+        {
+            return Result.Failure(result.Error).ToActionResult();
+        }
+
+        // TypedResults.Ok(null) serializes as an empty 200 body, which axios treats as "".
+        // Use 204 so "no active session" is unambiguous for the client.
+        return result.Value is null ? TypedResults.NoContent() : TypedResults.Ok(result.Value);
     }
 }

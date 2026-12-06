@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
@@ -5,6 +6,7 @@ import PageCard from "@/components/common/PageCard";
 import GuitarTabContentView from "@/features/guitar-tabs/components/GuitarTabContent";
 import GuitarTabSaveActions from "@/features/guitar-tabs/components/GuitarTabSaveActions";
 import GuitarTabYoutube from "@/features/guitar-tabs/components/GuitarTabYoutube";
+import { useGuitarTabPractice } from "@/features/guitar-tabs/context/GuitarTabPracticeHostProvider";
 import { useGuitarTabPlayTracker } from "@/features/guitar-tabs/hooks/useGuitarTabPlayTracker";
 import { guitarTabsQueryOptions } from "@/features/guitar-tabs/queries/guitarTabsQueries";
 import { useCustomQuery } from "@/hooks/useCustomQuery";
@@ -20,6 +22,7 @@ export const Route = createFileRoute(
 
 function GuitarTabPage() {
   const { url } = Route.useSearch();
+  const { ensureOnTab, leaveTab } = useGuitarTabPractice();
   const {
     query: { data, isError, isPending },
   } = useCustomQuery({
@@ -33,6 +36,20 @@ function GuitarTabPage() {
     artistName: data?.artistName ?? "",
     enabled: data != null,
   });
+
+  useEffect(() => {
+    if (data == null) {
+      return;
+    }
+    void ensureOnTab({
+      tabUrl: data.tabUrl,
+      songName: data.songName,
+      artistName: data.artistName,
+    });
+    return () => {
+      leaveTab();
+    };
+  }, [data, ensureOnTab, leaveTab]);
 
   return (
     <PageCard>

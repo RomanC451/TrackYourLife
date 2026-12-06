@@ -1,10 +1,16 @@
-import { Link, useLocation } from "@tanstack/react-router";
-import { Guitar, Shuffle, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Guitar, Shuffle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import type { PracticeSong } from "../lib/practiceSession";
+import {
+  clampDockTopPct,
+  readPracticeDockPosition,
+  writePracticeDockPosition,
+  type PracticeDockSide,
+} from "../lib/practiceDockPosition";
 
 function formatElapsed(totalSeconds: number) {
   const minutes = Math.floor(totalSeconds / 60);
@@ -12,86 +18,286 @@ function formatElapsed(totalSeconds: number) {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
+const LONG_PRESS_MS = 420;
+const MOVE_THRESHOLD_PX = 8;
+const PULL_EXPAND_PX = 28;
+
 function GuitarTabPracticeDock({
-  sourceLabel,
   song,
   elapsedSeconds,
-  onNext,
-  onEnd,
+  isRunning,
+  onOpenCurrent,
+  onShuffle,
+  shuffleDisabled,
 }: {
-  sourceLabel: string;
   song: PracticeSong;
   elapsedSeconds: number;
-  onNext: () => void;
-  onEnd: () => void;
+  isRunning: boolean;
+  onOpenCurrent: () => void;
+  onShuffle: () => void;
+  shuffleDisabled?: boolean;
 }) {
-  const location = useLocation();
-  const searchUrl =
-    typeof location.search === "object" &&
-    location.search != null &&
-    "url" in location.search
-      ? String((location.search as { url?: string }).url ?? "")
-      : "";
-  const onCurrentTab =
-    location.pathname === "/guitar-tabs/tab" && searchUrl === song.tabUrl;
+  const [side, setSide] = useState<PracticeDockSide>(
+    () => readPracticeDockPosition().side,
+  );
+  const [topPct, setTopPct] = useState(
+    () => readPracticeDockPosition().topPct,
+  );
+  const [expanded, setExpanded] = useState(false);
+  const [dragging, setDragging] = useState(false);
+
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const pointerIdRef = useRef<number | null>(null);
+  const startRef = useRef<{ x: number; y: number; topPct: number } | null>(
+    null,
+  );
+  const movedRef = useRef(false);
+  const longPressTimerRef = useRef<number | null>(null);
+  const longPressedRef = useRef(false);
+  const dragModeRef = useRef<"none" | "vertical" | "pull">("none");
+  const suppressClickRef = useRef(false);
+
+  const persist = useCallback((nextSide: PracticeDockSide, nextTop: number) => {
+    const top = clampDockTopPct(nextTop);
+    setSide(nextSide);
+    setTopPct(top);
+    writePracticeDockPosition({ side: nextSide, topPct: top });
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (longPressTimerRef.current != null) {
+        window.clearTimeout(longPressTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!expanded) {
+      return;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setExpanded(false);
+      }
+    };
+    const onPointerDownOutside = (event: PointerEvent) => {
+      if (rootRef.current?.contains(event.target as Node)) {
+        return;
+      }
+      setExpanded(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDownOutside);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDownOutside);
+    };
+  }, [expanded]);
+
+  const clearLongPressTimer = () => {
+    if (longPressTimerRef.current != null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  };
+
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) {
+      return;
+    }
+    pointerIdRef.current = event.pointerId;
+    startRef.current = { x: event.clientX, y: event.clientY, topPct };
+    movedRef.current = false;
+    longPressedRef.current = false;
+    dragModeRef.current = "none";
+    setDragging(true);
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // jsdom and some browsers may not support pointer capture.
+    }
+
+    clearLongPressTimer();
+    longPressTimerRef.current = window.setTimeout(() => {
+      longPressedRef.current = true;
+      suppressClickRef.current = true;
+      setExpanded(true);
+    }, LONG_PRESS_MS);
+  };
+
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (
+      pointerIdRef.current != null &&
+      event.pointerId !== pointerIdRef.current
+    ) {
+      return;
+    }
+    if (startRef.current == null) {
+      return;
+    }
+
+    const dx = event.clientX - startRef.current.x;
+    const dy = event.clientY - startRef.current.y;
+    const absDx = Math.abs(dx);
+    const absDy = Math.abs(dy);
+
+    if (
+      !movedRef.current &&
+      (absDx > MOVE_THRESHOLD_PX || absDy > MOVE_THRESHOLD_PX)
+    ) {
+      movedRef.current = true;
+      suppressClickRef.current = true;
+      clearLongPressTimer();
+    }
+
+    if (dragModeRef.current === "none" && movedRef.current) {
+      const pullOut =
+        (side === "right" && dx < -PULL_EXPAND_PX) ||
+        (side === "left" && dx > PULL_EXPAND_PX);
+      if (pullOut) {
+        dragModeRef.current = "pull";
+        setExpanded(true);
+      } else if (absDy >= absDx) {
+        dragModeRef.current = "vertical";
+      }
+    }
+
+    if (dragModeRef.current === "vertical") {
+      const deltaPct = (dy / window.innerHeight) * 100;
+      setTopPct(clampDockTopPct(startRef.current.topPct + deltaPct));
+    }
+
+    if (dragModeRef.current === "vertical" || dragModeRef.current === "pull") {
+      const nearLeft = event.clientX < window.innerWidth * 0.35;
+      const nearRight = event.clientX > window.innerWidth * 0.65;
+      if (nearLeft && side !== "left") {
+        setSide("left");
+      } else if (nearRight && side !== "right") {
+        setSide("right");
+      }
+    }
+  };
+
+  const endPointer = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (
+      pointerIdRef.current != null &&
+      event.pointerId !== pointerIdRef.current
+    ) {
+      return;
+    }
+    clearLongPressTimer();
+    setDragging(false);
+    persist(side, topPct);
+
+    pointerIdRef.current = null;
+    startRef.current = null;
+    dragModeRef.current = "none";
+  };
 
   return (
     <div
+      ref={rootRef}
       className={cn(
-        "fixed right-4 bottom-20 z-70 flex max-w-[min(22rem,calc(100vw-2rem))] flex-col gap-2",
-        "rounded-md border bg-background/95 p-3 shadow-lg backdrop-blur",
+        "fixed z-70 touch-none select-none",
+        side === "right" ? "right-0" : "left-0",
+        dragging ? "cursor-grabbing" : "cursor-grab",
       )}
+      style={{ top: `${topPct}%`, transform: "translateY(-50%)" }}
       role="region"
       aria-label="Practice session"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={endPointer}
+      onPointerCancel={endPointer}
+      onContextMenu={(event) => {
+        event.preventDefault();
+        suppressClickRef.current = true;
+        setExpanded(true);
+      }}
     >
-      <div className="flex items-start gap-2">
-        <div className="mt-0.5 rounded-md bg-primary/15 p-1.5 text-primary">
-          <Guitar className="size-4" aria-hidden />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-medium tracking-wide text-primary uppercase">
-            Practice · {sourceLabel}
-          </p>
-          {onCurrentTab ? (
-            <p className="truncate text-sm font-medium">{song.songName}</p>
-          ) : (
-            <Link
-              to="/guitar-tabs/tab"
-              search={{ url: song.tabUrl }}
-              className="block truncate text-sm font-medium hover:underline"
-            >
-              {song.songName}
-            </Link>
+      <div
+        className={cn(
+          "relative flex items-stretch bg-primary text-primary-foreground shadow-lg transition-[width,border-radius] duration-200",
+          side === "right"
+            ? "rounded-l-full border border-r-0"
+            : "rounded-r-full border border-l-0",
+          expanded ? "w-[min(18rem,calc(100vw-1.5rem))]" : "w-14",
+        )}
+      >
+        <button
+          type="button"
+          className={cn(
+            "flex w-14 shrink-0 flex-col items-center justify-center gap-1.5 py-4",
+            side === "right" ? "pl-3 pr-2" : "pl-2 pr-3",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           )}
-          <p className="truncate text-xs text-muted-foreground">
-            {song.artistName}
-            {" · "}
-            <span className="font-mono tabular-nums">
-              {formatElapsed(elapsedSeconds)}
-            </span>
-          </p>
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          size="sm"
-          className="min-w-0 flex-1 gap-1.5"
-          onClick={onNext}
+          aria-label={
+            expanded
+              ? "Practice timer"
+              : `Open ${song.songName}. Hold for shuffle.`
+          }
+          title={song.songName}
+          onClick={() => {
+            if (suppressClickRef.current) {
+              suppressClickRef.current = false;
+              return;
+            }
+            if (expanded) {
+              setExpanded(false);
+              return;
+            }
+            onOpenCurrent();
+          }}
         >
-          <Shuffle className="size-3.5" aria-hidden />
-          Next random song
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className="gap-1.5"
-          onClick={onEnd}
-        >
-          <X className="size-3.5" aria-hidden />
-          End
-        </Button>
+          <Guitar className="size-5 shrink-0" aria-hidden />
+          <span className="font-mono text-[11px] leading-none tabular-nums">
+            {formatElapsed(elapsedSeconds)}
+          </span>
+          {isRunning ? (
+            <span
+              className={cn(
+                "absolute top-3 h-2 w-2 rounded-full bg-primary-foreground/90",
+                side === "right" ? "right-2" : "left-2",
+              )}
+              aria-hidden
+            />
+          ) : null}
+        </button>
+
+        {expanded ? (
+          <div
+            className={cn(
+              "flex min-w-0 flex-1 flex-col justify-center gap-2 py-3",
+              side === "right" ? "pr-3 pl-1" : "pl-3 pr-1",
+            )}
+          >
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium leading-tight">
+                {song.songName}
+              </p>
+              <p className="truncate text-xs text-primary-foreground/80">
+                {song.artistName}
+              </p>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              className="h-8 gap-1.5 self-start"
+              disabled={shuffleDisabled}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation();
+                onShuffle();
+                setExpanded(false);
+              }}
+            >
+              <Shuffle className="size-3.5" aria-hidden />
+              Shuffle
+            </Button>
+          </div>
+        ) : null}
       </div>
     </div>
   );
