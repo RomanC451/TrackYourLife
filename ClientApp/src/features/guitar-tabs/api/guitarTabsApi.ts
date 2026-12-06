@@ -309,10 +309,29 @@ export async function startPracticeSession(request: {
 }
 
 export async function getActivePracticeSession(): Promise<GuitarPracticeSession | null> {
-  const response = await axios.get<GuitarPracticeSession | null>(
+  const response = await axios.get<GuitarPracticeSession | string | null>(
     `${practiceSessionsPath}/active`,
+    {
+      // 204 = no active session; empty 200 bodies also occur from Ok(null).
+      validateStatus: (status) =>
+        status === 200 || status === 204 || status === 404,
+    },
   );
-  return response.data;
+
+  if (response.status === 204 || response.status === 404) {
+    return null;
+  }
+
+  const data = response.data;
+  if (data == null || typeof data !== "object") {
+    return null;
+  }
+
+  if (typeof data.id !== "string" || data.id.length === 0) {
+    return null;
+  }
+
+  return data;
 }
 
 export async function getPracticeSessionHistory(): Promise<

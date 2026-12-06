@@ -69,6 +69,18 @@ function openTab(
   });
 }
 
+function isValidSession(
+  value: unknown,
+): value is GuitarPracticeSession {
+  return (
+    value != null &&
+    typeof value === "object" &&
+    typeof (value as GuitarPracticeSession).id === "string" &&
+    (value as GuitarPracticeSession).id.length > 0 &&
+    typeof (value as GuitarPracticeSession).currentTabUrl === "string"
+  );
+}
+
 function readElapsedFromStorage(sessionId: string): number {
   const timerKey = `guitar-practice-timer-${sessionId}`;
   try {
@@ -122,7 +134,11 @@ function GuitarTabPracticeSessionController({
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
-  const { data: session = null } = useQuery(guitarPracticeQueryOptions.active());
+  const { data: rawSession } = useQuery(guitarPracticeQueryOptions.active());
+  const session = isValidSession(rawSession) ? rawSession : null;
+  const sessionRef = useRef(session);
+  sessionRef.current = session;
+
   const startMutation = useStartPracticeSessionMutation();
   const finishMutation = useFinishPracticeSessionMutation();
   const updateCurrentMutation = useUpdatePracticeCurrentTabMutation();
@@ -132,18 +148,19 @@ function GuitarTabPracticeSessionController({
   const onTabRef = useRef(false);
 
   const finishIdleSession = useCallback(async () => {
-    if (session == null || finishingRef.current) {
+    const active = sessionRef.current;
+    if (active == null || finishingRef.current) {
       return;
     }
     finishingRef.current = true;
     try {
-      const durationSeconds = readElapsedFromStorage(session.id);
+      const durationSeconds = readElapsedFromStorage(active.id);
       await finishMutation.mutateAsync({
-        sessionId: session.id,
+        sessionId: active.id,
         durationSeconds,
       });
       writePracticePool(null);
-      clearPracticeTimerStorage(session.id);
+      clearPracticeTimerStorage(active.id);
       await queryClient.invalidateQueries({
         queryKey: guitarPracticeQueryKeys.all,
       });
@@ -152,7 +169,7 @@ function GuitarTabPracticeSessionController({
     } finally {
       finishingRef.current = false;
     }
-  }, [finishMutation, queryClient, session]);
+  }, [finishMutation, queryClient]);
 
   useEffect(() => {
     if (session == null) {
@@ -174,18 +191,16 @@ function GuitarTabPracticeSessionController({
   }, [finishIdleSession, session]);
 
   const pauseSessionClock = useCallback(() => {
-    if (session == null) {
+    const active = sessionRef.current;
+    if (active == null) {
       return;
     }
     timer?.pause();
-    writePracticePausedAt(session.id, Date.now());
-  }, [session, timer]);
+    writePracticePausedAt(active.id, Date.now());
+  }, [timer]);
 
   useEffect(() => {
-    if (session == null) {
-      return;
-    }
-    if (!onTabRef.current) {
+    if (session == null || !onTabRef.current) {
       return;
     }
     writePracticePausedAt(session.id, null);
@@ -225,11 +240,12 @@ function GuitarTabPracticeSessionController({
       onTabRef.current = true;
 
       try {
-        let active = session;
+        let active = sessionRef.current;
 
         if (active != null && isPracticeIdleExpired(active.id)) {
           await finishIdleSession();
           active = null;
+          sessionRef.current = null;
         }
 
         if (active == null) {
@@ -248,23 +264,47 @@ function GuitarTabPracticeSessionController({
               recentUrls: [tab.tabUrl],
             });
             writePracticePausedAt(created.id, null);
-            await queryClient.invalidateQueries({
-              queryKey: guitarPracticeQueryKeys.active,
-            });
+            const fetched = await queryClient.fetchQuery(
+              guitarPracticeQueryOptions.active(),
+            );
+            active = isValidSession(fetched)
+              ? fetched
+              : {
+                  id: created.id,
+                  sourceKind: 0,
+                  playlistId: null,
+                  sourceLabel: "Favorites",
+                  currentTabUrl: tab.tabUrl,
+                  currentSongName: tab.songName,
+                  currentArtistName: tab.artistName,
+                  startedOnUtc: new Date().toISOString(),
+                  finishedOnUtc: null,
+                  sessionDate: null,
+                  durationSeconds: null,
+                  isActive: true,
+                };
+            sessionRef.current = active;
+            queryClient.setQueryData(guitarPracticeQueryKeys.active, active);
           } catch {
             const existing = await queryClient
               .fetchQuery(guitarPracticeQueryOptions.active())
               .catch(() => null);
-            if (existing == null) {
+            if (!isValidSession(existing)) {
               toast.error("Couldn't start practice tracking for this tab.");
               onTabRef.current = false;
               return;
             }
             active = existing;
+            sessionRef.current = active;
           }
         }
 
-        if (active != null && active.currentTabUrl !== tab.tabUrl) {
+        if (
+          active != null &&
+          typeof active.id === "string" &&
+          active.id.length > 0 &&
+          active.currentTabUrl !== tab.tabUrl
+        ) {
           try {
             await updateCurrentMutation.mutateAsync({
               sessionId: active.id,
@@ -297,7 +337,6 @@ function GuitarTabPracticeSessionController({
     [
       finishIdleSession,
       queryClient,
-      session,
       startMutation,
       timer,
       updateCurrentMutation,
@@ -393,7 +432,8 @@ export function GuitarTabPracticeHostProvider({
 }: {
   children: ReactNode;
 }) {
-  const { data: session = null } = useQuery(guitarPracticeQueryOptions.active());
+  const { data: rawSession } = useQuery(guitarPracticeQueryOptions.active());
+  const session = isValidSession(rawSession) ? rawSession : null;
 
   return (
     <PracticeTimerProvider sessionId={session?.id ?? "inactive"}>
