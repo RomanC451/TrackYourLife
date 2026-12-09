@@ -148,6 +148,7 @@ function GuitarTabPracticeSessionController({
 
   const ensuringRef = useRef(false);
   const onTabRef = useRef(false);
+  const leaveGenerationRef = useRef(0);
   const onTabRoute = location.pathname === "/guitar-tabs/tab";
   const sessionId = session?.id ?? null;
 
@@ -234,6 +235,8 @@ function GuitarTabPracticeSessionController({
         return;
       }
       ensuringRef.current = true;
+      // Cancel any deferred leave pause (React StrictMode remount race).
+      leaveGenerationRef.current += 1;
       onTabRef.current = true;
 
       try {
@@ -327,7 +330,14 @@ function GuitarTabPracticeSessionController({
 
   const leaveTab = useCallback(() => {
     onTabRef.current = false;
-    pauseSessionClock(false);
+    const generation = ++leaveGenerationRef.current;
+    // Defer pause so StrictMode's immediate remount can cancel it.
+    window.setTimeout(() => {
+      if (generation !== leaveGenerationRef.current || onTabRef.current) {
+        return;
+      }
+      pauseSessionClock(false);
+    }, 50);
   }, [pauseSessionClock]);
 
   const openCurrent = useCallback(() => {
