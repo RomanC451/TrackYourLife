@@ -58,10 +58,20 @@ internal sealed class GuitarPracticeSessionReadModelConfiguration
 
         builder.Property(session => session.DurationSeconds);
 
+        builder.Property(session => session.AccumulatedSeconds).IsRequired();
+
+        builder.Property(session => session.RunningSinceUtc);
+
+        builder.Property(session => session.LastActivityOnUtc).IsRequired();
+
+        builder.Property(session => session.PausedOnUtc);
+
         builder.Property(session => session.CreatedOnUtc).IsRequired();
 
         builder.Property(session => session.ModifiedOnUtc);
 
         builder.Ignore(session => session.IsActive);
+
+        builder.Ignore(session => session.IsRunning);
     }
 }

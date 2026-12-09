@@ -123,6 +123,12 @@ export type GuitarPracticeSession = {
   sessionDate: string | null;
   durationSeconds: number | null;
   isActive: boolean;
+  accumulatedSeconds: number;
+  isRunning: boolean;
+  runningSinceUtc: string | null;
+  lastActivityOnUtc: string;
+  pausedOnUtc: string | null;
+  serverDurationSeconds: number;
 };
 
 export type GuitarPracticeOverview = {
@@ -359,6 +365,28 @@ export async function updatePracticeSessionCurrentTab(
   await axios.put(`${practiceSessionsPath}/${sessionId}/current-tab`, request);
 }
 
+export async function pausePracticeSession(sessionId: string): Promise<void> {
+  await axios.post(`${practiceSessionsPath}/${sessionId}/pause`);
+}
+
+export async function resumePracticeSession(
+  sessionId: string,
+): Promise<GuitarPracticeSession> {
+  const response = await axios.post<GuitarPracticeSession>(
+    `${practiceSessionsPath}/${sessionId}/resume`,
+  );
+  return response.data;
+}
+
+export async function heartbeatPracticeSession(
+  sessionId: string,
+): Promise<GuitarPracticeSession> {
+  const response = await axios.post<GuitarPracticeSession>(
+    `${practiceSessionsPath}/${sessionId}/heartbeat`,
+  );
+  return response.data;
+}
+
 export async function getPracticeOverview(
   startDate: string,
   endDate: string,
@@ -433,6 +461,16 @@ export function endGuitarTabPlayKeepAlive(
     method: "POST",
     headers: authHeaders(),
     body: JSON.stringify({ durationSeconds }),
+    keepalive: true,
+    credentials: "same-origin",
+  });
+}
+
+export function pausePracticeSessionKeepAlive(sessionId: string): void {
+  void fetch(`${practiceSessionsPath}/${sessionId}/pause`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: "{}",
     keepalive: true,
     credentials: "same-origin",
   });
