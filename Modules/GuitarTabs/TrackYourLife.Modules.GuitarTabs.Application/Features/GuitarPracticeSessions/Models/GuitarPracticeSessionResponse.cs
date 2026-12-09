@@ -14,5 +14,11 @@ public sealed record GuitarPracticeSessionResponse(
     DateTime? FinishedOnUtc,
     DateOnly? SessionDate,
     int? DurationSeconds,
-    bool IsActive
+    bool IsActive,
+    int AccumulatedSeconds,
+    bool IsRunning,
+    DateTime? RunningSinceUtc,
+    DateTime LastActivityOnUtc,
+    DateTime? PausedOnUtc,
+    int ServerDurationSeconds
 );

@@ -6,7 +6,8 @@ namespace TrackYourLife.Modules.GuitarTabs.Application.Features.GuitarPracticeSe
 
 internal sealed class GetPracticeSessionHistoryQueryHandler(
     IGuitarPracticeSessionsQuery guitarPracticeSessionsQuery,
-    IUserIdentifierProvider userIdentifierProvider
+    IUserIdentifierProvider userIdentifierProvider,
+    IDateTimeProvider dateTimeProvider
 ) : IQueryHandler<GetPracticeSessionHistoryQuery, IReadOnlyList<GuitarPracticeSessionResponse>>
 {
     public async Task<Result<IReadOnlyList<GuitarPracticeSessionResponse>>> Handle(
@@ -19,8 +20,9 @@ internal sealed class GetPracticeSessionHistoryQueryHandler(
             cancellationToken
         );
 
+        var nowUtc = dateTimeProvider.UtcNow;
         IReadOnlyList<GuitarPracticeSessionResponse> response = sessions
-            .Select(session => session.ToResponse())
+            .Select(session => session.ToResponse(nowUtc))
             .ToList();
 
         return Result.Success(response);

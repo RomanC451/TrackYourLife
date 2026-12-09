@@ -3,25 +3,53 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useLayoutEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
-import { useLocalStorage } from "usehooks-ts";
+
+import type { GuitarPracticeSession } from "../api/guitarTabsApi";
+import { clearPracticeTimerStorage } from "../lib/practiceIdle";
 
 type PracticeTimerContextValue = {
   elapsedSeconds: number;
   isRunning: boolean;
-  start: () => void;
-  pause: () => void;
-  reset: () => void;
+  syncFromServer: (session: GuitarPracticeSession) => void;
 };
 
 const PracticeTimerContext = createContext<PracticeTimerContextValue | null>(
   null,
 );
+
+export function resolveServerElapsed(session: GuitarPracticeSession): {
+  baseSeconds: number;
+  runningSinceMs: number | null;
+} {
+  const serverDuration =
+    typeof session.serverDurationSeconds === "number"
+      ? session.serverDurationSeconds
+      : typeof session.accumulatedSeconds === "number"
+        ? session.accumulatedSeconds
+        : 0;
+
+  if (!session.isRunning || session.runningSinceUtc == null) {
+    return { baseSeconds: serverDuration, runningSinceMs: null };
+  }
+
+  const runningSinceMs = Date.parse(session.runningSinceUtc);
+  if (Number.isNaN(runningSinceMs)) {
+    return { baseSeconds: serverDuration, runningSinceMs: null };
+  }
+
+  // serverDuration already includes time since runningSinceUtc at snapshot time.
+  // Reconstruct accumulated-at-snapshot so local ticks stay accurate.
+  const snapshotAgeSeconds = Math.max(
+    0,
+    Math.floor((Date.now() - runningSinceMs) / 1000),
+  );
+  const baseSeconds = Math.max(0, serverDuration - snapshotAgeSeconds);
+  return { baseSeconds, runningSinceMs };
+}
 
 export function PracticeTimerProvider({
   sessionId,
@@ -29,43 +57,27 @@ export function PracticeTimerProvider({
   children,
 }: {
   sessionId: string;
-  /** When false, the clock stays paused even if localStorage still has a startedAt. */
   enabled: boolean;
   children: ReactNode;
 }) {
-  const storageKey = `guitar-practice-timer-${sessionId}`;
-  const [startedAt, setStartedAt] = useLocalStorage<number | null>(
-    `${storageKey}-started`,
-    null,
-  );
-  const [accumulated, setAccumulated] = useLocalStorage(
-    `${storageKey}-accumulated`,
-    0,
-  );
+  const [baseSeconds, setBaseSeconds] = useState(0);
+  const [runningSinceMs, setRunningSinceMs] = useState<number | null>(null);
   const [tick, setTick] = useState(0);
-  const enabledRef = useRef(enabled);
-  enabledRef.current = enabled;
-  const startedAtRef = useRef(startedAt);
-  startedAtRef.current = startedAt;
-  const accumulatedRef = useRef(accumulated);
-  accumulatedRef.current = accumulated;
 
-  const isRunning = enabled && startedAt !== null;
+  useEffect(() => {
+    // Drop legacy localStorage timer keys so old devices cannot diverge.
+    if (sessionId !== "inactive") {
+      clearPracticeTimerStorage(sessionId);
+    }
+  }, [sessionId]);
 
-  useLayoutEffect(() => {
-    if (enabled) {
-      return;
+  useEffect(() => {
+    if (!enabled) {
+      setRunningSinceMs(null);
     }
-    const runningStartedAt = startedAtRef.current;
-    if (runningStartedAt == null) {
-      return;
-    }
-    setAccumulated(
-      accumulatedRef.current +
-        Math.max(0, Math.floor((Date.now() - runningStartedAt) / 1000)),
-    );
-    setStartedAt(null);
-  }, [enabled, sessionId, setAccumulated, setStartedAt]);
+  }, [enabled]);
+
+  const isRunning = enabled && runningSinceMs != null;
 
   useEffect(() => {
     if (!isRunning) {
@@ -76,37 +88,27 @@ export function PracticeTimerProvider({
   }, [isRunning]);
 
   const elapsedSeconds = useMemo(() => {
-    if (!enabled || !startedAt) {
-      return accumulated;
+    if (!enabled || runningSinceMs == null) {
+      return baseSeconds;
     }
-    return accumulated + Math.floor((Date.now() - startedAt) / 1000);
+    return (
+      baseSeconds + Math.max(0, Math.floor((Date.now() - runningSinceMs) / 1000))
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accumulated, enabled, startedAt, tick]);
+  }, [baseSeconds, enabled, runningSinceMs, tick]);
 
-  const start = useCallback(() => {
-    if (!enabledRef.current) {
-      return;
-    }
-    if (startedAt === null) {
-      setStartedAt(Date.now());
-    }
-  }, [setStartedAt, startedAt]);
-
-  const pause = useCallback(() => {
-    if (startedAt !== null) {
-      setAccumulated(accumulated + Math.floor((Date.now() - startedAt) / 1000));
-      setStartedAt(null);
-    }
-  }, [accumulated, setAccumulated, setStartedAt, startedAt]);
-
-  const reset = useCallback(() => {
-    setStartedAt(null);
-    setAccumulated(0);
-  }, [setAccumulated, setStartedAt]);
+  const syncFromServer = useCallback(
+    (session: GuitarPracticeSession) => {
+      const resolved = resolveServerElapsed(session);
+      setBaseSeconds(resolved.baseSeconds);
+      setRunningSinceMs(enabled ? resolved.runningSinceMs : null);
+    },
+    [enabled],
+  );
 
   const value = useMemo(
-    () => ({ elapsedSeconds, isRunning, start, pause, reset }),
-    [elapsedSeconds, isRunning, pause, reset, start],
+    () => ({ elapsedSeconds, isRunning, syncFromServer }),
+    [elapsedSeconds, isRunning, syncFromServer],
   );
 
   return (
