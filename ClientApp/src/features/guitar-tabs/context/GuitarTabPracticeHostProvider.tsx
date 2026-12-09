@@ -231,13 +231,15 @@ function GuitarTabPracticeSessionController({
 
   const ensureOnTab = useCallback(
     async (tab: TabPresence) => {
+      // Cancel any deferred leave pause before the ensuring guard — StrictMode
+      // remounts call ensureOnTab twice and the second hit must still cancel.
+      leaveGenerationRef.current += 1;
+      onTabRef.current = true;
+
       if (ensuringRef.current) {
         return;
       }
       ensuringRef.current = true;
-      // Cancel any deferred leave pause (React StrictMode remount race).
-      leaveGenerationRef.current += 1;
-      onTabRef.current = true;
 
       try {
         let active = sessionRef.current;
