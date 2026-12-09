@@ -92,36 +92,8 @@ export function usePausePracticeSessionMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (sessionId: string) => pausePracticeSession(sessionId),
-    onSuccess: async (_data, sessionId) => {
-      queryClient.setQueryData(
-        guitarPracticeQueryKeys.active,
-        (old: unknown) => {
-          if (
-            old == null ||
-            typeof old !== "object" ||
-            (old as { id?: string }).id !== sessionId
-          ) {
-            return old;
-          }
-          const current = old as {
-            accumulatedSeconds?: number;
-            serverDurationSeconds?: number;
-            pausedOnUtc?: string | null;
-          };
-          const frozen =
-            typeof current.serverDurationSeconds === "number"
-              ? current.serverDurationSeconds
-              : (current.accumulatedSeconds ?? 0);
-          return {
-            ...current,
-            isRunning: false,
-            runningSinceUtc: null,
-            accumulatedSeconds: frozen,
-            serverDurationSeconds: frozen,
-            pausedOnUtc: current.pausedOnUtc ?? new Date().toISOString(),
-          };
-        },
-      );
+    onSuccess: async (session) => {
+      queryClient.setQueryData(guitarPracticeQueryKeys.active, session);
     },
   });
 }

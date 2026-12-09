@@ -130,43 +130,68 @@ function GuitarTabPracticeSessionController({
   const resumeMutation = useResumePracticeSessionMutation();
   const heartbeatMutation = useHeartbeatPracticeSessionMutation();
   const timer = useOptionalPracticeTimer();
+
+  // Keep callback identities stable — depending on mutation/timer objects recreated
+  // each render caused tab.tsx's ensureOnTab/leaveTab effect to loop forever.
+  const startMutationRef = useRef(startMutation);
+  startMutationRef.current = startMutation;
+  const updateCurrentMutationRef = useRef(updateCurrentMutation);
+  updateCurrentMutationRef.current = updateCurrentMutation;
+  const pauseMutationRef = useRef(pauseMutation);
+  pauseMutationRef.current = pauseMutation;
+  const resumeMutationRef = useRef(resumeMutation);
+  resumeMutationRef.current = resumeMutation;
+  const heartbeatMutationRef = useRef(heartbeatMutation);
+  heartbeatMutationRef.current = heartbeatMutation;
+  const timerRef = useRef(timer);
+  timerRef.current = timer;
+
   const ensuringRef = useRef(false);
   const onTabRef = useRef(false);
   const onTabRoute = location.pathname === "/guitar-tabs/tab";
+  const sessionId = session?.id ?? null;
 
   useEffect(() => {
     if (session == null) {
       return;
     }
-    timer?.syncFromServer(session);
-  }, [session, timer]);
+    timerRef.current?.syncFromServer(session);
+  }, [session]);
 
-  const pauseSessionClock = useCallback(
-    (keepalive = false) => {
-      const active = sessionRef.current;
-      if (active == null) {
-        return;
-      }
-      if (keepalive) {
-        pausePracticeSessionKeepAlive(active.id);
-        return;
-      }
-      void pauseMutation.mutateAsync(active.id).catch(() => undefined);
-    },
-    [pauseMutation],
-  );
+  const pauseSessionClock = useCallback((keepalive = false) => {
+    const active = sessionRef.current;
+    if (active == null) {
+      return;
+    }
+    if (keepalive) {
+      pausePracticeSessionKeepAlive(active.id);
+      return;
+    }
+    void pauseMutationRef.current
+      .mutateAsync(active.id)
+      .then((updated) => {
+        if (isValidSession(updated)) {
+          sessionRef.current = updated;
+          timerRef.current?.syncFromServer(updated);
+        }
+      })
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
-    if (session == null || !onTabRoute || !onTabRef.current) {
+    if (sessionId == null || !onTabRoute) {
       return;
     }
 
     const beat = () => {
-      void heartbeatMutation
-        .mutateAsync(session.id)
+      if (!onTabRef.current) {
+        return;
+      }
+      void heartbeatMutationRef.current
+        .mutateAsync(sessionId)
         .then((updated) => {
           if (isValidSession(updated)) {
-            timer?.syncFromServer(updated);
+            timerRef.current?.syncFromServer(updated);
           }
         })
         .catch(() => undefined);
@@ -183,10 +208,10 @@ function GuitarTabPracticeSessionController({
       window.clearInterval(id);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [heartbeatMutation, onTabRoute, session, timer]);
+  }, [onTabRoute, sessionId]);
 
   useEffect(() => {
-    if (session == null) {
+    if (sessionId == null) {
       return;
     }
 
@@ -201,7 +226,7 @@ function GuitarTabPracticeSessionController({
 
     window.addEventListener("pagehide", onPageHide);
     return () => window.removeEventListener("pagehide", onPageHide);
-  }, [pauseSessionClock, session]);
+  }, [pauseSessionClock, sessionId]);
 
   const ensureOnTab = useCallback(
     async (tab: TabPresence) => {
@@ -223,7 +248,7 @@ function GuitarTabPracticeSessionController({
 
         if (active == null) {
           try {
-            const created = await startMutation.mutateAsync({
+            const created = await startMutationRef.current.mutateAsync({
               sourceKind: 0,
               playlistId: null,
               sourceLabel: "Favorites",
@@ -262,7 +287,7 @@ function GuitarTabPracticeSessionController({
 
         if (active.currentTabUrl !== tab.tabUrl) {
           try {
-            await updateCurrentMutation.mutateAsync({
+            await updateCurrentMutationRef.current.mutateAsync({
               sessionId: active.id,
               tabUrl: tab.tabUrl,
               songName: tab.songName,
@@ -283,10 +308,10 @@ function GuitarTabPracticeSessionController({
         }
 
         try {
-          const resumed = await resumeMutation.mutateAsync(active.id);
+          const resumed = await resumeMutationRef.current.mutateAsync(active.id);
           if (isValidSession(resumed)) {
             sessionRef.current = resumed;
-            timer?.syncFromServer(resumed);
+            timerRef.current?.syncFromServer(resumed);
           }
         } catch {
           // Session may have been idle-finished between fetch and resume.
@@ -297,13 +322,7 @@ function GuitarTabPracticeSessionController({
         ensuringRef.current = false;
       }
     },
-    [
-      queryClient,
-      resumeMutation,
-      startMutation,
-      timer,
-      updateCurrentMutation,
-    ],
+    [queryClient],
   );
 
   const leaveTab = useCallback(() => {
@@ -341,7 +360,7 @@ function GuitarTabPracticeSessionController({
         return false;
       }
 
-      await updateCurrentMutation.mutateAsync({
+      await updateCurrentMutationRef.current.mutateAsync({
         sessionId: session.id,
         tabUrl: picked.tabUrl,
         songName: picked.songName,
@@ -361,7 +380,7 @@ function GuitarTabPracticeSessionController({
       toast.error("Couldn't shuffle to another favorite.");
       return false;
     }
-  }, [navigate, queryClient, session, updateCurrentMutation]);
+  }, [navigate, queryClient, session]);
 
   const value = useMemo(
     () => ({

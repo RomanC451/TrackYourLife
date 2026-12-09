@@ -365,8 +365,13 @@ export async function updatePracticeSessionCurrentTab(
   await axios.put(`${practiceSessionsPath}/${sessionId}/current-tab`, request);
 }
 
-export async function pausePracticeSession(sessionId: string): Promise<void> {
-  await axios.post(`${practiceSessionsPath}/${sessionId}/pause`);
+export async function pausePracticeSession(
+  sessionId: string,
+): Promise<GuitarPracticeSession> {
+  const response = await axios.post<GuitarPracticeSession>(
+    `${practiceSessionsPath}/${sessionId}/pause`,
+  );
+  return response.data;
 }
 
 export async function resumePracticeSession(

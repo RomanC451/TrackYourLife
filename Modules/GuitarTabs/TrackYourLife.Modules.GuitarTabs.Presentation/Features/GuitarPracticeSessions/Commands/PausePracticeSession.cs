@@ -1,4 +1,5 @@
 using TrackYourLife.Modules.GuitarTabs.Application.Features.GuitarPracticeSessions.Commands.PausePracticeSession;
+using TrackYourLife.Modules.GuitarTabs.Application.Features.GuitarPracticeSessions.Models;
 using TrackYourLife.Modules.GuitarTabs.Domain.Features.GuitarPracticeSessions;
 
 namespace TrackYourLife.Modules.GuitarTabs.Presentation.Features.GuitarPracticeSessions.Commands;
@@ -11,7 +12,7 @@ internal sealed class PausePracticeSession(ISender sender) : EndpointWithoutRequ
         Group<GuitarPracticeSessionsGroup>();
         Description(builder =>
             builder
-                .Produces(StatusCodes.Status204NoContent)
+                .Produces<GuitarPracticeSessionResponse>(StatusCodes.Status200OK)
                 .ProducesProblemFE<ProblemDetails>(StatusCodes.Status400BadRequest)
                 .ProducesProblemFE<ProblemDetails>(StatusCodes.Status404NotFound)
         );
@@ -24,6 +25,6 @@ internal sealed class PausePracticeSession(ISender sender) : EndpointWithoutRequ
         return await Result
             .Create(new PausePracticeSessionCommand(id))
             .BindAsync(command => sender.Send(command, ct))
-            .ToActionResultAsync();
+            .ToActionResultAsync(session => session);
     }
 }

@@ -41,9 +41,11 @@ public sealed class PausePracticeSessionCommandHandlerTests
         );
 
         result.IsSuccess.Should().BeTrue();
+        result.Value.IsRunning.Should().BeFalse();
+        result.Value.AccumulatedSeconds.Should().Be(120);
+        result.Value.ServerDurationSeconds.Should().Be(120);
+        result.Value.PausedOnUtc.Should().Be(StartedOn.AddMinutes(2));
         session.IsRunning.Should().BeFalse();
-        session.AccumulatedSeconds.Should().Be(120);
-        session.PausedOnUtc.Should().Be(StartedOn.AddMinutes(2));
         _repository.Received(1).Update(session);
     }
 
