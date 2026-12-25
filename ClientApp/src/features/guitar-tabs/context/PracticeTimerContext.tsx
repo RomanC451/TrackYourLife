@@ -36,19 +36,10 @@ export function resolveServerElapsed(session: GuitarPracticeSession): {
     return { baseSeconds: serverDuration, runningSinceMs: null };
   }
 
-  const runningSinceMs = Date.parse(session.runningSinceUtc);
-  if (Number.isNaN(runningSinceMs)) {
-    return { baseSeconds: serverDuration, runningSinceMs: null };
-  }
-
-  // serverDuration already includes time since runningSinceUtc at snapshot time.
-  // Reconstruct accumulated-at-snapshot so local ticks stay accurate.
-  const snapshotAgeSeconds = Math.max(
-    0,
-    Math.floor((Date.now() - runningSinceMs) / 1000),
-  );
-  const baseSeconds = Math.max(0, serverDuration - snapshotAgeSeconds);
-  return { baseSeconds, runningSinceMs };
+  // Keep the server elapsed as the base and tick locally from snapshot receipt.
+  // Reconstructing from runningSinceUtc made a disabled dock show only the
+  // accumulated segment, which dropped the time already counted by the server.
+  return { baseSeconds: serverDuration, runningSinceMs: Date.now() };
 }
 
 export function PracticeTimerProvider({
@@ -72,9 +63,19 @@ export function PracticeTimerProvider({
   }, [sessionId]);
 
   useEffect(() => {
-    if (!enabled) {
-      setRunningSinceMs(null);
+    if (enabled) {
+      return;
     }
+    setRunningSinceMs((runningSince) => {
+      if (runningSince != null) {
+        const extraSeconds = Math.max(
+          0,
+          Math.floor((Date.now() - runningSince) / 1000),
+        );
+        setBaseSeconds((base) => base + extraSeconds);
+      }
+      return null;
+    });
   }, [enabled]);
 
   const isRunning = enabled && runningSinceMs != null;

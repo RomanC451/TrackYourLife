@@ -83,18 +83,18 @@ describe("resolveServerElapsed", () => {
     });
   });
 
-  it("reconstructs base from running snapshot", () => {
-    const runningSinceMs = Date.now() - 10_000;
+  it("keeps the server elapsed as the running base", () => {
+    const before = Date.now();
     const resolved = resolveServerElapsed(
       sessionFixture({
         isRunning: true,
-        runningSinceUtc: new Date(runningSinceMs).toISOString(),
+        runningSinceUtc: new Date(before - 10_000).toISOString(),
         serverDurationSeconds: 70,
       }),
     );
 
-    expect(resolved.runningSinceMs).toBe(runningSinceMs);
-    expect(resolved.baseSeconds).toBe(60);
+    expect(resolved.baseSeconds).toBe(70);
+    expect(resolved.runningSinceMs).toBeGreaterThanOrEqual(before);
   });
 });
 
@@ -159,6 +159,7 @@ describe("PracticeTimerProvider", () => {
       screen.getByRole("button", { name: "sync-running" }).click();
     });
     expect(screen.getByTestId("running")).toHaveTextContent("false");
+    expect(screen.getByTestId("elapsed")).toHaveTextContent("95");
     const before = Number(screen.getByTestId("elapsed").textContent);
     act(() => {
       vi.advanceTimersByTime(3000);

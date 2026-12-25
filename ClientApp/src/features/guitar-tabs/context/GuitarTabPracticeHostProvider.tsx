@@ -152,12 +152,29 @@ function GuitarTabPracticeSessionController({
   const onTabRoute = location.pathname === "/guitar-tabs/tab";
   const sessionId = session?.id ?? null;
 
+  const resumeIfOnTab = useCallback((active: GuitarPracticeSession) => {
+    if (!onTabRef.current || !active.isActive || active.isRunning) {
+      return;
+    }
+    void resumeMutationRef.current
+      .mutateAsync(active.id)
+      .then((resumed) => {
+        if (isValidSession(resumed)) {
+          sessionRef.current = resumed;
+          timerRef.current?.syncFromServer(resumed);
+        }
+      })
+      .catch(() => undefined);
+  }, []);
+
   useEffect(() => {
     if (session == null) {
       return;
     }
     timerRef.current?.syncFromServer(session);
-  }, [session]);
+    // Another device may have paused the shared clock while this tab stayed open.
+    resumeIfOnTab(session);
+  }, [resumeIfOnTab, session]);
 
   const pauseSessionClock = useCallback((keepalive = false) => {
     const active = sessionRef.current;
@@ -191,9 +208,12 @@ function GuitarTabPracticeSessionController({
       void heartbeatMutationRef.current
         .mutateAsync(sessionId)
         .then((updated) => {
-          if (isValidSession(updated)) {
-            timerRef.current?.syncFromServer(updated);
+          if (!isValidSession(updated)) {
+            return;
           }
+          sessionRef.current = updated;
+          timerRef.current?.syncFromServer(updated);
+          resumeIfOnTab(updated);
         })
         .catch(() => undefined);
     };
@@ -209,7 +229,7 @@ function GuitarTabPracticeSessionController({
       window.clearInterval(id);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [onTabRoute, sessionId]);
+  }, [onTabRoute, resumeIfOnTab, sessionId]);
 
   useEffect(() => {
     if (sessionId == null) {
