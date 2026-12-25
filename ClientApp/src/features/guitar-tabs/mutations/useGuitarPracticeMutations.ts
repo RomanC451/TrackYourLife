@@ -3,6 +3,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   cancelPracticeSession,
   finishPracticeSession,
+  heartbeatPracticeSession,
+  pausePracticeSession,
+  resumePracticeSession,
   startPracticeSession,
   updatePracticeSessionCurrentTab,
   type GuitarPracticeSourceKind,
@@ -81,6 +84,36 @@ export function useUpdatePracticeCurrentTabMutation() {
       await queryClient.invalidateQueries({
         queryKey: guitarPracticeQueryKeys.active,
       });
+    },
+  });
+}
+
+export function usePausePracticeSessionMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (sessionId: string) => pausePracticeSession(sessionId),
+    onSuccess: async (session) => {
+      queryClient.setQueryData(guitarPracticeQueryKeys.active, session);
+    },
+  });
+}
+
+export function useResumePracticeSessionMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (sessionId: string) => resumePracticeSession(sessionId),
+    onSuccess: async (session) => {
+      queryClient.setQueryData(guitarPracticeQueryKeys.active, session);
+    },
+  });
+}
+
+export function useHeartbeatPracticeSessionMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (sessionId: string) => heartbeatPracticeSession(sessionId),
+    onSuccess: async (session) => {
+      queryClient.setQueryData(guitarPracticeQueryKeys.active, session);
     },
   });
 }

@@ -43,6 +43,12 @@ describe("getActivePracticeSession", () => {
       sessionDate: null,
       durationSeconds: null,
       isActive: true,
+      accumulatedSeconds: 12,
+      isRunning: true,
+      runningSinceUtc: "2026-12-06T11:00:12Z",
+      lastActivityOnUtc: "2026-12-06T11:00:12Z",
+      pausedOnUtc: null,
+      serverDurationSeconds: 12,
     };
     mockedGet.mockResolvedValue({ status: 200, data: session });
 

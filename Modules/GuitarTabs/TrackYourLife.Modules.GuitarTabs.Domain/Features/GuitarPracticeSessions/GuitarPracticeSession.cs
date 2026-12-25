@@ -13,6 +13,7 @@ public sealed class GuitarPracticeSession : AggregateRoot<GuitarPracticeSessionI
     public const int TabUrlMaxLength = 500;
     public const int SongNameMaxLength = 200;
     public const int ArtistNameMaxLength = 200;
+    public const int IdleFinishMinutes = 10;
 
     public UserId UserId { get; private set; } = UserId.Empty;
     public GuitarPracticeSourceKind SourceKind { get; private set; }
@@ -25,10 +26,16 @@ public sealed class GuitarPracticeSession : AggregateRoot<GuitarPracticeSessionI
     public DateTime? FinishedOnUtc { get; private set; }
     public DateOnly? SessionDate { get; private set; }
     public int? DurationSeconds { get; private set; }
+    public int AccumulatedSeconds { get; private set; }
+    public DateTime? RunningSinceUtc { get; private set; }
+    public DateTime LastActivityOnUtc { get; private set; }
+    public DateTime? PausedOnUtc { get; private set; }
     public DateTime CreatedOnUtc { get; private set; }
     public DateTime? ModifiedOnUtc { get; private set; }
 
     public bool IsActive => !FinishedOnUtc.HasValue;
+
+    public bool IsRunning => IsActive && RunningSinceUtc.HasValue;
 
     private GuitarPracticeSession() { }
 
@@ -54,6 +61,10 @@ public sealed class GuitarPracticeSession : AggregateRoot<GuitarPracticeSessionI
         CurrentArtistName = currentArtistName;
         StartedOnUtc = startedOnUtc;
         CreatedOnUtc = startedOnUtc;
+        AccumulatedSeconds = 0;
+        RunningSinceUtc = startedOnUtc;
+        LastActivityOnUtc = startedOnUtc;
+        PausedOnUtc = null;
     }
 
     public static Result<GuitarPracticeSession> Start(
@@ -166,7 +177,123 @@ public sealed class GuitarPracticeSession : AggregateRoot<GuitarPracticeSessionI
         );
     }
 
-    public Result Finish(DateOnly sessionDate, DateTime finishedOnUtc, int? durationSeconds)
+    public int ResolvedDurationSeconds(DateTime nowUtc)
+    {
+        if (!IsActive)
+        {
+            return DurationSeconds ?? AccumulatedSeconds;
+        }
+
+        if (!RunningSinceUtc.HasValue)
+        {
+            return AccumulatedSeconds;
+        }
+
+        var runningSeconds = (int)
+            Math.Max(0, Math.Floor((nowUtc - RunningSinceUtc.Value).TotalSeconds));
+        return AccumulatedSeconds + runningSeconds;
+    }
+
+    public bool ShouldIdleFinish(DateTime nowUtc, int idleMinutes = IdleFinishMinutes)
+    {
+        if (!IsActive || IsRunning)
+        {
+            return false;
+        }
+
+        var idleSince = PausedOnUtc ?? LastActivityOnUtc;
+        return nowUtc - idleSince >= TimeSpan.FromMinutes(idleMinutes);
+    }
+
+    public Result Resume(DateTime nowUtc)
+    {
+        if (!IsActive)
+        {
+            return Result.Failure(GuitarPracticeSessionErrors.SessionNotActive);
+        }
+
+        var result = Ensure.NotEmpty(
+            nowUtc,
+            DomainErrors.ArgumentError.Empty(nameof(GuitarPracticeSession), nameof(nowUtc))
+        );
+
+        if (result.IsFailure)
+        {
+            return result;
+        }
+
+        if (!RunningSinceUtc.HasValue)
+        {
+            RunningSinceUtc = nowUtc;
+        }
+
+        PausedOnUtc = null;
+        LastActivityOnUtc = nowUtc;
+        ModifiedOnUtc = nowUtc;
+
+        return Result.Success();
+    }
+
+    public Result Pause(DateTime nowUtc)
+    {
+        if (!IsActive)
+        {
+            return Result.Failure(GuitarPracticeSessionErrors.SessionNotActive);
+        }
+
+        var result = Ensure.NotEmpty(
+            nowUtc,
+            DomainErrors.ArgumentError.Empty(nameof(GuitarPracticeSession), nameof(nowUtc))
+        );
+
+        if (result.IsFailure)
+        {
+            return result;
+        }
+
+        FoldRunningSegment(nowUtc);
+
+        if (!PausedOnUtc.HasValue)
+        {
+            PausedOnUtc = nowUtc;
+        }
+
+        LastActivityOnUtc = nowUtc;
+        ModifiedOnUtc = nowUtc;
+
+        return Result.Success();
+    }
+
+    public Result Heartbeat(DateTime nowUtc)
+    {
+        if (!IsActive)
+        {
+            return Result.Failure(GuitarPracticeSessionErrors.SessionNotActive);
+        }
+
+        var result = Ensure.NotEmpty(
+            nowUtc,
+            DomainErrors.ArgumentError.Empty(nameof(GuitarPracticeSession), nameof(nowUtc))
+        );
+
+        if (result.IsFailure)
+        {
+            return result;
+        }
+
+        if (RunningSinceUtc.HasValue)
+        {
+            FoldRunningSegment(nowUtc);
+            RunningSinceUtc = nowUtc;
+        }
+
+        LastActivityOnUtc = nowUtc;
+        ModifiedOnUtc = nowUtc;
+
+        return Result.Success();
+    }
+
+    public Result Finish(DateOnly sessionDate, DateTime finishedOnUtc, int? durationSeconds = null)
     {
         if (!IsActive)
         {
@@ -199,9 +326,14 @@ public sealed class GuitarPracticeSession : AggregateRoot<GuitarPracticeSessionI
             );
         }
 
+        FoldRunningSegment(finishedOnUtc);
+
         SessionDate = sessionDate;
         FinishedOnUtc = finishedOnUtc;
-        DurationSeconds = durationSeconds;
+        DurationSeconds = durationSeconds ?? AccumulatedSeconds;
+        RunningSinceUtc = null;
+        PausedOnUtc = null;
+        LastActivityOnUtc = finishedOnUtc;
         ModifiedOnUtc = finishedOnUtc;
 
         return Result.Success();
@@ -261,8 +393,22 @@ public sealed class GuitarPracticeSession : AggregateRoot<GuitarPracticeSessionI
         CurrentTabUrl = trimmedTabUrl;
         CurrentSongName = trimmedSongName;
         CurrentArtistName = trimmedArtistName;
+        LastActivityOnUtc = modifiedOnUtc;
         ModifiedOnUtc = modifiedOnUtc;
 
         return Result.Success();
+    }
+
+    private void FoldRunningSegment(DateTime nowUtc)
+    {
+        if (!RunningSinceUtc.HasValue)
+        {
+            return;
+        }
+
+        var runningSeconds = (int)
+            Math.Max(0, Math.Floor((nowUtc - RunningSinceUtc.Value).TotalSeconds));
+        AccumulatedSeconds += runningSeconds;
+        RunningSinceUtc = null;
     }
 }

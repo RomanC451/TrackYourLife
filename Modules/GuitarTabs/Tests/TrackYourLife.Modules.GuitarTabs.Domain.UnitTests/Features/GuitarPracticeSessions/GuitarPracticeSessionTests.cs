@@ -36,6 +36,150 @@ public sealed class GuitarPracticeSessionTests
         result.Value.CurrentArtistName.Should().Be("Artist");
         result.Value.IsActive.Should().BeTrue();
         result.Value.FinishedOnUtc.Should().BeNull();
+        result.Value.AccumulatedSeconds.Should().Be(0);
+        result.Value.IsRunning.Should().BeTrue();
+        result.Value.RunningSinceUtc.Should().Be(StartedOn);
+        result.Value.LastActivityOnUtc.Should().Be(StartedOn);
+        result.Value.PausedOnUtc.Should().BeNull();
+    }
+
+    [Fact]
+    public void Pause_FoldsRunningTime_AndSetsPausedOnUtc()
+    {
+        var session = GuitarPracticeSession
+            .Start(
+                GuitarPracticeSessionId.NewId(),
+                UserId,
+                GuitarPracticeSourceKind.Favorites,
+                null,
+                "Favorites",
+                "https://tabs.example/song",
+                "Song",
+                "Artist",
+                StartedOn
+            )
+            .Value;
+
+        var pausedOn = StartedOn.AddMinutes(2);
+        var result = session.Pause(pausedOn);
+
+        result.IsSuccess.Should().BeTrue();
+        session.IsRunning.Should().BeFalse();
+        session.RunningSinceUtc.Should().BeNull();
+        session.AccumulatedSeconds.Should().Be(120);
+        session.PausedOnUtc.Should().Be(pausedOn);
+        session.ResolvedDurationSeconds(pausedOn.AddMinutes(1)).Should().Be(120);
+    }
+
+    [Fact]
+    public void Resume_ClearsPausedOnUtc_AndStartsRunning()
+    {
+        var session = GuitarPracticeSession
+            .Start(
+                GuitarPracticeSessionId.NewId(),
+                UserId,
+                GuitarPracticeSourceKind.Favorites,
+                null,
+                "Favorites",
+                "https://tabs.example/song",
+                "Song",
+                "Artist",
+                StartedOn
+            )
+            .Value;
+
+        session.Pause(StartedOn.AddMinutes(1));
+        var resumedOn = StartedOn.AddMinutes(3);
+        var result = session.Resume(resumedOn);
+
+        result.IsSuccess.Should().BeTrue();
+        session.IsRunning.Should().BeTrue();
+        session.RunningSinceUtc.Should().Be(resumedOn);
+        session.PausedOnUtc.Should().BeNull();
+        session.AccumulatedSeconds.Should().Be(60);
+    }
+
+    [Fact]
+    public void Heartbeat_FoldsAndRestartsRunningSegment()
+    {
+        var session = GuitarPracticeSession
+            .Start(
+                GuitarPracticeSessionId.NewId(),
+                UserId,
+                GuitarPracticeSourceKind.Favorites,
+                null,
+                "Favorites",
+                "https://tabs.example/song",
+                "Song",
+                "Artist",
+                StartedOn
+            )
+            .Value;
+
+        var heartbeatOn = StartedOn.AddSeconds(45);
+        var result = session.Heartbeat(heartbeatOn);
+
+        result.IsSuccess.Should().BeTrue();
+        session.AccumulatedSeconds.Should().Be(45);
+        session.RunningSinceUtc.Should().Be(heartbeatOn);
+        session.ResolvedDurationSeconds(heartbeatOn.AddSeconds(10)).Should().Be(55);
+    }
+
+    [Fact]
+    public void ShouldIdleFinish_WhenPausedBeyondThreshold()
+    {
+        var session = GuitarPracticeSession
+            .Start(
+                GuitarPracticeSessionId.NewId(),
+                UserId,
+                GuitarPracticeSourceKind.Favorites,
+                null,
+                "Favorites",
+                "https://tabs.example/song",
+                "Song",
+                "Artist",
+                StartedOn
+            )
+            .Value;
+
+        session.Pause(StartedOn.AddMinutes(1));
+
+        session
+            .ShouldIdleFinish(StartedOn.AddMinutes(1 + GuitarPracticeSession.IdleFinishMinutes - 1))
+            .Should()
+            .BeFalse();
+        session
+            .ShouldIdleFinish(StartedOn.AddMinutes(1 + GuitarPracticeSession.IdleFinishMinutes))
+            .Should()
+            .BeTrue();
+    }
+
+    [Fact]
+    public void Finish_UsesAccumulatedServerDuration()
+    {
+        var session = GuitarPracticeSession
+            .Start(
+                GuitarPracticeSessionId.NewId(),
+                UserId,
+                GuitarPracticeSourceKind.Favorites,
+                null,
+                "Favorites",
+                "https://tabs.example/song",
+                "Song",
+                "Artist",
+                StartedOn
+            )
+            .Value;
+
+        session.Pause(StartedOn.AddMinutes(5));
+        session.Resume(StartedOn.AddMinutes(6));
+        var finishedOn = StartedOn.AddMinutes(8);
+        var result = session.Finish(DateOnly.FromDateTime(finishedOn), finishedOn);
+
+        result.IsSuccess.Should().BeTrue();
+        session.DurationSeconds.Should().Be(420); // 5m paused + 2m running
+        session.IsRunning.Should().BeFalse();
+        session.PausedOnUtc.Should().BeNull();
     }
 
     [Fact]

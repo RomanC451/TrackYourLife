@@ -31,8 +31,8 @@ internal sealed class FinishPracticeSessionCommandHandler(
 
         var finishedOnUtc = dateTimeProvider.UtcNow;
         var sessionDate = request.SessionDate ?? DateOnly.FromDateTime(finishedOnUtc);
-
-        var finishResult = session.Finish(sessionDate, finishedOnUtc, request.DurationSeconds);
+        // Server clock is authoritative; fold-on-finish sets DurationSeconds.
+        var finishResult = session.Finish(sessionDate, finishedOnUtc);
 
         if (finishResult.IsFailure)
         {

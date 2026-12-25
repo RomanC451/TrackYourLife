@@ -190,6 +190,18 @@ function GuitarTabPracticeDock({
     setDragging(false);
     persist(side, topPct);
 
+    // Pointer capture on the wrapper can swallow the button click in some
+    // browsers/automation — treat a short press as open when collapsed.
+    const shouldOpen =
+      !expanded &&
+      !movedRef.current &&
+      !longPressedRef.current &&
+      !suppressClickRef.current;
+    if (shouldOpen) {
+      suppressClickRef.current = true;
+      onOpenCurrent();
+    }
+
     pointerIdRef.current = null;
     startRef.current = null;
     dragModeRef.current = "none";
