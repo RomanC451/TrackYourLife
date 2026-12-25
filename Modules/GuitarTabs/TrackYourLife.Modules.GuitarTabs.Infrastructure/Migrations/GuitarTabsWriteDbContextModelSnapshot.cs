@@ -78,6 +78,9 @@ namespace TrackYourLife.Modules.GuitarTabs.Infrastructure.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("AccumulatedSeconds")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("CreatedOnUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -102,11 +105,20 @@ namespace TrackYourLife.Modules.GuitarTabs.Infrastructure.Migrations
                     b.Property<DateTime?>("FinishedOnUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime>("LastActivityOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime?>("ModifiedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("PausedOnUtc")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("PlaylistId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("RunningSinceUtc")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateOnly?>("SessionDate")
                         .HasColumnType("date");
