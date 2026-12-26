@@ -51,7 +51,7 @@ internal sealed class E2EYoutubeApiService : IYoutubeApiService
                     videoId,
                     "E2E Video",
                     "E2E description",
-                    $"https://piped.example/embed/{videoId}",
+                    $"https://www.youtube.com/embed/{videoId}",
                     "https://example.com/thumb.jpg",
                     "E2E Channel",
                     "channel_e2e",

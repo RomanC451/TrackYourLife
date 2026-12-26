@@ -64,11 +64,11 @@ vi.mock("../../library/AddToPlaylistDropdown", () => ({
 import VideoPlayerDialog from "../VideoPlayerDialog";
 
 const videoDetails = {
-  videoId: "video-1",
+  videoId: "dQw4w9wgGcQ",
   title: "Morning workout",
   channelId: "ch-1",
   channelName: "Fitness Channel",
-  embedUrl: "https://example.com/embed",
+  embedUrl: "https://www.youtube.com/embed/dQw4w9wgGcQ",
   viewCount: 1200,
   likeCount: 80,
   publishedAt: "2026-06-01T00:00:00Z",
@@ -94,7 +94,7 @@ describe("VideoPlayerDialog", () => {
     setPlayMutationState({});
     testQueryClient.clear();
     testQueryClient.setQueryData(
-      youtubeQueryKeys.videoDetails("video-1"),
+      youtubeQueryKeys.videoDetails("dQw4w9wgGcQ"),
       videoDetails,
     );
     class ResizeObserverMock {
@@ -110,11 +110,11 @@ describe("VideoPlayerDialog", () => {
   });
 
   it("renders video details after playback", () => {
-    render(<VideoPlayerDialog videoId="video-1" onClose={vi.fn()} />, {
+    render(<VideoPlayerDialog videoId="dQw4w9wgGcQ" onClose={vi.fn()} />, {
       wrapper: TestWrapper,
     });
 
-    expect(mockMutate).toHaveBeenCalledWith("video-1", expect.any(Object));
+    expect(mockMutate).toHaveBeenCalledWith("dQw4w9wgGcQ", expect.any(Object));
     expect(screen.getByText("Morning workout")).toBeInTheDocument();
     expect(screen.getByText("Fitness Channel")).toBeInTheDocument();
     expect(screen.getByTestId("subscribe-dropdown")).toBeInTheDocument();
@@ -123,7 +123,7 @@ describe("VideoPlayerDialog", () => {
   it("closes via custom handler", () => {
     const onClose = vi.fn();
 
-    render(<VideoPlayerDialog videoId="video-1" onClose={onClose} />, {
+    render(<VideoPlayerDialog videoId="dQw4w9wgGcQ" onClose={onClose} />, {
       wrapper: TestWrapper,
     });
 
@@ -134,7 +134,7 @@ describe("VideoPlayerDialog", () => {
   it("shows loading UI while playback is pending", () => {
     setPlayMutationState({ isPending: true });
 
-    const { container } = render(<VideoPlayerDialog videoId="video-1" />, {
+    const { container } = render(<VideoPlayerDialog videoId="dQw4w9wgGcQ" />, {
       wrapper: TestWrapper,
     });
 
@@ -143,7 +143,7 @@ describe("VideoPlayerDialog", () => {
   });
 
   it("navigates back to videos when closed without a custom handler", () => {
-    render(<VideoPlayerDialog videoId="video-1" />, { wrapper: TestWrapper });
+    render(<VideoPlayerDialog videoId="dQw4w9wgGcQ" />, { wrapper: TestWrapper });
 
     fireEvent.click(screen.getByRole("button", { name: /Close/i }));
 
@@ -152,7 +152,7 @@ describe("VideoPlayerDialog", () => {
 
   it("locks body scroll while visible", () => {
     const { container, unmount } = render(
-      <VideoPlayerDialog videoId="video-1" isVisible={false} />,
+      <VideoPlayerDialog videoId="dQw4w9wgGcQ" isVisible={false} />,
       { wrapper: TestWrapper },
     );
 
@@ -163,14 +163,14 @@ describe("VideoPlayerDialog", () => {
   });
 
   it("formats stats and shows fallback description", () => {
-    testQueryClient.setQueryData(youtubeQueryKeys.videoDetails("video-1"), {
+    testQueryClient.setQueryData(youtubeQueryKeys.videoDetails("dQw4w9wgGcQ"), {
       ...videoDetails,
       viewCount: 1_200_000,
       likeCount: 2500,
       description: "",
     });
 
-    render(<VideoPlayerDialog videoId="video-1" onClose={vi.fn()} />, {
+    render(<VideoPlayerDialog videoId="dQw4w9wgGcQ" onClose={vi.fn()} />, {
       wrapper: TestWrapper,
     });
 
@@ -179,17 +179,14 @@ describe("VideoPlayerDialog", () => {
     expect(screen.getByText("No description available")).toBeInTheDocument();
   });
 
-  it("reveals the iframe after repeated load events", () => {
-    vi.useFakeTimers();
-
-    render(<VideoPlayerDialog videoId="video-1" onClose={vi.fn()} />, {
+  it("embeds the official YouTube player", () => {
+    render(<VideoPlayerDialog videoId="dQw4w9wgGcQ" onClose={vi.fn()} />, {
       wrapper: TestWrapper,
     });
 
-    const iframe = screen.getByTitle("Morning workout");
-    fireEvent.load(iframe);
-    fireEvent.load(iframe);
-
-    expect(iframe.className).toContain("opacity-100");
+    expect(screen.getByTitle("Morning workout")).toHaveAttribute(
+      "src",
+      "https://www.youtube.com/embed/dQw4w9wgGcQ",
+    );
   });
 });

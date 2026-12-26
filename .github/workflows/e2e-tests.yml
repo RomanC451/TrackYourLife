@@ -41,9 +41,6 @@ env:
   SupaBase__Url: https://test.supabase.co
   SupaBase__Key: test-key
   YoutubeApi__ApiKey: somerandomkey
-  YoutubeApi__PipedApiBaseUrl: http://localhost:8080
-  YoutubeApi__PipedProxyBaseUrl: http://localhost:8081
-  YoutubeApi__PipedFrontendBaseUrl: http://localhost:3000
   Stripe__SecretKey: sk_test_1234567890
   Stripe__WebhookSecret: whsec_1234567890
   Stripe__ProPriceIdMonthly: price_1234567890

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { AlertCircle, Calendar, Eye, ThumbsUp, User, X } from "lucide-react";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import Spinner from "@/components/ui/spinner";
 import { disableBodyScroll, enableBodyScroll } from "@/lib/bodyScroll";
+import { youtubePlayerSrc } from "@/lib/youtubeUrl";
 import { YoutubeVideoDetails } from "@/services/openapi";
 import { ApiError } from "@/services/openapi/apiSettings";
 
@@ -187,48 +188,23 @@ function VideoDetails({
   handleClose: () => void;
   isVisible: boolean;
 }) {
-  const playerUrl = videoDetails.embedUrl;
-  const playerLoadCountRef = useRef(0);
-  const [isPlayerReady, setIsPlayerReady] = useState(false);
-
-  useEffect(() => {
-    playerLoadCountRef.current = 0;
-    setIsPlayerReady(false);
-
-    // Fallback in case the iframe only emits one load event.
-    const timeoutId = globalThis.setTimeout(() => {
-      setIsPlayerReady(true);
-    }, 1800);
-
-    return () => {
-      globalThis.clearTimeout(timeoutId);
-    };
-  }, [playerUrl]);
-
-  const handlePlayerLoad = () => {
-    playerLoadCountRef.current += 1;
-
-    // Piped embed often triggers a second load after SPA route hydration.
-    if (playerLoadCountRef.current >= 2) {
-      setIsPlayerReady(true);
-    }
-  };
+  const playerUrl =
+    youtubePlayerSrc(
+      `https://www.youtube.com/watch?v=${videoDetails.videoId}`,
+      window.location.hostname,
+      import.meta.env.VITE_APP_ORIGIN,
+    ) ?? videoDetails.embedUrl;
 
   return (
     <VideoPlayerShell handleClose={handleClose} isVisible={isVisible}>
       <div className="relative flex flex-1 items-center justify-center bg-black p-2 md:p-4">
-        {!isPlayerReady && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-black">
-            <Spinner className="h-8 w-8 fill-violet-800" />
-          </div>
-        )}
         <iframe
           title={videoDetails.title}
           src={playerUrl}
-          className={`aspect-video w-full max-h-full max-w-full transition-opacity duration-200 ${isPlayerReady ? "opacity-100" : "opacity-0"}`}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          className="aspect-video w-full max-h-full max-w-full"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerPolicy="strict-origin-when-cross-origin"
           allowFullScreen
-          onLoad={handlePlayerLoad}
         />
       </div>
 

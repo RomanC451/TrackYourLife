@@ -29,7 +29,7 @@ import {
   postPlayerReset,
   readRemotePlaying,
 } from "../lib/youtubePlayerBridge";
-import { youtubePlayerSrc, youtubeVideoId } from "../lib/youtubeUrl";
+import { youtubePlayerSrc, youtubeVideoId } from "@/lib/youtubeUrl";
 import { useSetGuitarTabYoutubeMutation } from "../mutations/useSavedGuitarTabMutations";
 import { guitarTabsQueryOptions } from "../queries/guitarTabsQueries";
 
