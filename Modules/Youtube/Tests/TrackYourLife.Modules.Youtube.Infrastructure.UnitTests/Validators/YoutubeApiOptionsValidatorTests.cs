@@ -21,9 +21,6 @@ public class YoutubeApiOptionsValidatorTests
             SearchCacheDuration = TimeSpan.FromHours(1),
             ChannelVideosCacheDuration = TimeSpan.FromMinutes(30),
             VideoDetailsCacheDuration = TimeSpan.FromHours(2),
-            PipedApiBaseUrl = "http://localhost:8080",
-            PipedProxyBaseUrl = "http://localhost:8081",
-            PipedFrontendBaseUrl = "http://localhost:3000",
         };
     }
 
@@ -139,56 +136,5 @@ public class YoutubeApiOptionsValidatorTests
 
         // Assert
         result.ShouldHaveValidationErrorFor(x => x.VideoDetailsCacheDuration);
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData(" ")]
-    [InlineData("not-a-url")]
-    public void Validate_WhenPipedApiBaseUrlIsInvalid_ShouldHaveValidationError(string value)
-    {
-        // Arrange
-        var options = CreateValidOptions();
-        options.PipedApiBaseUrl = value;
-
-        // Act
-        var result = _validator.TestValidate(options);
-
-        // Assert
-        result.ShouldHaveValidationErrorFor(x => x.PipedApiBaseUrl);
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData(" ")]
-    [InlineData("not-a-url")]
-    public void Validate_WhenPipedProxyBaseUrlIsInvalid_ShouldHaveValidationError(string value)
-    {
-        // Arrange
-        var options = CreateValidOptions();
-        options.PipedProxyBaseUrl = value;
-
-        // Act
-        var result = _validator.TestValidate(options);
-
-        // Assert
-        result.ShouldHaveValidationErrorFor(x => x.PipedProxyBaseUrl);
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData(" ")]
-    [InlineData("not-a-url")]
-    public void Validate_WhenPipedFrontendBaseUrlIsInvalid_ShouldHaveValidationError(string value)
-    {
-        // Arrange
-        var options = CreateValidOptions();
-        options.PipedFrontendBaseUrl = value;
-
-        // Act
-        var result = _validator.TestValidate(options);
-
-        // Assert
-        result.ShouldHaveValidationErrorFor(x => x.PipedFrontendBaseUrl);
     }
 }
