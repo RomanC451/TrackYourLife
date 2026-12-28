@@ -1,3 +1,4 @@
+using TrackYourLife.Modules.GuitarTabs.Application.Features.GuitarPracticeSessions.Commands.FinishIdlePracticeSession;
 using TrackYourLife.Modules.GuitarTabs.Application.Features.GuitarPracticeSessions.Models;
 using TrackYourLife.Modules.GuitarTabs.Application.Features.GuitarPracticeSessions.Queries.GetActivePracticeSession;
 
@@ -18,6 +19,14 @@ internal sealed class GetActivePracticeSession(ISender sender) : EndpointWithout
 
     public override async Task<IResult> ExecuteAsync(CancellationToken ct)
     {
+        // Queries cannot persist. Idle sessions must be finished here so a later
+        // start is not blocked by a row GET /active already treated as gone.
+        var idleFinish = await sender.Send(new FinishIdlePracticeSessionCommand(), ct);
+        if (idleFinish.IsFailure)
+        {
+            return Result.Failure(idleFinish.Error).ToActionResult();
+        }
+
         var result = await Result
             .Create(new GetActivePracticeSessionQuery())
             .BindAsync(query => sender.Send(query, ct));
