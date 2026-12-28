@@ -20,11 +20,24 @@ internal sealed class StartPracticeSessionCommandHandler(
             cancellationToken
         );
 
+        var nowUtc = dateTimeProvider.UtcNow;
+
         if (existingActive is not null)
         {
-            return Result.Failure<GuitarPracticeSessionId>(
-                GuitarPracticeSessionErrors.ActiveSessionExists
-            );
+            if (!existingActive.ShouldIdleFinish(nowUtc))
+            {
+                return Result.Failure<GuitarPracticeSessionId>(
+                    GuitarPracticeSessionErrors.ActiveSessionExists
+                );
+            }
+
+            var finishResult = existingActive.Finish(DateOnly.FromDateTime(nowUtc), nowUtc);
+            if (finishResult.IsFailure)
+            {
+                return Result.Failure<GuitarPracticeSessionId>(finishResult.Error);
+            }
+
+            guitarPracticeSessionsRepository.Update(existingActive);
         }
 
         GuitarPlaylistId? playlistId = request.PlaylistId.HasValue
@@ -41,7 +54,7 @@ internal sealed class StartPracticeSessionCommandHandler(
             request.CurrentTabUrl,
             request.SongName,
             request.ArtistName,
-            dateTimeProvider.UtcNow
+            nowUtc
         );
 
         if (startResult.IsFailure)

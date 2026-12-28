@@ -1,0 +1,3 @@
+namespace TrackYourLife.Modules.GuitarTabs.Application.Features.GuitarPracticeSessions.Commands.FinishIdlePracticeSession;
+
+public sealed record FinishIdlePracticeSessionCommand : ICommand;
