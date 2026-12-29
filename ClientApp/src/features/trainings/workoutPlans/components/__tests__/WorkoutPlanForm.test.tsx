@@ -33,7 +33,32 @@ describe("WorkoutPlanForm", () => {
     expect(screen.getByText("Pull")).toBeInTheDocument();
   });
 
-  it("requires at least two workouts before submit", () => {
+  it("requires at least one workout before submit", () => {
+    const onSubmit = vi.fn();
+
+    render(
+      <WorkoutPlanForm
+        trainings={trainings}
+        defaultValues={{
+          name: "Solo",
+          isActive: false,
+          trainingIds: [],
+        }}
+        submitButtonText="Save plan"
+        isPending={false}
+        onCancel={vi.fn()}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Save plan/i }));
+    expect(
+      screen.getByText("Please add at least one workout to the plan."),
+    ).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("submits a plan with a single workout", () => {
     const onSubmit = vi.fn();
 
     render(
@@ -52,10 +77,12 @@ describe("WorkoutPlanForm", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: /Save plan/i }));
-    expect(
-      screen.getByText("Please add at least 2 workouts to the plan."),
-    ).toBeInTheDocument();
-    expect(onSubmit).not.toHaveBeenCalled();
+
+    expect(onSubmit).toHaveBeenCalledWith({
+      name: "Solo",
+      isActive: false,
+      trainingIds: ["w-1"],
+    });
   });
 
   it("submits valid plan values", () => {

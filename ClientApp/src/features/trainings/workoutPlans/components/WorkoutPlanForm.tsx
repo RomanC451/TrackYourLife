@@ -225,8 +225,8 @@ function WorkoutPlanForm({
       className="space-y-4"
       onSubmit={(event) => {
         event.preventDefault();
-        if (trainingIds.length < 2) {
-          setSubmitError("Please add at least 2 workouts to the plan.");
+        if (trainingIds.length < 1) {
+          setSubmitError("Please add at least one workout to the plan.");
           return;
         }
 
@@ -288,7 +288,7 @@ function WorkoutPlanForm({
                       onRemove={() => {
                         setTrainingIds((prev) => {
                           const next = prev.filter((id) => id !== training.id);
-                          if (next.length >= 2 && submitError) {
+                          if (next.length >= 1 && submitError) {
                             setSubmitError(null);
                           }
                           return next;
@@ -329,7 +329,7 @@ function WorkoutPlanForm({
                         onClick={() => {
                           setTrainingIds((prev) => {
                             const next = [...prev, training.id];
-                            if (next.length >= 2 && submitError) {
+                            if (next.length >= 1 && submitError) {
                               setSubmitError(null);
                             }
                             return next;
