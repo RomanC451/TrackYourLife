@@ -87,6 +87,8 @@ describe("ExerciseDialog", () => {
       screen.getByRole("heading", { name: "Create New Exercise" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Create")).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toHaveClass("max-h-[90dvh]");
+    expect(screen.getByRole("dialog")).toHaveClass("overflow-hidden");
   });
 
   it("renders edit dialog content", () => {
