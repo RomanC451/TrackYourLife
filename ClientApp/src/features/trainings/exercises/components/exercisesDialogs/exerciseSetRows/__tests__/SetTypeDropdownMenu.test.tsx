@@ -91,7 +91,7 @@ describe("SetTypeDropdownMenu", () => {
     expect(sets).toHaveLength(1);
     expect(sets[0]).toMatchObject({
       id: "generated-set-id",
-      unit1: "kg",
+      unit1: "reps",
     });
     expect(sets[0].count2).toBeUndefined();
     expect(sets[0].unit2).toBeUndefined();

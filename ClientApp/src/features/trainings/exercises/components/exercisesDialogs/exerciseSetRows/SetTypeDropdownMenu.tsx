@@ -39,7 +39,12 @@ function SetTypeDropdownMenu() {
         break;
       case "Bodyweight":
         setValue("exerciseSets", [
-          { ...set, count2: undefined, unit2: undefined },
+          {
+            ...set,
+            unit1: "reps",
+            count2: undefined,
+            unit2: undefined,
+          },
         ]);
         break;
       case "Time":

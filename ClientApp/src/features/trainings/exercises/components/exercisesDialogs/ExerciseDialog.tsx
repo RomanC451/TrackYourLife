@@ -96,8 +96,11 @@ function ExerciseDialog<TResponse>({
       }}
       defaultOpen={true}
     >
-      <DialogContent className="p-6" withoutOverlay>
-        <DialogHeader>
+      <DialogContent
+        className="flex max-h-[90dvh] flex-col overflow-hidden p-6"
+        withoutOverlay
+      >
+        <DialogHeader className="shrink-0">
           <DialogTitle className="mb-2">
             {dialogTexts[dialogType].title}
           </DialogTitle>
@@ -105,14 +108,16 @@ function ExerciseDialog<TResponse>({
             {dialogTexts[dialogType].description}
           </DialogDescription>
         </DialogHeader>
-        <ExerciseForm
-          tab={tab}
-          setTab={setTab}
-          form={form}
-          handleCustomSubmit={handleCustomSubmit}
-          submitButtonText={dialogTexts[dialogType].submitButtonText}
-          pendingState={pendingState}
-        />
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <ExerciseForm
+            tab={tab}
+            setTab={setTab}
+            form={form}
+            handleCustomSubmit={handleCustomSubmit}
+            submitButtonText={dialogTexts[dialogType].submitButtonText}
+            pendingState={pendingState}
+          />
+        </div>
       </DialogContent>
     </Dialog>
   );
