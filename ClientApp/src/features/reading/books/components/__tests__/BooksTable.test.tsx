@@ -37,6 +37,7 @@ const book: BookDto = {
   currentPage: 400,
   status: BookStatus.Ongoing,
   createdAt: "2026-01-01",
+  suggestMarkAsFinished: false,
   isLoading: false,
   isDeleting: false,
 };
