@@ -21,6 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { activateTableRowLink } from "@/lib/clickableTableRow";
 import { BookDto, BookStatus } from "@/services/openapi";
 
 import useBooksTable from "./booksTable/useBooksTable";
@@ -118,7 +119,11 @@ BooksTable.Content = function Content({ table }: BooksTableContentProps) {
       </TableHeader>
       <TableBody>
         {rows.map((row) => (
-          <TableRow key={row.id}>
+          <TableRow
+            key={row.id}
+            className="cursor-pointer"
+            onClick={activateTableRowLink}
+          >
             {row.getVisibleCells().map((cell) => (
               <TableCell key={cell.id}>
                 {flexRender(cell.column.columnDef.cell, cell.getContext())}

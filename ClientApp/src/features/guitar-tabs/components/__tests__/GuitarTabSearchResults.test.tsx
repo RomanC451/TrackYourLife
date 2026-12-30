@@ -62,6 +62,24 @@ describe("GuitarTabSearchResults", () => {
     expect(screen.getByText("5")).toBeInTheDocument();
   });
 
+  it("opens the tab when a non-title cell is clicked", () => {
+    render(
+      <GuitarTabSearchResults
+        response={response}
+        isError={false}
+        isLoading={false}
+        onPageChange={vi.fn()}
+      />,
+    );
+
+    const link = screen.getByRole("link", { name: "Viu (Intro, ver 2)" });
+    const click = vi.spyOn(link, "click").mockImplementation(() => {});
+
+    fireEvent.click(screen.getByText("Bosquito"));
+
+    expect(click).toHaveBeenCalledTimes(1);
+  });
+
   it("moves to the next page", () => {
     const onPageChange = vi.fn();
 

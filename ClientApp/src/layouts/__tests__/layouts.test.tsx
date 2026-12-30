@@ -35,4 +35,14 @@ describe("layouts", () => {
 
     expect(screen.getByText("Full size")).toBeInTheDocument();
   });
+
+  it("FullSizeLayout can shrink below its content width", () => {
+    const { container } = render(
+      <FullSizeLayout>
+        <span>Full size</span>
+      </FullSizeLayout>,
+    );
+
+    expect(container.firstChild).toHaveClass("min-w-0");
+  });
 });

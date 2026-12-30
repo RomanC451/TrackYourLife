@@ -96,7 +96,7 @@ export function FoodDiaryTable({
       />
       {/* <Separator className="mb-2 w-full" /> */}
       <div className="custom-scrollbar scrollbar-thumb-sky-700 scrollbar-track-sky-300 relative max-h-[calc(100vh-310px)] overflow-auto rounded-md [@media(min-height:1250px)]:max-h-[calc(100vh-600px)]">
-        <Table>
+        <Table unwrapped>
           <TableHeader className="sticky top-0 bg-card-secondary">
             {tables.breakfastTable.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
