@@ -75,6 +75,9 @@ describe("GuitarTabPracticeDock", () => {
     expect(panel?.className).not.toContain("12rem");
     expect(screen.getByText("Indigo")).toBeInTheDocument();
     expect(screen.getByText("Indigo").className).not.toContain("truncate");
+    expect(screen.getByText("Indigo").closest("div")?.className).toContain(
+      "opacity-0",
+    );
     const shuffle = screen.getByRole("button", { name: "Shuffle" });
     const finish = screen.getByRole("button", {
       name: "Finish practice session",

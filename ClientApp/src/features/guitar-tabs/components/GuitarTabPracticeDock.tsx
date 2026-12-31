@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Check, Guitar, Shuffle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -17,9 +17,22 @@ function formatElapsed(totalSeconds: number) {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
+function prefersReducedMotion() {
+  return (
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
+  );
+}
+
 const LONG_PRESS_MS = 420;
 const MOVE_THRESHOLD_PX = 8;
 const PULL_EXPAND_PX = 28;
+const EXPAND_MS = 280;
+const FADE_IN_MS = 420;
+const FADE_OUT_MS = 140;
+const COLLAPSE_MS = 220;
+const EXPAND_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+type DockPhase = "collapsed" | "expanding" | "open" | "closing";
 
 const actionButtonClassName =
   "flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50";
@@ -49,19 +62,28 @@ function GuitarTabPracticeDock({
   const [topPct, setTopPct] = useState(
     () => readPracticeDockPosition().topPct,
   );
-  const [expanded, setExpanded] = useState(false);
+  const [phase, setPhase] = useState<DockPhase>("collapsed");
+  const [contentShown, setContentShown] = useState(false);
   const [dragging, setDragging] = useState(false);
 
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const shellRef = useRef<HTMLDivElement | null>(null);
+  const collapsedSizeRef = useRef({ width: 56, height: 72 });
   const pointerIdRef = useRef<number | null>(null);
   const startRef = useRef<{ x: number; y: number; topPct: number } | null>(
     null,
   );
   const movedRef = useRef(false);
   const longPressTimerRef = useRef<number | null>(null);
+  const animTimerRef = useRef<number | null>(null);
   const longPressedRef = useRef(false);
   const dragModeRef = useRef<"none" | "vertical" | "pull">("none");
   const suppressClickRef = useRef(false);
+
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+  const menuOpen = phase !== "collapsed";
+  const showMenu = phase !== "collapsed";
 
   const persist = useCallback((nextSide: PracticeDockSide, nextTop: number) => {
     const top = clampDockTopPct(nextTop);
@@ -70,28 +92,170 @@ function GuitarTabPracticeDock({
     writePracticeDockPosition({ side: nextSide, topPct: top });
   }, []);
 
+  const clearAnimTimer = () => {
+    if (animTimerRef.current != null) {
+      window.clearTimeout(animTimerRef.current);
+      animTimerRef.current = null;
+    }
+  };
+
+  const clearShellMotion = () => {
+    const shell = shellRef.current;
+    if (!shell) {
+      return;
+    }
+    shell.style.transition = "";
+    shell.style.width = "";
+    shell.style.height = "";
+    shell.style.overflow = "";
+  };
+
+  const openMenu = () => {
+    if (phaseRef.current === "expanding" || phaseRef.current === "open") {
+      return;
+    }
+    const shell = shellRef.current;
+    if (shell && phaseRef.current === "collapsed") {
+      const rect = shell.getBoundingClientRect();
+      collapsedSizeRef.current = { width: rect.width, height: rect.height };
+    }
+    clearAnimTimer();
+    if (prefersReducedMotion()) {
+      clearShellMotion();
+      setContentShown(true);
+      setPhase("open");
+      return;
+    }
+    setContentShown(false);
+    setPhase("expanding");
+  };
+
+  const closeMenu = useCallback(() => {
+    if (phaseRef.current === "collapsed" || phaseRef.current === "closing") {
+      return;
+    }
+    clearAnimTimer();
+    if (prefersReducedMotion()) {
+      clearShellMotion();
+      setContentShown(false);
+      setPhase("collapsed");
+      return;
+    }
+    setContentShown(false);
+    setPhase("closing");
+  }, []);
+
   useEffect(() => {
     return () => {
       if (longPressTimerRef.current != null) {
         window.clearTimeout(longPressTimerRef.current);
       }
+      if (animTimerRef.current != null) {
+        window.clearTimeout(animTimerRef.current);
+      }
     };
   }, []);
 
+  useLayoutEffect(() => {
+    if (phase !== "collapsed") {
+      return;
+    }
+    const shell = shellRef.current;
+    if (!shell) {
+      return;
+    }
+    clearShellMotion();
+    const rect = shell.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      collapsedSizeRef.current = { width: rect.width, height: rect.height };
+    }
+  }, [phase, side]);
+
+  useLayoutEffect(() => {
+    if (phase !== "expanding") {
+      return;
+    }
+    const shell = shellRef.current;
+    if (!shell) {
+      return;
+    }
+
+    const from = collapsedSizeRef.current;
+    shell.style.transition = "none";
+    shell.style.overflow = "hidden";
+    shell.style.width = "max-content";
+    shell.style.height = "auto";
+    const target = { width: shell.offsetWidth, height: shell.offsetHeight };
+    shell.style.width = `${from.width}px`;
+    shell.style.height = `${from.height}px`;
+    void shell.offsetWidth;
+    shell.style.transition = `width ${EXPAND_MS}ms ${EXPAND_EASE}, height ${EXPAND_MS}ms ${EXPAND_EASE}, border-radius ${EXPAND_MS}ms ease`;
+    shell.style.width = `${target.width}px`;
+    shell.style.height = `${target.height}px`;
+
+    clearAnimTimer();
+    animTimerRef.current = window.setTimeout(() => {
+      shell.style.transition = "";
+      shell.style.width = "";
+      shell.style.height = "";
+      shell.style.overflow = "";
+      setPhase("open");
+      setContentShown(true);
+      animTimerRef.current = null;
+    }, EXPAND_MS);
+
+    return () => {
+      clearAnimTimer();
+    };
+  }, [phase]);
+
+  useLayoutEffect(() => {
+    if (phase !== "closing") {
+      return;
+    }
+    const shell = shellRef.current;
+    if (!shell) {
+      return;
+    }
+
+    clearAnimTimer();
+    animTimerRef.current = window.setTimeout(() => {
+      const from = shell.getBoundingClientRect();
+      const to = collapsedSizeRef.current;
+      shell.style.transition = "none";
+      shell.style.overflow = "hidden";
+      shell.style.width = `${from.width}px`;
+      shell.style.height = `${from.height}px`;
+      void shell.offsetWidth;
+      shell.style.transition = `width ${COLLAPSE_MS}ms ${EXPAND_EASE}, height ${COLLAPSE_MS}ms ${EXPAND_EASE}, border-radius ${COLLAPSE_MS}ms ease`;
+      shell.style.width = `${to.width}px`;
+      shell.style.height = `${to.height}px`;
+
+      animTimerRef.current = window.setTimeout(() => {
+        setPhase("collapsed");
+        animTimerRef.current = null;
+      }, COLLAPSE_MS);
+    }, FADE_OUT_MS);
+
+    return () => {
+      clearAnimTimer();
+    };
+  }, [phase]);
+
   useEffect(() => {
-    if (!expanded) {
+    if (!menuOpen) {
       return;
     }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setExpanded(false);
+        closeMenu();
       }
     };
     const onPointerDownOutside = (event: PointerEvent) => {
       if (rootRef.current?.contains(event.target as Node)) {
         return;
       }
-      setExpanded(false);
+      closeMenu();
     };
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("pointerdown", onPointerDownOutside);
@@ -99,7 +263,7 @@ function GuitarTabPracticeDock({
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("pointerdown", onPointerDownOutside);
     };
-  }, [expanded]);
+  }, [menuOpen, closeMenu]);
 
   const clearLongPressTimer = () => {
     if (longPressTimerRef.current != null) {
@@ -128,7 +292,7 @@ function GuitarTabPracticeDock({
     longPressTimerRef.current = window.setTimeout(() => {
       longPressedRef.current = true;
       suppressClickRef.current = true;
-      setExpanded(true);
+      openMenu();
     }, LONG_PRESS_MS);
   };
 
@@ -163,7 +327,7 @@ function GuitarTabPracticeDock({
         (side === "left" && dx > PULL_EXPAND_PX);
       if (pullOut) {
         dragModeRef.current = "pull";
-        setExpanded(true);
+        openMenu();
       } else if (absDy >= absDx) {
         dragModeRef.current = "vertical";
       }
@@ -199,7 +363,7 @@ function GuitarTabPracticeDock({
     // Pointer capture on the wrapper can swallow the button click in some
     // browsers/automation — treat a short press as open when collapsed.
     const shouldOpen =
-      !expanded &&
+      phase === "collapsed" &&
       !movedRef.current &&
       !longPressedRef.current &&
       !suppressClickRef.current;
@@ -231,24 +395,37 @@ function GuitarTabPracticeDock({
       onContextMenu={(event) => {
         event.preventDefault();
         suppressClickRef.current = true;
-        setExpanded(true);
+        openMenu();
       }}
     >
       <div
+        ref={shellRef}
         className={cn(
-          "relative flex items-stretch bg-primary text-primary-foreground shadow-lg transition-[width,border-radius] duration-200",
+          "relative flex items-stretch bg-primary text-primary-foreground shadow-lg",
           side === "right"
-            ? expanded
+            ? menuOpen
               ? "rounded-l-2xl border border-r-0"
               : "rounded-l-full border border-r-0"
-            : expanded
+            : menuOpen
               ? "rounded-r-2xl border border-l-0"
               : "rounded-r-full border border-l-0",
-          expanded ? "w-max max-w-[calc(100vw-1.5rem)]" : "w-14",
+          menuOpen ? "w-max max-w-[calc(100vw-1.5rem)]" : "w-14",
         )}
       >
-        {expanded ? (
-          <div className="flex w-max max-w-[calc(100vw-1.5rem)] flex-col gap-1.5 px-2.5 py-2">
+        {showMenu ? (
+          <div
+            className={cn(
+              "flex w-max max-w-[calc(100vw-1.5rem)] flex-col gap-1.5 px-2.5 py-2 transition-opacity ease-out",
+              contentShown
+                ? "opacity-100"
+                : "pointer-events-none opacity-0",
+            )}
+            style={{
+              transitionDuration: contentShown
+                ? `${FADE_IN_MS}ms`
+                : `${FADE_OUT_MS}ms`,
+            }}
+          >
             <button
               type="button"
               className="w-max max-w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -257,7 +434,7 @@ function GuitarTabPracticeDock({
               onPointerDown={(event) => event.stopPropagation()}
               onClick={(event) => {
                 event.stopPropagation();
-                setExpanded(false);
+                closeMenu();
               }}
             >
               <span className="flex w-max max-w-full items-baseline gap-2">
@@ -283,7 +460,7 @@ function GuitarTabPracticeDock({
                 onClick={(event) => {
                   event.stopPropagation();
                   onShuffle();
-                  setExpanded(false);
+                  closeMenu();
                 }}
               >
                 <Shuffle className="size-5" aria-hidden />
@@ -298,7 +475,7 @@ function GuitarTabPracticeDock({
                 onClick={(event) => {
                   event.stopPropagation();
                   onFinish();
-                  setExpanded(false);
+                  closeMenu();
                 }}
               >
                 <Check className="size-5" aria-hidden />
