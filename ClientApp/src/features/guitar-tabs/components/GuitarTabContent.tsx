@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollBar } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +18,10 @@ import {
   type TabSpan,
 } from "../lib/tabLines";
 import { displayChordName, transposeGuitarChord } from "../lib/transposeChord";
+import {
+  setGuitarTabPlaybackSettings,
+  useGuitarTabPlaybackSettings,
+} from "../lib/playbackSettings";
 import GuitarTabAutoscroll, { GuitarTabSpeed } from "./GuitarTabAutoscroll";
 import GuitarTabDeviceSettingsBar from "./GuitarTabDeviceSettings";
 import GuitarTabTranspose from "./GuitarTabTranspose";
@@ -379,6 +384,7 @@ function GuitarTabContentView({
   const [semitones, setSemitones] = useState(0);
   const [useFlats, setUseFlats] = useState(false);
   const [speed, setSpeed] = useState(0.2);
+  const playbackSettings = useGuitarTabPlaybackSettings();
   const [sheetRef, columns] = useSheetColumns();
   const blocks = layoutTab(tab.content);
   const tonality = tab.tonality
@@ -437,6 +443,16 @@ function GuitarTabContentView({
             <div className="flex flex-wrap items-center gap-2">
               <GuitarTabAutoscroll speed={speed} onSpeedChange={setSpeed} />
               <GuitarTabSpeed speed={speed} onSpeedChange={setSpeed} />
+              <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Checkbox
+                  checked={playbackSettings.autoscroll}
+                  onCheckedChange={(checked) =>
+                    setGuitarTabPlaybackSettings({ autoscroll: checked === true })
+                  }
+                  aria-label="Enable autoscroll"
+                />
+                Enable autoscroll
+              </label>
               <div className="flex shrink-0 flex-wrap items-center gap-2">
                 <GuitarTabTranspose
                   semitones={semitones}
@@ -445,13 +461,20 @@ function GuitarTabContentView({
                   onUseFlatsChange={setUseFlats}
                 />
                 <GuitarTabDeviceSettingsBar
+                  tabUrl={tab.tabUrl}
                   speed={speed}
                   semitones={semitones}
                   useFlats={useFlats}
+                  autoscroll={playbackSettings.autoscroll}
+                  syncVideo={playbackSettings.syncVideo}
                   onApply={(settings) => {
                     setSpeed(settings.speed);
                     setSemitones(settings.semitones);
                     setUseFlats(settings.useFlats);
+                    setGuitarTabPlaybackSettings({
+                      autoscroll: settings.autoscroll,
+                      syncVideo: settings.syncVideo,
+                    });
                   }}
                 />
               </div>

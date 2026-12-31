@@ -35,9 +35,6 @@ internal sealed class CreateGuitarTabDeviceCommandHandler(
             deviceId,
             userIdentifierProvider.UserId,
             name,
-            request.Speed,
-            request.Semitones,
-            request.UseFlats,
             dateTimeProvider.UtcNow
         );
 

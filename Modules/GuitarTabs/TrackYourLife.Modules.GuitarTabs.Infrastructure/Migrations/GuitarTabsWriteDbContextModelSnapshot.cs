@@ -163,16 +163,6 @@ namespace TrackYourLife.Modules.GuitarTabs.Infrastructure.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("character varying(80)");
 
-                    b.Property<int>("Semitones")
-                        .HasColumnType("integer");
-
-                    b.Property<decimal>("Speed")
-                        .HasPrecision(4, 1)
-                        .HasColumnType("numeric(4,1)");
-
-                    b.Property<bool>("UseFlats")
-                        .HasColumnType("boolean");
-
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
@@ -184,6 +174,54 @@ namespace TrackYourLife.Modules.GuitarTabs.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("GuitarTabDevice", "GuitarTabs");
+                });
+
+            modelBuilder.Entity("TrackYourLife.Modules.GuitarTabs.Domain.Features.GuitarTabPlaybackSettings.GuitarTabPlaybackSetting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Autoscroll")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("CreatedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("DeviceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ModifiedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Semitones")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Speed")
+                        .HasPrecision(4, 1)
+                        .HasColumnType("numeric(4,1)");
+
+                    b.Property<bool>("SyncVideo")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("TabUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("UseFlats")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "DeviceId", "TabUrl")
+                        .IsUnique();
+
+                    b.ToTable("GuitarTabPlaybackSetting", "GuitarTabs");
                 });
 
             modelBuilder.Entity("TrackYourLife.Modules.GuitarTabs.Domain.Features.GuitarTabPlays.GuitarTabPlay", b =>

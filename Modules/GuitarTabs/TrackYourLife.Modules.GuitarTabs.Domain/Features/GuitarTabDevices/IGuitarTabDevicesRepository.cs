@@ -22,6 +22,4 @@ public interface IGuitarTabDevicesRepository
     );
 
     Task AddAsync(GuitarTabDevice device, CancellationToken cancellationToken = default);
-
-    void Update(GuitarTabDevice device);
 }

@@ -23,12 +23,6 @@ internal sealed class GuitarTabDeviceReadModelConfiguration
 
         builder.Property(device => device.Name).IsRequired().HasMaxLength(GuitarTabDevice.NameMaxLength);
 
-        builder.Property(device => device.Speed).HasPrecision(4, 1).IsRequired();
-
-        builder.Property(device => device.Semitones).IsRequired();
-
-        builder.Property(device => device.UseFlats).IsRequired();
-
         builder.Property(device => device.CreatedOnUtc).IsRequired();
 
         builder.Property(device => device.ModifiedOnUtc);

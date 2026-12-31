@@ -20,13 +20,7 @@ internal sealed class GetGuitarTabDevicesQueryHandler(
         );
 
         IReadOnlyList<GuitarTabDeviceResponse> response = devices
-            .Select(device => new GuitarTabDeviceResponse(
-                device.Id.Value,
-                device.Name,
-                device.Speed,
-                device.Semitones,
-                device.UseFlats
-            ))
+            .Select(device => new GuitarTabDeviceResponse(device.Id.Value, device.Name))
             .ToList();
 
         return Result.Success(response);

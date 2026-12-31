@@ -3,13 +3,7 @@ using TrackYourLife.SharedLib.Contracts.Shared;
 
 namespace TrackYourLife.Modules.GuitarTabs.Presentation.Features.GuitarTabDevices.Commands;
 
-internal sealed record CreateGuitarTabDeviceRequest(
-    Guid DeviceId,
-    string Name,
-    decimal Speed,
-    int Semitones,
-    bool UseFlats
-);
+internal sealed record CreateGuitarTabDeviceRequest(Guid DeviceId, string Name);
 
 internal sealed class CreateGuitarTabDevice(ISender sender)
     : Endpoint<CreateGuitarTabDeviceRequest, IResult>
@@ -32,15 +26,7 @@ internal sealed class CreateGuitarTabDevice(ISender sender)
     )
     {
         return await Result
-            .Create(
-                new CreateGuitarTabDeviceCommand(
-                    req.DeviceId,
-                    req.Name,
-                    req.Speed,
-                    req.Semitones,
-                    req.UseFlats
-                )
-            )
+            .Create(new CreateGuitarTabDeviceCommand(req.DeviceId, req.Name))
             .BindAsync(command => sender.Send(command, ct))
             .ToCreatedActionResultAsync(id => $"/{ApiRoutes.GuitarTabDevices}/{id.Value}");
     }

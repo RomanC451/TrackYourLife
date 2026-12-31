@@ -2,16 +2,15 @@ import { useCustomMutation } from "@/hooks/useCustomMutation";
 
 import {
   createGuitarTabDevice,
-  updateGuitarTabDeviceSettings,
-  type GuitarTabDeviceSettings,
+  saveGuitarTabPlaybackSettings,
+  type GuitarTabPlaybackSettingsValues,
 } from "../api/guitarTabsApi";
 import { guitarTabsQueryKeys } from "../queries/guitarTabsQueries";
 
 export function useCreateGuitarTabDeviceMutation() {
   return useCustomMutation({
-    mutationFn: (
-      request: GuitarTabDeviceSettings & { deviceId: string; name: string },
-    ) => createGuitarTabDevice(request),
+    mutationFn: (request: { deviceId: string; name: string }) =>
+      createGuitarTabDevice(request),
     meta: {
       onSuccessToast: { message: "Device saved", type: "success" },
       invalidateQueries: [guitarTabsQueryKeys.devices()],
@@ -20,19 +19,17 @@ export function useCreateGuitarTabDeviceMutation() {
   });
 }
 
-export function useUpdateGuitarTabDeviceSettingsMutation() {
+export function useSaveGuitarTabPlaybackSettingsMutation() {
   return useCustomMutation({
-    mutationFn: ({
-      deviceId,
-      settings,
-    }: {
-      deviceId: string;
-      settings: GuitarTabDeviceSettings;
-    }) => updateGuitarTabDeviceSettings(deviceId, settings),
+    mutationFn: (
+      request: GuitarTabPlaybackSettingsValues & {
+        deviceId: string;
+        tabUrl: string;
+      },
+    ) => saveGuitarTabPlaybackSettings(request),
     meta: {
       onSuccessToast: { message: "Settings saved", type: "success" },
-      invalidateQueries: [guitarTabsQueryKeys.devices()],
-      awaitInvalidationQuery: guitarTabsQueryKeys.devices(),
+      invalidateQueries: [guitarTabsQueryKeys.playbackSettingsAll()],
     },
   });
 }

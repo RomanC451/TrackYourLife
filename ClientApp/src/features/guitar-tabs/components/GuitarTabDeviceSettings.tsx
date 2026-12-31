@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MonitorSmartphone } from "lucide-react";
 import { useLocalStorage } from "usehooks-ts";
@@ -34,122 +34,133 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-import type { GuitarTabDeviceSettings } from "../api/guitarTabsApi";
+import type { GuitarTabPlaybackSettingsValues } from "../api/guitarTabsApi";
+import { resetGuitarTabPlaybackSettings } from "../lib/playbackSettings";
 import {
   useCreateGuitarTabDeviceMutation,
-  useUpdateGuitarTabDeviceSettingsMutation,
+  useSaveGuitarTabPlaybackSettingsMutation,
 } from "../mutations/useGuitarTabDeviceMutations";
 import { guitarTabsQueryOptions } from "../queries/guitarTabsQueries";
 
-const defaultSettings: GuitarTabDeviceSettings = {
+const defaultSettings: GuitarTabPlaybackSettingsValues = {
   speed: 0.2,
   semitones: 0,
   useFlats: false,
+  autoscroll: true,
+  syncVideo: true,
 };
 
 function sameSettings(
-  left: GuitarTabDeviceSettings,
-  right: GuitarTabDeviceSettings,
+  left: GuitarTabPlaybackSettingsValues,
+  right: GuitarTabPlaybackSettingsValues,
 ) {
   return (
     Math.round(left.speed * 10) === Math.round(right.speed * 10) &&
     left.semitones === right.semitones &&
-    left.useFlats === right.useFlats
+    left.useFlats === right.useFlats &&
+    left.autoscroll === right.autoscroll &&
+    left.syncVideo === right.syncVideo
   );
 }
 
 function GuitarTabDeviceSettingsBar({
+  tabUrl,
   speed,
   semitones,
   useFlats,
+  autoscroll,
+  syncVideo,
   onApply,
 }: {
+  tabUrl: string;
   speed: number;
   semitones: number;
   useFlats: boolean;
-  onApply: (settings: GuitarTabDeviceSettings) => void;
+  autoscroll: boolean;
+  syncVideo: boolean;
+  onApply: (settings: GuitarTabPlaybackSettingsValues) => void;
 }) {
   const [deviceId] = useLocalStorage("deviceId", uuidv4(), {
     serializer: (value) => value,
     deserializer: (value) => value,
   });
   const devicesQuery = useQuery(guitarTabsQueryOptions.devices());
-  const devices = devicesQuery.data ?? [];
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [saved, setSaved] = useState<GuitarTabDeviceSettings | null>(null);
+  const namedDevices = devicesQuery.data ?? [];
+  const devices = namedDevices.some((device) => device.deviceId === deviceId)
+    ? namedDevices
+    : [{ deviceId, name: "This browser" }, ...namedDevices];
+  const [selectedId, setSelectedId] = useState(deviceId);
+  const [saved, setSaved] = useState<GuitarTabPlaybackSettingsValues | null>(
+    null,
+  );
   const [dialogOpen, setDialogOpen] = useState(false);
   const [open, setOpen] = useState(false);
-  const initialized = useRef(false);
+  const appliedKey = useRef<string | null>(null);
   const onApplyRef = useRef(onApply);
   onApplyRef.current = onApply;
   const createDevice = useCreateGuitarTabDeviceMutation();
-  const updateSettings = useUpdateGuitarTabDeviceSettingsMutation();
+  const saveSettings = useSaveGuitarTabPlaybackSettingsMutation();
+  const settingsQuery = useQuery({
+    ...guitarTabsQueryOptions.playbackSettings(selectedId, tabUrl),
+    enabled: selectedId.length > 0 && tabUrl.length > 0,
+  });
 
-  const current = { speed, semitones, useFlats };
+  useLayoutEffect(() => {
+    resetGuitarTabPlaybackSettings();
+    appliedKey.current = null;
+    setSaved(null);
+  }, [selectedId, tabUrl]);
+
+  const current = { speed, semitones, useFlats, autoscroll, syncVideo };
   const selected = devices.find((device) => device.deviceId === selectedId);
-  const currentDeviceSaved = devices.some((device) => device.deviceId === deviceId);
+  const currentDeviceSaved = namedDevices.some(
+    (device) => device.deviceId === deviceId,
+  );
   const dirty = !sameSettings(saved ?? defaultSettings, current);
   const triggerLabel = selected?.name ?? "Device";
 
   useEffect(() => {
-    if (!devicesQuery.isSuccess || initialized.current) {
+    if (!settingsQuery.isSuccess || !settingsQuery.data) {
       return;
     }
 
-    initialized.current = true;
-    const match = devicesQuery.data?.find((device) => device.deviceId === deviceId);
-    if (!match) {
+    const key = `${selectedId}:${tabUrl}`;
+    if (appliedKey.current === key) {
       return;
     }
 
+    appliedKey.current = key;
     const settings = {
-      speed: match.speed,
-      semitones: match.semitones,
-      useFlats: match.useFlats,
+      speed: settingsQuery.data.speed,
+      semitones: settingsQuery.data.semitones,
+      useFlats: settingsQuery.data.useFlats,
+      autoscroll: settingsQuery.data.autoscroll,
+      syncVideo: settingsQuery.data.syncVideo,
     };
-    setSelectedId(match.deviceId);
     setSaved(settings);
     onApplyRef.current(settings);
-  }, [deviceId, devicesQuery.data, devicesQuery.isSuccess]);
+  }, [selectedId, settingsQuery.data, settingsQuery.isSuccess, tabUrl]);
 
   const selectDevice = (id: string) => {
-    const device = devices.find((item) => item.deviceId === id);
-    if (!device) {
-      return;
-    }
-
-    const settings = {
-      speed: device.speed,
-      semitones: device.semitones,
-      useFlats: device.useFlats,
-    };
-    setSelectedId(device.deviceId);
-    setSaved(settings);
-    onApplyRef.current(settings);
+    appliedKey.current = null;
+    setSelectedId(id);
+    setSaved(null);
   };
 
   const save = async () => {
-    if (!selectedId) {
-      setDialogOpen(true);
-      return;
-    }
-
-    await updateSettings.mutateAsync({ deviceId: selectedId, settings: current });
+    await saveSettings.mutateAsync({
+      deviceId: selectedId,
+      tabUrl,
+      ...current,
+    });
     setSaved(current);
   };
 
   const create = async (name: string) => {
-    await createDevice.mutateAsync({
-      deviceId,
-      name,
-      ...current,
-    });
+    await createDevice.mutateAsync({ deviceId, name });
     setSelectedId(deviceId);
-    setSaved(current);
     setDialogOpen(false);
   };
-
-  const saveLabel = selectedId ? "Save settings" : "Save device";
 
   return (
     <div className="flex shrink-0 items-center gap-2">
@@ -159,9 +170,9 @@ function GuitarTabDeviceSettingsBar({
           size="sm"
           className="h-8"
           onClick={() => void save()}
-          disabled={updateSettings.isPending || createDevice.isPending}
+          disabled={saveSettings.isPending || createDevice.isPending}
         >
-          {saveLabel}
+          Save settings
         </Button>
       )}
       <TooltipProvider delayDuration={400}>
@@ -187,22 +198,20 @@ function GuitarTabDeviceSettingsBar({
                 </Button>
               </PopoverTrigger>
             </TooltipTrigger>
-            <TooltipContent>Device speed and transpose presets</TooltipContent>
+            <TooltipContent>Playback settings for this tab</TooltipContent>
           </Tooltip>
         <PopoverContent align="end" className="w-80 space-y-4">
           <div className="space-y-1">
-            <p className="text-sm font-medium">Device settings</p>
+            <p className="text-sm font-medium">Tab settings</p>
             <p className="text-xs text-muted-foreground">
-              Speed, transpose, and flats are saved per device.
+              Speed, transpose, flats, autoscroll, and sync scroll are saved for
+              this tab on the selected device.
             </p>
           </div>
-          {devices.length > 0 ? (
+          {namedDevices.length > 0 ? (
             <div className="space-y-2">
               <Label htmlFor="guitar-tab-device">Device</Label>
-              <Select
-                value={selectedId ?? "unset"}
-                onValueChange={selectDevice}
-              >
+              <Select value={selectedId} onValueChange={selectDevice}>
                 <SelectTrigger id="guitar-tab-device" aria-label="Device">
                   <SelectValue placeholder="Select a device">
                     {selected?.name}
@@ -220,8 +229,8 @@ function GuitarTabDeviceSettingsBar({
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              No devices yet. Save this browser as a device to keep your speed
-              and transpose.
+              Name this browser as a device if you want to switch between named
+              devices. Settings still save for this browser and tab.
             </p>
           )}
           <div className="flex flex-wrap gap-2">
@@ -241,9 +250,9 @@ function GuitarTabDeviceSettingsBar({
                   type="button"
                   size="sm"
                   onClick={() => void save()}
-                  disabled={updateSettings.isPending || createDevice.isPending}
+                  disabled={saveSettings.isPending || createDevice.isPending}
                 >
-                  {saveLabel}
+                  Save settings
                 </Button>
                 <Button
                   type="button"
@@ -258,7 +267,7 @@ function GuitarTabDeviceSettingsBar({
           </div>
           {selected && selected.deviceId !== deviceId && (
             <p className="text-xs text-muted-foreground">
-              Using settings from {selected.name}.
+              Using settings from {selected.name} for this tab.
             </p>
           )}
         </PopoverContent>
@@ -307,8 +316,8 @@ function NewDeviceDialog({
         <DialogHeader>
           <DialogTitle>New device</DialogTitle>
           <DialogDescription>
-            This name is saved with this browser, using the same device as sign-in.
-            Opening the app here loads these settings.
+            This name is saved with this browser, using the same device as
+            sign-in. Playback settings stay specific to each tab on this device.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-2">

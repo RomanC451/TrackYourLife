@@ -16,15 +16,19 @@ export type GuitarPlaylistIdResponse = {
 export type GuitarTabDevice = {
   deviceId: string;
   name: string;
-  speed: number;
-  semitones: number;
-  useFlats: boolean;
 };
 
-export type GuitarTabDeviceSettings = {
+export type GuitarTabPlaybackSettingsValues = {
   speed: number;
   semitones: number;
   useFlats: boolean;
+  autoscroll: boolean;
+  syncVideo: boolean;
+};
+
+export type GuitarTabPlaybackSettings = GuitarTabPlaybackSettingsValues & {
+  deviceId: string;
+  tabUrl: string;
 };
 
 export type GuitarTabSearchResult = {
@@ -154,6 +158,7 @@ export type GuitarTabMostPlayed = {
 
 const playlistsPath = `${BASE_PATH}/api/guitar-tabs/playlists`;
 const devicesPath = `${BASE_PATH}/api/guitar-tabs/devices`;
+const playbackSettingsPath = `${BASE_PATH}/api/guitar-tabs/playback-settings`;
 const searchPath = `${BASE_PATH}/api/guitar-tabs/search`;
 const tabPath = `${BASE_PATH}/api/guitar-tabs/tabs`;
 const savedTabsPath = `${BASE_PATH}/api/guitar-tabs/saved-tabs`;
@@ -278,18 +283,28 @@ export async function getGuitarTabDevices(): Promise<GuitarTabDevice[]> {
   return response.data;
 }
 
-export async function createGuitarTabDevice(
-  request: GuitarTabDeviceSettings & { deviceId: string; name: string },
-): Promise<GuitarPlaylistIdResponse> {
+export async function createGuitarTabDevice(request: {
+  deviceId: string;
+  name: string;
+}): Promise<GuitarPlaylistIdResponse> {
   const response = await axios.post<GuitarPlaylistIdResponse>(devicesPath, request);
   return response.data;
 }
 
-export async function updateGuitarTabDeviceSettings(
-  deviceId: string,
-  settings: GuitarTabDeviceSettings,
+export async function getGuitarTabPlaybackSettings(request: {
+  deviceId: string;
+  url: string;
+}): Promise<GuitarTabPlaybackSettings> {
+  const response = await axios.get<GuitarTabPlaybackSettings>(playbackSettingsPath, {
+    params: request,
+  });
+  return response.data;
+}
+
+export async function saveGuitarTabPlaybackSettings(
+  request: GuitarTabPlaybackSettingsValues & { deviceId: string; tabUrl: string },
 ): Promise<void> {
-  await axios.put(`${devicesPath}/${deviceId}/settings`, settings);
+  await axios.put(playbackSettingsPath, request);
 }
 
 export async function removeGuitarTabFromPlaylist(
