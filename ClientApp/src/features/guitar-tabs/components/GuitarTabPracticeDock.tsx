@@ -238,70 +238,48 @@ function GuitarTabPracticeDock({
         className={cn(
           "relative flex items-stretch bg-primary text-primary-foreground shadow-lg transition-[width,border-radius] duration-200",
           side === "right"
-            ? "rounded-l-full border border-r-0"
-            : "rounded-r-full border border-l-0",
+            ? expanded
+              ? "rounded-l-2xl border border-r-0"
+              : "rounded-l-full border border-r-0"
+            : expanded
+              ? "rounded-r-2xl border border-l-0"
+              : "rounded-r-full border border-l-0",
           expanded ? "w-max max-w-[calc(100vw-1.5rem)]" : "w-14",
         )}
       >
-        <button
-          type="button"
-          className={cn(
-            "flex w-14 shrink-0 flex-col items-center justify-center gap-1.5 py-4",
-            side === "right" ? "pl-3 pr-2" : "pl-2 pr-3",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-          )}
-          aria-label={
-            expanded
-              ? "Practice timer"
-              : `Open ${song.songName}. Hold for practice actions.`
-          }
-          title={song.songName}
-          onClick={() => {
-            if (suppressClickRef.current) {
-              suppressClickRef.current = false;
-              return;
-            }
-            if (expanded) {
-              setExpanded(false);
-              return;
-            }
-            onOpenCurrent();
-          }}
-        >
-          <Guitar className="size-5 shrink-0" aria-hidden />
-          <span className="font-mono text-[11px] leading-none tabular-nums">
-            {formatElapsed(elapsedSeconds)}
-          </span>
-          {isRunning ? (
-            <span
-              className={cn(
-                "absolute top-3 h-2 w-2 rounded-full bg-primary-foreground/90",
-                side === "right" ? "right-2" : "left-2",
-              )}
-              aria-hidden
-            />
-          ) : null}
-        </button>
-
         {expanded ? (
           <div
             className={cn(
-              "flex min-w-0 max-w-[min(12rem,calc(100vw-6rem))] flex-col justify-center gap-2 py-3",
-              side === "right" ? "pr-3 pl-1" : "pl-3 pr-1",
+              "flex w-max max-w-[min(12rem,calc(100vw-2rem))] flex-col items-stretch gap-1.5 px-2.5 py-2",
             )}
           >
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium leading-tight">
-                {song.songName}
-              </p>
-              <p className="truncate text-xs text-primary-foreground/80">
+            <button
+              type="button"
+              className="min-w-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              aria-label="Practice timer"
+              title={song.songName}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation();
+                setExpanded(false);
+              }}
+            >
+              <span className="flex items-baseline justify-between gap-2">
+                <span className="truncate text-sm font-medium leading-tight">
+                  {song.songName}
+                </span>
+                <span className="shrink-0 font-mono text-[11px] leading-none tabular-nums">
+                  {formatElapsed(elapsedSeconds)}
+                </span>
+              </span>
+              <span className="block truncate text-xs text-primary-foreground/80">
                 {song.artistName}
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
+              </span>
+            </button>
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                className={actionButtonClassName}
+                className={cn(actionButtonClassName, "h-11 w-auto min-w-11 flex-1")}
                 aria-label="Shuffle"
                 title="Shuffle"
                 disabled={shuffleDisabled}
@@ -316,7 +294,7 @@ function GuitarTabPracticeDock({
               </button>
               <button
                 type="button"
-                className={actionButtonClassName}
+                className={cn(actionButtonClassName, "h-11 w-auto min-w-11 flex-1")}
                 aria-label="Finish practice session"
                 title="Finish practice session"
                 disabled={finishDisabled}
@@ -331,7 +309,39 @@ function GuitarTabPracticeDock({
               </button>
             </div>
           </div>
-        ) : null}
+        ) : (
+          <button
+            type="button"
+            className={cn(
+              "flex w-14 shrink-0 flex-col items-center justify-center gap-1.5 py-4",
+              side === "right" ? "pl-3 pr-2" : "pl-2 pr-3",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+            )}
+            aria-label={`Open ${song.songName}. Hold for practice actions.`}
+            title={song.songName}
+            onClick={() => {
+              if (suppressClickRef.current) {
+                suppressClickRef.current = false;
+                return;
+              }
+              onOpenCurrent();
+            }}
+          >
+            <Guitar className="size-5 shrink-0" aria-hidden />
+            <span className="font-mono text-[11px] leading-none tabular-nums">
+              {formatElapsed(elapsedSeconds)}
+            </span>
+            {isRunning ? (
+              <span
+                className={cn(
+                  "absolute top-3 h-2 w-2 rounded-full bg-primary-foreground/90",
+                  side === "right" ? "right-2" : "left-2",
+                )}
+                aria-hidden
+              />
+            ) : null}
+          </button>
+        )}
       </div>
     </div>
   );
