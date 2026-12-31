@@ -248,14 +248,10 @@ function GuitarTabPracticeDock({
         )}
       >
         {expanded ? (
-          <div
-            className={cn(
-              "flex w-max max-w-[min(12rem,calc(100vw-2rem))] flex-col items-stretch gap-1.5 px-2.5 py-2",
-            )}
-          >
+          <div className="flex w-max max-w-[calc(100vw-1.5rem)] flex-col gap-1.5 px-2.5 py-2">
             <button
               type="button"
-              className="min-w-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="w-max max-w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               aria-label="Practice timer"
               title={song.songName}
               onPointerDown={(event) => event.stopPropagation()}
@@ -264,22 +260,22 @@ function GuitarTabPracticeDock({
                 setExpanded(false);
               }}
             >
-              <span className="flex items-baseline justify-between gap-2">
-                <span className="truncate text-sm font-medium leading-tight">
+              <span className="flex w-max max-w-full items-baseline gap-2">
+                <span className="text-sm font-medium leading-tight whitespace-nowrap">
                   {song.songName}
                 </span>
                 <span className="shrink-0 font-mono text-[11px] leading-none tabular-nums">
                   {formatElapsed(elapsedSeconds)}
                 </span>
               </span>
-              <span className="block truncate text-xs text-primary-foreground/80">
+              <span className="block text-xs whitespace-nowrap text-primary-foreground/80">
                 {song.artistName}
               </span>
             </button>
-            <div className="flex items-center gap-1.5">
+            <div className="flex w-max items-center gap-1.5 self-center">
               <button
                 type="button"
-                className={cn(actionButtonClassName, "h-11 w-auto min-w-11 flex-1")}
+                className={actionButtonClassName}
                 aria-label="Shuffle"
                 title="Shuffle"
                 disabled={shuffleDisabled}
@@ -294,7 +290,7 @@ function GuitarTabPracticeDock({
               </button>
               <button
                 type="button"
-                className={cn(actionButtonClassName, "h-11 w-auto min-w-11 flex-1")}
+                className={actionButtonClassName}
                 aria-label="Finish practice session"
                 title="Finish practice session"
                 disabled={finishDisabled}

@@ -68,11 +68,13 @@ describe("GuitarTabPracticeDock", () => {
       screen.getByRole("region", { name: "Practice session" }),
     );
 
-    expect(
-      screen.getByRole("region", { name: "Practice session" }).firstElementChild
-        ?.className,
-    ).toContain("w-max");
+    const panel = screen.getByRole("region", {
+      name: "Practice session",
+    }).firstElementChild;
+    expect(panel?.className).toContain("w-max");
+    expect(panel?.className).not.toContain("12rem");
     expect(screen.getByText("Indigo")).toBeInTheDocument();
+    expect(screen.getByText("Indigo").className).not.toContain("truncate");
     const shuffle = screen.getByRole("button", { name: "Shuffle" });
     const finish = screen.getByRole("button", {
       name: "Finish practice session",
