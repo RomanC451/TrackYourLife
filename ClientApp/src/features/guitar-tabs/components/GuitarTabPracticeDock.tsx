@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Guitar, Shuffle } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
+import { Check, Guitar, Shuffle } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import type { PracticeSong } from "../lib/practiceSession";
@@ -18,9 +17,10 @@ function formatElapsed(totalSeconds: number) {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
-const LONG_PRESS_MS = 420;
 const MOVE_THRESHOLD_PX = 8;
-const PULL_EXPAND_PX = 28;
+
+const actionButtonClassName =
+  "flex size-11 shrink-0 items-center justify-center rounded-full text-primary-foreground hover:bg-primary-foreground/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50";
 
 function GuitarTabPracticeDock({
   song,
@@ -28,14 +28,18 @@ function GuitarTabPracticeDock({
   isRunning,
   onOpenCurrent,
   onShuffle,
+  onFinish,
   shuffleDisabled,
+  finishDisabled,
 }: {
   song: PracticeSong;
   elapsedSeconds: number;
   isRunning: boolean;
   onOpenCurrent: () => void;
   onShuffle: () => void;
+  onFinish: () => void;
   shuffleDisabled?: boolean;
+  finishDisabled?: boolean;
 }) {
   const [side, setSide] = useState<PracticeDockSide>(
     () => readPracticeDockPosition().side,
@@ -43,7 +47,6 @@ function GuitarTabPracticeDock({
   const [topPct, setTopPct] = useState(
     () => readPracticeDockPosition().topPct,
   );
-  const [expanded, setExpanded] = useState(false);
   const [dragging, setDragging] = useState(false);
 
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -52,9 +55,6 @@ function GuitarTabPracticeDock({
     null,
   );
   const movedRef = useRef(false);
-  const longPressTimerRef = useRef<number | null>(null);
-  const longPressedRef = useRef(false);
-  const dragModeRef = useRef<"none" | "vertical" | "pull">("none");
   const suppressClickRef = useRef(false);
 
   const persist = useCallback((nextSide: PracticeDockSide, nextTop: number) => {
@@ -64,66 +64,22 @@ function GuitarTabPracticeDock({
     writePracticeDockPosition({ side: nextSide, topPct: top });
   }, []);
 
-  useEffect(() => {
-    return () => {
-      if (longPressTimerRef.current != null) {
-        window.clearTimeout(longPressTimerRef.current);
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!expanded) {
-      return;
-    }
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setExpanded(false);
-      }
-    };
-    const onPointerDownOutside = (event: PointerEvent) => {
-      if (rootRef.current?.contains(event.target as Node)) {
-        return;
-      }
-      setExpanded(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("pointerdown", onPointerDownOutside);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("pointerdown", onPointerDownOutside);
-    };
-  }, [expanded]);
-
-  const clearLongPressTimer = () => {
-    if (longPressTimerRef.current != null) {
-      window.clearTimeout(longPressTimerRef.current);
-      longPressTimerRef.current = null;
-    }
-  };
+  const isActionTarget = (target: EventTarget | null) =>
+    target instanceof Element && target.closest("[data-dock-action]") != null;
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) {
+    if (event.button !== 0 || isActionTarget(event.target)) {
       return;
     }
     pointerIdRef.current = event.pointerId;
     startRef.current = { x: event.clientX, y: event.clientY, topPct };
     movedRef.current = false;
-    longPressedRef.current = false;
-    dragModeRef.current = "none";
     setDragging(true);
     try {
       event.currentTarget.setPointerCapture(event.pointerId);
     } catch {
       // jsdom and some browsers may not support pointer capture.
     }
-
-    clearLongPressTimer();
-    longPressTimerRef.current = window.setTimeout(() => {
-      longPressedRef.current = true;
-      suppressClickRef.current = true;
-      setExpanded(true);
-    }, LONG_PRESS_MS);
   };
 
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -148,27 +104,12 @@ function GuitarTabPracticeDock({
     ) {
       movedRef.current = true;
       suppressClickRef.current = true;
-      clearLongPressTimer();
     }
 
-    if (dragModeRef.current === "none" && movedRef.current) {
-      const pullOut =
-        (side === "right" && dx < -PULL_EXPAND_PX) ||
-        (side === "left" && dx > PULL_EXPAND_PX);
-      if (pullOut) {
-        dragModeRef.current = "pull";
-        setExpanded(true);
-      } else if (absDy >= absDx) {
-        dragModeRef.current = "vertical";
-      }
-    }
-
-    if (dragModeRef.current === "vertical") {
+    if (movedRef.current) {
       const deltaPct = (dy / window.innerHeight) * 100;
       setTopPct(clampDockTopPct(startRef.current.topPct + deltaPct));
-    }
 
-    if (dragModeRef.current === "vertical" || dragModeRef.current === "pull") {
       const nearLeft = event.clientX < window.innerWidth * 0.35;
       const nearRight = event.clientX > window.innerWidth * 0.65;
       if (nearLeft && side !== "left") {
@@ -180,23 +121,21 @@ function GuitarTabPracticeDock({
   };
 
   const endPointer = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (isActionTarget(event.target) && pointerIdRef.current == null) {
+      return;
+    }
     if (
       pointerIdRef.current != null &&
       event.pointerId !== pointerIdRef.current
     ) {
       return;
     }
-    clearLongPressTimer();
     setDragging(false);
     persist(side, topPct);
 
     // Pointer capture on the wrapper can swallow the button click in some
-    // browsers/automation — treat a short press as open when collapsed.
-    const shouldOpen =
-      !expanded &&
-      !movedRef.current &&
-      !longPressedRef.current &&
-      !suppressClickRef.current;
+    // browsers/automation — treat a short press as open when it wasn't a drag.
+    const shouldOpen = !movedRef.current && !suppressClickRef.current;
     if (shouldOpen) {
       suppressClickRef.current = true;
       onOpenCurrent();
@@ -204,7 +143,6 @@ function GuitarTabPracticeDock({
 
     pointerIdRef.current = null;
     startRef.current = null;
-    dragModeRef.current = "none";
   };
 
   return (
@@ -222,48 +160,33 @@ function GuitarTabPracticeDock({
       onPointerMove={onPointerMove}
       onPointerUp={endPointer}
       onPointerCancel={endPointer}
-      onContextMenu={(event) => {
-        event.preventDefault();
-        suppressClickRef.current = true;
-        setExpanded(true);
-      }}
     >
       <div
         className={cn(
-          "relative flex items-stretch bg-primary text-primary-foreground shadow-lg transition-[width,border-radius] duration-200",
+          "relative flex w-16 flex-col items-center gap-1 bg-primary py-3 text-primary-foreground shadow-lg",
           side === "right"
-            ? "rounded-l-full border border-r-0"
-            : "rounded-r-full border border-l-0",
-          expanded ? "w-[min(18rem,calc(100vw-1.5rem))]" : "w-14",
+            ? "rounded-l-2xl border border-r-0"
+            : "rounded-r-2xl border border-l-0",
         )}
       >
         <button
           type="button"
           className={cn(
-            "flex w-14 shrink-0 flex-col items-center justify-center gap-1.5 py-4",
-            side === "right" ? "pl-3 pr-2" : "pl-2 pr-3",
+            "flex w-full flex-col items-center justify-center gap-1.5 px-2 py-1",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           )}
-          aria-label={
-            expanded
-              ? "Practice timer"
-              : `Open ${song.songName}. Hold for shuffle.`
-          }
+          aria-label={`Open ${song.songName}`}
           title={song.songName}
           onClick={() => {
             if (suppressClickRef.current) {
               suppressClickRef.current = false;
               return;
             }
-            if (expanded) {
-              setExpanded(false);
-              return;
-            }
             onOpenCurrent();
           }}
         >
-          <Guitar className="size-5 shrink-0" aria-hidden />
-          <span className="font-mono text-[11px] leading-none tabular-nums">
+          <Guitar className="size-6 shrink-0" aria-hidden />
+          <span className="font-mono text-xs leading-none tabular-nums">
             {formatElapsed(elapsedSeconds)}
           </span>
           {isRunning ? (
@@ -277,39 +200,37 @@ function GuitarTabPracticeDock({
           ) : null}
         </button>
 
-        {expanded ? (
-          <div
-            className={cn(
-              "flex min-w-0 flex-1 flex-col justify-center gap-2 py-3",
-              side === "right" ? "pr-3 pl-1" : "pl-3 pr-1",
-            )}
-          >
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium leading-tight">
-                {song.songName}
-              </p>
-              <p className="truncate text-xs text-primary-foreground/80">
-                {song.artistName}
-              </p>
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              className="h-8 gap-1.5 self-start"
-              disabled={shuffleDisabled}
-              onPointerDown={(event) => event.stopPropagation()}
-              onClick={(event) => {
-                event.stopPropagation();
-                onShuffle();
-                setExpanded(false);
-              }}
-            >
-              <Shuffle className="size-3.5" aria-hidden />
-              Shuffle
-            </Button>
-          </div>
-        ) : null}
+        <button
+          type="button"
+          data-dock-action=""
+          className={actionButtonClassName}
+          aria-label="Shuffle"
+          title="Shuffle"
+          disabled={shuffleDisabled}
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={(event) => {
+            event.stopPropagation();
+            onShuffle();
+          }}
+        >
+          <Shuffle className="size-6" aria-hidden />
+        </button>
+
+        <button
+          type="button"
+          data-dock-action=""
+          className={actionButtonClassName}
+          aria-label="Finish practice session"
+          title="Finish practice session"
+          disabled={finishDisabled}
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={(event) => {
+            event.stopPropagation();
+            onFinish();
+          }}
+        >
+          <Check className="size-6" aria-hidden />
+        </button>
       </div>
     </div>
   );

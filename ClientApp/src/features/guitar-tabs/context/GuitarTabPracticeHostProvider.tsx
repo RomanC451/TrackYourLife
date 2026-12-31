@@ -5,6 +5,7 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState,
   type ReactNode,
 } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,6 +16,7 @@ import GuitarTabPracticeDock from "../components/GuitarTabPracticeDock";
 import type { GuitarPracticeSession } from "../api/guitarTabsApi";
 import { pausePracticeSessionKeepAlive } from "../api/guitarTabsApi";
 import {
+  useFinishPracticeSessionMutation,
   useHeartbeatPracticeSessionMutation,
   usePausePracticeSessionMutation,
   useResumePracticeSessionMutation,
@@ -85,10 +87,14 @@ function GuitarTabPracticeDockHost({
   session,
   onOpenCurrent,
   onShuffle,
+  onFinish,
+  finishDisabled,
 }: {
   session: GuitarPracticeSession;
   onOpenCurrent: () => void;
   onShuffle: () => void;
+  onFinish: () => void;
+  finishDisabled?: boolean;
 }) {
   const timer = useOptionalPracticeTimer();
   return (
@@ -107,6 +113,8 @@ function GuitarTabPracticeDockHost({
       isRunning={timer?.isRunning ?? false}
       onOpenCurrent={onOpenCurrent}
       onShuffle={onShuffle}
+      onFinish={onFinish}
+      finishDisabled={finishDisabled}
     />
   );
 }
@@ -129,7 +137,9 @@ function GuitarTabPracticeSessionController({
   const pauseMutation = usePausePracticeSessionMutation();
   const resumeMutation = useResumePracticeSessionMutation();
   const heartbeatMutation = useHeartbeatPracticeSessionMutation();
+  const finishMutation = useFinishPracticeSessionMutation();
   const timer = useOptionalPracticeTimer();
+  const [finishing, setFinishing] = useState(false);
 
   // Keep callback identities stable — depending on mutation/timer objects recreated
   // each render caused tab.tsx's ensureOnTab/leaveTab effect to loop forever.
@@ -143,8 +153,11 @@ function GuitarTabPracticeSessionController({
   resumeMutationRef.current = resumeMutation;
   const heartbeatMutationRef = useRef(heartbeatMutation);
   heartbeatMutationRef.current = heartbeatMutation;
+  const finishMutationRef = useRef(finishMutation);
+  finishMutationRef.current = finishMutation;
   const timerRef = useRef(timer);
   timerRef.current = timer;
+  const finishingRef = useRef(false);
 
   const ensuringRef = useRef(false);
   const onTabRef = useRef(false);
@@ -414,6 +427,36 @@ function GuitarTabPracticeSessionController({
     }
   }, [navigate, queryClient, session]);
 
+  const finish = useCallback(async () => {
+    const active = sessionRef.current;
+    if (active == null || finishingRef.current) {
+      return;
+    }
+
+    finishingRef.current = true;
+    setFinishing(true);
+    const shouldLeavePracticeView = onTabRef.current;
+
+    try {
+      await finishMutationRef.current.mutateAsync({
+        sessionId: active.id,
+        durationSeconds: timerRef.current?.elapsedSeconds ?? null,
+      });
+      writePracticePool(null);
+      queryClient.setQueryData(guitarPracticeQueryKeys.active, null);
+      sessionRef.current = null;
+      onTabRef.current = false;
+      if (shouldLeavePracticeView) {
+        void navigate({ to: "/guitar-tabs/overview" });
+      }
+    } catch {
+      toast.error("Couldn't finish the practice session.");
+    } finally {
+      finishingRef.current = false;
+      setFinishing(false);
+    }
+  }, [navigate, queryClient]);
+
   const value = useMemo(
     () => ({
       session,
@@ -435,6 +478,10 @@ function GuitarTabPracticeSessionController({
           onShuffle={() => {
             void shuffle();
           }}
+          onFinish={() => {
+            void finish();
+          }}
+          finishDisabled={finishing}
         />
       ) : null}
     </GuitarTabPracticeContext.Provider>
