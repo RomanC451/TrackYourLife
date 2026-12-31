@@ -25,7 +25,7 @@ test.describe("reading books", () => {
   test("opens book detail from list", async ({ page }) => {
     const title = await createBookViaUi(page, { currentPage: 12 });
 
-    await page.getByRole("link", { name: title, exact: true }).click();
+    await page.getByRole("row", { name: new RegExp(title) }).getByText("E2E Author").click();
 
     await expect(page.getByRole("link", { name: "Books" })).toBeVisible();
     await expect(

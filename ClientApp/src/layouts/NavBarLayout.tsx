@@ -13,7 +13,12 @@ function NavBarLayout({
   className,
 }: NavBarLayoutProps) {
   return (
-    <div className={cn("flex h-dvh w-full flex-col", className)}>
+    <div
+      className={cn(
+        "flex h-dvh w-full min-w-0 flex-col overflow-x-hidden",
+        className,
+      )}
+    >
       {navBarElement}
       {children}
     </div>

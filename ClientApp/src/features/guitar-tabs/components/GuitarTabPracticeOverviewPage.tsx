@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/table";
 import { colors } from "@/constants/tailwindColors";
 import { useCustomQuery } from "@/hooks/useCustomQuery";
+import { activateTableRowLink } from "@/lib/clickableTableRow";
 import { formatDurationMs } from "@/lib/time";
 
 import type { GuitarPracticeOverviewType } from "../api/guitarTabsApi";
@@ -193,7 +194,11 @@ function GuitarTabPracticeOverviewPage() {
           </TableHeader>
           <TableBody>
             {(mostPlayedQuery.data ?? []).map((song) => (
-              <TableRow key={song.tabUrl}>
+              <TableRow
+                key={song.tabUrl}
+                className="cursor-pointer"
+                onClick={activateTableRowLink}
+              >
                 <TableCell>
                   <Link
                     to="/guitar-tabs/tab"

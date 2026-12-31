@@ -10,6 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { activateTableRowLink } from "@/lib/clickableTableRow";
 import { cn } from "@/lib/utils";
 
 import type { GuitarTabSearchResponse } from "../api/guitarTabsApi";
@@ -128,7 +129,11 @@ function GuitarTabSearchResults({
         </TableHeader>
         <TableBody>
           {response.results.map((result) => (
-            <TableRow key={result.tabUrl}>
+            <TableRow
+              key={result.tabUrl}
+              className="cursor-pointer"
+              onClick={activateTableRowLink}
+            >
               <TableCell>{result.artistName}</TableCell>
               <TableCell>
                 {isPublicTabUrl(result.tabUrl) ? (
