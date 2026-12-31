@@ -68,6 +68,7 @@ function GuitarTabPage() {
       )}
       {data && (
         <GuitarTabContentView
+          key={data.tabUrl}
           tab={data}
           actions={<GuitarTabSaveActions tab={data} />}
           player={<GuitarTabYoutube tab={data} />}

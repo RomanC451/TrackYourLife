@@ -5,32 +5,13 @@ export type GuitarTabPlaybackSettings = {
   syncVideo: boolean;
 };
 
-const storageKey = "guitar-tabs.playback-settings";
-
 const defaultSettings: GuitarTabPlaybackSettings = {
   autoscroll: true,
   syncVideo: true,
 };
 
-let current = readSettings();
+let current = { ...defaultSettings };
 const listeners = new Set<() => void>();
-
-function readSettings(): GuitarTabPlaybackSettings {
-  try {
-    const raw = localStorage.getItem(storageKey);
-    if (!raw) {
-      return { ...defaultSettings };
-    }
-
-    const parsed = JSON.parse(raw) as Partial<GuitarTabPlaybackSettings>;
-    return {
-      autoscroll: parsed.autoscroll !== false,
-      syncVideo: parsed.syncVideo !== false,
-    };
-  } catch {
-    return { ...defaultSettings };
-  }
-}
 
 function emit() {
   listeners.forEach((listener) => listener());
@@ -44,7 +25,6 @@ export function setGuitarTabPlaybackSettings(
   patch: Partial<GuitarTabPlaybackSettings>,
 ) {
   current = { ...current, ...patch };
-  localStorage.setItem(storageKey, JSON.stringify(current));
   emit();
 }
 
@@ -62,7 +42,6 @@ export function useGuitarTabPlaybackSettings() {
 }
 
 export function resetGuitarTabPlaybackSettings() {
-  localStorage.removeItem(storageKey);
   current = { ...defaultSettings };
   emit();
 }

@@ -3,7 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createQueryClientWrapper } from "@/test/queryClientWrapper";
 
-import { getGuitarTabDevices, type GuitarTabContent } from "../../api/guitarTabsApi";
+import {
+  getGuitarTabDevices,
+  getGuitarTabPlaybackSettings,
+  type GuitarTabContent,
+} from "../../api/guitarTabsApi";
+import { resetGuitarTabPlaybackSettings } from "../../lib/playbackSettings";
 import GuitarTabContentView from "../GuitarTabContent";
 
 class ResizeObserverMock {
@@ -44,6 +49,15 @@ vi.mock("../../api/guitarTabsApi", async () => {
   return {
     ...actual,
     getGuitarTabDevices: vi.fn(async () => []),
+    getGuitarTabPlaybackSettings: vi.fn(async ({ deviceId, url }) => ({
+      deviceId,
+      tabUrl: url,
+      speed: 0.2,
+      semitones: 0,
+      useFlats: false,
+      autoscroll: true,
+      syncVideo: true,
+    })),
   };
 });
 
@@ -91,7 +105,19 @@ const tab: GuitarTabContent = {
 describe("GuitarTabContentView", () => {
   beforeEach(() => {
     localStorage.clear();
+    resetGuitarTabPlaybackSettings();
     vi.mocked(getGuitarTabDevices).mockResolvedValue([]);
+    vi.mocked(getGuitarTabPlaybackSettings).mockImplementation(
+      async ({ deviceId, url }) => ({
+        deviceId,
+        tabUrl: url,
+        speed: 0.2,
+        semitones: 0,
+        useFlats: false,
+        autoscroll: true,
+        syncVideo: true,
+      }),
+    );
   });
 
   it("shows the song, chord diagram, section, and chord names", () => {
@@ -122,18 +148,24 @@ describe("GuitarTabContentView", () => {
     expect(document.querySelectorAll("circle.fill-amber-400")).toHaveLength(3);
   });
 
-  it("saves nothing until speed changes, then reset restores the device preset", async () => {
+  it("saves nothing until speed changes, then reset restores this tab's settings", async () => {
     const deviceId = "11111111-1111-1111-1111-111111111111";
     localStorage.setItem("deviceId", deviceId);
     vi.mocked(getGuitarTabDevices).mockResolvedValue([
       {
         deviceId,
         name: "Laptop",
-        speed: 0.2,
-        semitones: 0,
-        useFlats: false,
       },
     ]);
+    vi.mocked(getGuitarTabPlaybackSettings).mockResolvedValue({
+      deviceId,
+      tabUrl: tab.tabUrl,
+      speed: 0.2,
+      semitones: 0,
+      useFlats: false,
+      autoscroll: true,
+      syncVideo: true,
+    });
 
     render(<GuitarTabContentView tab={tab} />, {
       wrapper: createQueryClientWrapper(),
@@ -142,6 +174,12 @@ describe("GuitarTabContentView", () => {
     const deviceButton = await screen.findByRole("button", { name: "Device" });
     await waitFor(() => {
       expect(deviceButton).toHaveTextContent("Laptop");
+    });
+    await waitFor(() => {
+      expect(getGuitarTabPlaybackSettings).toHaveBeenCalledWith({
+        deviceId,
+        url: tab.tabUrl,
+      });
     });
     expect(screen.queryByRole("button", { name: "Save settings" })).not.toBeInTheDocument();
 
@@ -167,5 +205,50 @@ describe("GuitarTabContentView", () => {
     expect(
       screen.queryByRole("button", { name: "Save settings" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("loads a different saved speed for another tab on the same device", async () => {
+    const deviceId = "11111111-1111-1111-1111-111111111111";
+    localStorage.setItem("deviceId", deviceId);
+    const otherTab = {
+      ...tab,
+      songName: "Wonderwall",
+      tabUrl: "https://tabs.ultimate-guitar.com/tab/oasis/wonderwall-chords-123",
+    };
+    vi.mocked(getGuitarTabPlaybackSettings).mockImplementation(
+      async ({ deviceId: requestedDeviceId, url }) => ({
+        deviceId: requestedDeviceId,
+        tabUrl: url,
+        speed: url === otherTab.tabUrl ? 1.4 : 0.5,
+        semitones: 0,
+        useFlats: false,
+        autoscroll: true,
+        syncVideo: true,
+      }),
+    );
+
+    const { rerender } = render(<GuitarTabContentView tab={tab} />, {
+      wrapper: createQueryClientWrapper(),
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole("spinbutton", { name: "Speed" })).toHaveAttribute(
+        "aria-valuenow",
+        "0.5",
+      );
+    });
+
+    rerender(<GuitarTabContentView tab={otherTab} />);
+
+    await waitFor(() => {
+      expect(screen.getByRole("spinbutton", { name: "Speed" })).toHaveAttribute(
+        "aria-valuenow",
+        "1.4",
+      );
+    });
+    expect(getGuitarTabPlaybackSettings).toHaveBeenCalledWith({
+      deviceId,
+      url: otherTab.tabUrl,
+    });
   });
 });

@@ -2,6 +2,7 @@ import {
   getFavoriteGuitarTabs,
   getGuitarPlaylist,
   getGuitarTabDevices,
+  getGuitarTabPlaybackSettings,
   getGuitarPlaylistSongs,
   getGuitarPlaylists,
   getGuitarTab,
@@ -26,6 +27,10 @@ export const guitarTabsQueryKeys = {
   playlistSongs: (playlistId: string) =>
     [...guitarTabsQueryKeys.playlistSongsAll(), playlistId] as const,
   devices: () => [...guitarTabsQueryKeys.all, "devices"] as const,
+  playbackSettingsAll: () =>
+    [...guitarTabsQueryKeys.all, "playback-settings"] as const,
+  playbackSettings: (deviceId: string, url: string) =>
+    [...guitarTabsQueryKeys.playbackSettingsAll(), deviceId, url] as const,
 };
 
 export const guitarTabsQueryOptions = {
@@ -70,6 +75,12 @@ export const guitarTabsQueryOptions = {
     ({
       queryKey: guitarTabsQueryKeys.devices(),
       queryFn: getGuitarTabDevices,
+      retry: false,
+    }) as const,
+  playbackSettings: (deviceId: string, url: string) =>
+    ({
+      queryKey: guitarTabsQueryKeys.playbackSettings(deviceId, url),
+      queryFn: () => getGuitarTabPlaybackSettings({ deviceId, url }),
       retry: false,
     }) as const,
 };

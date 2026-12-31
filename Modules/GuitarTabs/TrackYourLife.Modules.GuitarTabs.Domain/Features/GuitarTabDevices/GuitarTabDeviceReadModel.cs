@@ -7,9 +7,6 @@ public sealed record GuitarTabDeviceReadModel(
     GuitarTabDeviceId Id,
     UserId UserId,
     string Name,
-    decimal Speed,
-    int Semitones,
-    bool UseFlats,
     DateTime CreatedOnUtc,
     DateTime? ModifiedOnUtc
 ) : IReadModel<GuitarTabDeviceId>;
