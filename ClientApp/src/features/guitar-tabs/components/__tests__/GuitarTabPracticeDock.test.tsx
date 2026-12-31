@@ -30,15 +30,25 @@ describe("GuitarTabPracticeDock", () => {
     expect(
       screen.getByRole("region", { name: "Practice session" }),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Shuffle" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Finish practice session" }),
+    ).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Open Indigo/i }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Open Indigo\. Hold for practice actions\./i,
+      }),
+    );
 
     expect(onOpenCurrent).toHaveBeenCalledTimes(1);
     expect(onShuffle).not.toHaveBeenCalled();
     expect(onFinish).not.toHaveBeenCalled();
   });
 
-  it("shows larger icon-only shuffle and finish actions", () => {
+  it("reveals larger icon-only shuffle and finish actions after expand", () => {
     const onOpenCurrent = vi.fn();
     const onShuffle = vi.fn();
     const onFinish = vi.fn();
@@ -54,6 +64,11 @@ describe("GuitarTabPracticeDock", () => {
       />,
     );
 
+    fireEvent.contextMenu(
+      screen.getByRole("region", { name: "Practice session" }),
+    );
+
+    expect(screen.getByText("Indigo")).toBeInTheDocument();
     const shuffle = screen.getByRole("button", { name: "Shuffle" });
     const finish = screen.getByRole("button", {
       name: "Finish practice session",
@@ -70,9 +85,33 @@ describe("GuitarTabPracticeDock", () => {
     expect(onShuffle).toHaveBeenCalledTimes(1);
     expect(onOpenCurrent).not.toHaveBeenCalled();
     expect(onFinish).not.toHaveBeenCalled();
+  });
 
-    fireEvent.click(finish);
+  it("finishes the session from the expanded menu", () => {
+    const onOpenCurrent = vi.fn();
+    const onShuffle = vi.fn();
+    const onFinish = vi.fn();
+
+    render(
+      <GuitarTabPracticeDock
+        song={song}
+        elapsedSeconds={12}
+        isRunning={false}
+        onOpenCurrent={onOpenCurrent}
+        onShuffle={onShuffle}
+        onFinish={onFinish}
+      />,
+    );
+
+    fireEvent.contextMenu(
+      screen.getByRole("region", { name: "Practice session" }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Finish practice session" }),
+    );
+
     expect(onFinish).toHaveBeenCalledTimes(1);
     expect(onOpenCurrent).not.toHaveBeenCalled();
+    expect(onShuffle).not.toHaveBeenCalled();
   });
 });
