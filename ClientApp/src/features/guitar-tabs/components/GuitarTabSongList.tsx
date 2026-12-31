@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 
 import { Button } from "@/components/ui/button";
+import { activateTableRowLink } from "@/lib/clickableTableRow";
 
 import type { SavedGuitarTab } from "../api/guitarTabsApi";
 
@@ -24,7 +25,11 @@ function GuitarTabSongList({
   return (
     <ul className="divide-y">
       {songs.map((song) => (
-        <li key={song.id} className="flex items-center justify-between gap-4 py-3">
+        <li
+          key={song.id}
+          className="flex cursor-pointer items-center justify-between gap-4 py-3"
+          onClick={activateTableRowLink}
+        >
           <div>
             <Link
               to="/guitar-tabs/tab"

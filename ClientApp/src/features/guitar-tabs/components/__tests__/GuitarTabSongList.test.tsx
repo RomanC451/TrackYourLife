@@ -39,6 +39,19 @@ describe("GuitarTabSongList", () => {
     );
   });
 
+  it("opens the tab when the song row is clicked away from the title", () => {
+    render(
+      <GuitarTabSongList songs={[song]} emptyMessage="No favorite tabs yet." />,
+    );
+
+    const link = screen.getByRole("link", { name: "Viu" });
+    const click = vi.spyOn(link, "click").mockImplementation(() => {});
+
+    fireEvent.click(screen.getByText("Bosquito · Chords"));
+
+    expect(click).toHaveBeenCalledTimes(1);
+  });
+
   it("removes a song from the playlist", () => {
     const onRemove = vi.fn();
 
@@ -50,8 +63,12 @@ describe("GuitarTabSongList", () => {
       />,
     );
 
+    const link = screen.getByRole("link", { name: "Viu" });
+    const click = vi.spyOn(link, "click").mockImplementation(() => {});
+
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
 
     expect(onRemove).toHaveBeenCalledWith(song);
+    expect(click).not.toHaveBeenCalled();
   });
 });
