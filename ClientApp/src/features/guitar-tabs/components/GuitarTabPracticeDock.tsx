@@ -62,27 +62,46 @@ function shellShapeTransition(durationMs: number) {
   ).join(", ");
 }
 
-function usedCornerRadius(shell: HTMLElement, value: string) {
+function parseRadiusPx(value: string) {
   const parsed = Number.parseFloat(value);
-  if (!Number.isFinite(parsed)) {
-    return value || "0px";
-  }
-  // `rounded-full` computes to a huge length. Clamp to the visible pill
-  // radius so the corner morph is spread across the size animation.
-  const maxUsed = Math.min(shell.offsetWidth, shell.offsetHeight) / 2;
-  if (maxUsed > 0 && parsed > maxUsed) {
-    return `${maxUsed}px`;
-  }
-  return `${parsed}px`;
+  return Number.isFinite(parsed) ? parsed : 0;
 }
 
 function readShellRadii(shell: HTMLElement): ShellRadii {
   const style = getComputedStyle(shell);
+  const width = shell.offsetWidth;
+  const height = shell.offsetHeight;
+  let topLeft = parseRadiusPx(style.borderTopLeftRadius || "0px");
+  let topRight = parseRadiusPx(style.borderTopRightRadius || "0px");
+  let bottomRight = parseRadiusPx(style.borderBottomRightRadius || "0px");
+  let bottomLeft = parseRadiusPx(style.borderBottomLeftRadius || "0px");
+
+  // `rounded-full` computes to a huge length. Use the CSS overlap scale so
+  // the morph starts from the pill radius that is actually painted.
+  const scale = Math.min(
+    1,
+    topLeft + topRight > 0 && width > 0 ? width / (topLeft + topRight) : 1,
+    bottomLeft + bottomRight > 0 && width > 0
+      ? width / (bottomLeft + bottomRight)
+      : 1,
+    topLeft + bottomLeft > 0 && height > 0
+      ? height / (topLeft + bottomLeft)
+      : 1,
+    topRight + bottomRight > 0 && height > 0
+      ? height / (topRight + bottomRight)
+      : 1,
+  );
+
+  topLeft *= scale;
+  topRight *= scale;
+  bottomRight *= scale;
+  bottomLeft *= scale;
+
   return {
-    topLeft: usedCornerRadius(shell, style.borderTopLeftRadius || "0px"),
-    topRight: usedCornerRadius(shell, style.borderTopRightRadius || "0px"),
-    bottomRight: usedCornerRadius(shell, style.borderBottomRightRadius || "0px"),
-    bottomLeft: usedCornerRadius(shell, style.borderBottomLeftRadius || "0px"),
+    topLeft: `${topLeft}px`,
+    topRight: `${topRight}px`,
+    bottomRight: `${bottomRight}px`,
+    bottomLeft: `${bottomLeft}px`,
   };
 }
 
@@ -268,6 +287,7 @@ function GuitarTabPracticeDock({
     shell.style.width = `${from.width}px`;
     shell.style.height = `${from.height}px`;
     void shell.offsetWidth;
+    // Start size and corner morph in the same frame.
     shell.style.transition = shellShapeTransition(EXPAND_MS);
     shell.style.width = `${target.width}px`;
     shell.style.height = `${target.height}px`;
@@ -311,6 +331,7 @@ function GuitarTabPracticeDock({
       shell.style.height = `${from.height}px`;
       applyShellRadii(shell, fromRadii);
       void shell.offsetWidth;
+      // Start size and corner morph in the same frame.
       shell.style.transition = shellShapeTransition(COLLAPSE_MS);
       shell.style.width = `${to.width}px`;
       shell.style.height = `${to.height}px`;

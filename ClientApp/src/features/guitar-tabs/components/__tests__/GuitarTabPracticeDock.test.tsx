@@ -123,10 +123,10 @@ describe("GuitarTabPracticeDock", () => {
 
     fireEvent.contextMenu(region);
 
-    expect(panel.style.transition).toContain("width");
-    expect(panel.style.transition).toContain("height");
-    expect(panel.style.transition).toContain("border-top-left-radius");
-    expect(panel.style.transition).toContain("border-bottom-left-radius");
+    expect(panel.style.transition).toContain("width 280ms");
+    expect(panel.style.transition).toContain("height 280ms");
+    expect(panel.style.transition).toContain("border-top-left-radius 280ms");
+    expect(panel.style.transition).toContain("border-bottom-left-radius 280ms");
     expect(screen.getByText("Indigo").closest("div")?.className).toContain(
       "opacity-0",
     );
@@ -180,9 +180,10 @@ describe("GuitarTabPracticeDock", () => {
       vi.advanceTimersByTime(140);
     });
 
-    expect(panel.style.transition).toContain("width");
-    expect(panel.style.transition).toContain("border-top-left-radius");
-    expect(panel.style.transition).toContain("border-bottom-left-radius");
+    expect(panel.style.transition).toContain("width 220ms");
+    expect(panel.style.transition).toContain("height 220ms");
+    expect(panel.style.transition).toContain("border-top-left-radius 220ms");
+    expect(panel.style.transition).toContain("border-bottom-left-radius 220ms");
 
     act(() => {
       vi.advanceTimersByTime(220);
