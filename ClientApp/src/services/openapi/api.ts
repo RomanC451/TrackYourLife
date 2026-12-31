@@ -876,24 +876,6 @@ export interface CreateGuitarTabDeviceRequest {
      * @memberof CreateGuitarTabDeviceRequest
      */
     'name': string;
-    /**
-     * 
-     * @type {number}
-     * @memberof CreateGuitarTabDeviceRequest
-     */
-    'speed': number;
-    /**
-     * 
-     * @type {number}
-     * @memberof CreateGuitarTabDeviceRequest
-     */
-    'semitones': number;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof CreateGuitarTabDeviceRequest
-     */
-    'useFlats': boolean;
 }
 /**
  * 
@@ -1395,6 +1377,19 @@ export interface DifficultyDistributionDto {
      * @memberof DifficultyDistributionDto
      */
     'percentage': number;
+}
+/**
+ * 
+ * @export
+ * @interface EndGuitarTabPlayRequest
+ */
+export interface EndGuitarTabPlayRequest {
+    /**
+     * 
+     * @type {number}
+     * @memberof EndGuitarTabPlayRequest
+     */
+    'durationSeconds'?: number | undefined;
 }
 /**
  * 
@@ -1971,6 +1966,25 @@ export interface FinishOngoingTrainingRequest {
 /**
  * 
  * @export
+ * @interface FinishPracticeSessionRequest
+ */
+export interface FinishPracticeSessionRequest {
+    /**
+     * 
+     * @type {number}
+     * @memberof FinishPracticeSessionRequest
+     */
+    'durationSeconds'?: number | undefined;
+    /**
+     * 
+     * @type {string}
+     * @memberof FinishPracticeSessionRequest
+     */
+    'sessionDate'?: string | undefined;
+}
+/**
+ * 
+ * @export
  * @interface FinishReadingSessionRequest
  */
 export interface FinishReadingSessionRequest {
@@ -2327,6 +2341,209 @@ export interface GuitarPlaylistResponse {
 /**
  * 
  * @export
+ * @interface GuitarPracticeDurationHistoryItemResponse
+ */
+export interface GuitarPracticeDurationHistoryItemResponse {
+    /**
+     * 
+     * @type {string}
+     * @memberof GuitarPracticeDurationHistoryItemResponse
+     */
+    'date': string;
+    /**
+     * 
+     * @type {number}
+     * @memberof GuitarPracticeDurationHistoryItemResponse
+     */
+    'value': number;
+    /**
+     * 
+     * @type {string}
+     * @memberof GuitarPracticeDurationHistoryItemResponse
+     */
+    'periodStart': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof GuitarPracticeDurationHistoryItemResponse
+     */
+    'periodEnd': string;
+}
+/**
+ * 
+ * @export
+ * @interface GuitarPracticeOverviewResponse
+ */
+export interface GuitarPracticeOverviewResponse {
+    /**
+     * 
+     * @type {number}
+     * @memberof GuitarPracticeOverviewResponse
+     */
+    'totalSessions': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof GuitarPracticeOverviewResponse
+     */
+    'totalDurationSeconds': number;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof GuitarPracticeOverviewResponse
+     */
+    'hasActiveSession': boolean;
+}
+/**
+ * 
+ * @export
+ * @enum {string}
+ */
+
+export const GuitarPracticeOverviewType = {
+    Daily: 'Daily',
+    Weekly: 'Weekly',
+    Monthly: 'Monthly',
+    Yearly: 'Yearly'
+} as const;
+
+export type GuitarPracticeOverviewType = typeof GuitarPracticeOverviewType[keyof typeof GuitarPracticeOverviewType];
+
+
+/**
+ * 
+ * @export
+ * @interface GuitarPracticeSessionResponse
+ */
+export interface GuitarPracticeSessionResponse {
+    /**
+     * 
+     * @type {string}
+     * @memberof GuitarPracticeSessionResponse
+     */
+    'id': string;
+    /**
+     * 
+     * @type {GuitarPracticeSourceKind}
+     * @memberof GuitarPracticeSessionResponse
+     */
+    'sourceKind': GuitarPracticeSourceKind;
+    /**
+     * 
+     * @type {string}
+     * @memberof GuitarPracticeSessionResponse
+     */
+    'playlistId'?: string | undefined;
+    /**
+     * 
+     * @type {string}
+     * @memberof GuitarPracticeSessionResponse
+     */
+    'sourceLabel': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof GuitarPracticeSessionResponse
+     */
+    'currentTabUrl': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof GuitarPracticeSessionResponse
+     */
+    'currentSongName': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof GuitarPracticeSessionResponse
+     */
+    'currentArtistName': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof GuitarPracticeSessionResponse
+     */
+    'startedOnUtc': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof GuitarPracticeSessionResponse
+     */
+    'finishedOnUtc'?: string | undefined;
+    /**
+     * 
+     * @type {string}
+     * @memberof GuitarPracticeSessionResponse
+     */
+    'sessionDate'?: string | undefined;
+    /**
+     * 
+     * @type {number}
+     * @memberof GuitarPracticeSessionResponse
+     */
+    'durationSeconds'?: number | undefined;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof GuitarPracticeSessionResponse
+     */
+    'isActive': boolean;
+    /**
+     * 
+     * @type {number}
+     * @memberof GuitarPracticeSessionResponse
+     */
+    'accumulatedSeconds': number;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof GuitarPracticeSessionResponse
+     */
+    'isRunning': boolean;
+    /**
+     * 
+     * @type {string}
+     * @memberof GuitarPracticeSessionResponse
+     */
+    'runningSinceUtc'?: string | undefined;
+    /**
+     * 
+     * @type {string}
+     * @memberof GuitarPracticeSessionResponse
+     */
+    'lastActivityOnUtc': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof GuitarPracticeSessionResponse
+     */
+    'pausedOnUtc'?: string | undefined;
+    /**
+     * 
+     * @type {number}
+     * @memberof GuitarPracticeSessionResponse
+     */
+    'serverDurationSeconds': number;
+}
+
+
+/**
+ * 
+ * @export
+ * @enum {string}
+ */
+
+export const GuitarPracticeSourceKind = {
+    Favorites: 'Favorites',
+    Playlist: 'Playlist'
+} as const;
+
+export type GuitarPracticeSourceKind = typeof GuitarPracticeSourceKind[keyof typeof GuitarPracticeSourceKind];
+
+
+/**
+ * 
+ * @export
  * @interface GuitarTabChordResponse
  */
 export interface GuitarTabChordResponse {
@@ -2501,24 +2718,6 @@ export interface GuitarTabDeviceResponse {
      * @memberof GuitarTabDeviceResponse
      */
     'name': string;
-    /**
-     * 
-     * @type {number}
-     * @memberof GuitarTabDeviceResponse
-     */
-    'speed': number;
-    /**
-     * 
-     * @type {number}
-     * @memberof GuitarTabDeviceResponse
-     */
-    'semitones': number;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof GuitarTabDeviceResponse
-     */
-    'useFlats': boolean;
 }
 /**
  * 
@@ -2544,6 +2743,92 @@ export interface GuitarTabLibraryStateResponse {
      * @memberof GuitarTabLibraryStateResponse
      */
     'youtubeUrl'?: string | undefined;
+}
+/**
+ * 
+ * @export
+ * @interface GuitarTabMostPlayedResponse
+ */
+export interface GuitarTabMostPlayedResponse {
+    /**
+     * 
+     * @type {string}
+     * @memberof GuitarTabMostPlayedResponse
+     */
+    'tabUrl': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof GuitarTabMostPlayedResponse
+     */
+    'songName': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof GuitarTabMostPlayedResponse
+     */
+    'artistName': string;
+    /**
+     * 
+     * @type {number}
+     * @memberof GuitarTabMostPlayedResponse
+     */
+    'playCount': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof GuitarTabMostPlayedResponse
+     */
+    'totalDurationSeconds': number;
+}
+/**
+ * 
+ * @export
+ * @interface GuitarTabPlaybackSettingsResponse
+ */
+export interface GuitarTabPlaybackSettingsResponse {
+    /**
+     * 
+     * @type {string}
+     * @memberof GuitarTabPlaybackSettingsResponse
+     */
+    'deviceId': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof GuitarTabPlaybackSettingsResponse
+     */
+    'tabUrl': string;
+    /**
+     * 
+     * @type {number}
+     * @memberof GuitarTabPlaybackSettingsResponse
+     */
+    'speed': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof GuitarTabPlaybackSettingsResponse
+     */
+    'semitones': number;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof GuitarTabPlaybackSettingsResponse
+     */
+    'useFlats': boolean;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof GuitarTabPlaybackSettingsResponse
+     */
+    'autoscroll': boolean;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof GuitarTabPlaybackSettingsResponse
+     */
+    'syncVideo': boolean;
 }
 /**
  * 
@@ -4411,6 +4696,55 @@ export interface ResendEmailVerificationRequest {
 /**
  * 
  * @export
+ * @interface SaveGuitarTabPlaybackSettingsRequest
+ */
+export interface SaveGuitarTabPlaybackSettingsRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof SaveGuitarTabPlaybackSettingsRequest
+     */
+    'deviceId': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SaveGuitarTabPlaybackSettingsRequest
+     */
+    'tabUrl': string;
+    /**
+     * 
+     * @type {number}
+     * @memberof SaveGuitarTabPlaybackSettingsRequest
+     */
+    'speed': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof SaveGuitarTabPlaybackSettingsRequest
+     */
+    'semitones': number;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof SaveGuitarTabPlaybackSettingsRequest
+     */
+    'useFlats': boolean;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof SaveGuitarTabPlaybackSettingsRequest
+     */
+    'autoscroll': boolean;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof SaveGuitarTabPlaybackSettingsRequest
+     */
+    'syncVideo': boolean;
+}
+/**
+ * 
+ * @export
  * @interface SavedGuitarTabResponse
  */
 export interface SavedGuitarTabResponse {
@@ -4646,6 +4980,82 @@ export interface SkipExerciseRequest {
      */
     'ongoingTrainingId': string;
 }
+/**
+ * 
+ * @export
+ * @interface StartGuitarTabPlayRequest
+ */
+export interface StartGuitarTabPlayRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof StartGuitarTabPlayRequest
+     */
+    'tabUrl': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof StartGuitarTabPlayRequest
+     */
+    'songName': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof StartGuitarTabPlayRequest
+     */
+    'artistName': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof StartGuitarTabPlayRequest
+     */
+    'practiceSessionId'?: string | undefined;
+}
+/**
+ * 
+ * @export
+ * @interface StartPracticeSessionRequest
+ */
+export interface StartPracticeSessionRequest {
+    /**
+     * 
+     * @type {GuitarPracticeSourceKind}
+     * @memberof StartPracticeSessionRequest
+     */
+    'sourceKind': GuitarPracticeSourceKind;
+    /**
+     * 
+     * @type {string}
+     * @memberof StartPracticeSessionRequest
+     */
+    'playlistId'?: string | undefined;
+    /**
+     * 
+     * @type {string}
+     * @memberof StartPracticeSessionRequest
+     */
+    'sourceLabel': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof StartPracticeSessionRequest
+     */
+    'currentTabUrl': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof StartPracticeSessionRequest
+     */
+    'songName': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof StartPracticeSessionRequest
+     */
+    'artistName': string;
+}
+
+
 /**
  * 
  * @export
@@ -5424,31 +5834,6 @@ export interface UpdateGoalRequest {
 /**
  * 
  * @export
- * @interface UpdateGuitarTabDeviceSettingsRequest
- */
-export interface UpdateGuitarTabDeviceSettingsRequest {
-    /**
-     * 
-     * @type {number}
-     * @memberof UpdateGuitarTabDeviceSettingsRequest
-     */
-    'speed': number;
-    /**
-     * 
-     * @type {number}
-     * @memberof UpdateGuitarTabDeviceSettingsRequest
-     */
-    'semitones': number;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof UpdateGuitarTabDeviceSettingsRequest
-     */
-    'useFlats': boolean;
-}
-/**
- * 
- * @export
  * @interface UpdateIngredientRequest
  */
 export interface UpdateIngredientRequest {
@@ -5546,6 +5931,31 @@ export interface UpdatePlaylistRequest2 {
      * @memberof UpdatePlaylistRequest2
      */
     'name': string;
+}
+/**
+ * 
+ * @export
+ * @interface UpdatePracticeSessionCurrentTabRequest
+ */
+export interface UpdatePracticeSessionCurrentTabRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdatePracticeSessionCurrentTabRequest
+     */
+    'tabUrl': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdatePracticeSessionCurrentTabRequest
+     */
+    'songName': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdatePracticeSessionCurrentTabRequest
+     */
+    'artistName': string;
 }
 /**
  * 
@@ -10102,6 +10512,43 @@ export const GuitarTabsApiAxiosParamCreator = function (configuration?: Configur
     return {
         /**
          * 
+         * @param {string | null} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        cancelPracticeSession: async (id: string | null, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('cancelPracticeSession', 'id', id)
+            const localVarPath = `/api/guitar-tabs/practice-sessions/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @param {CreatePlaylistRequest2} createPlaylistRequest2 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -10238,6 +10685,125 @@ export const GuitarTabsApiAxiosParamCreator = function (configuration?: Configur
             }
 
             const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {EndGuitarTabPlayRequest} endGuitarTabPlayRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        endGuitarTabPlay: async (id: string | null, endGuitarTabPlayRequest: EndGuitarTabPlayRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('endGuitarTabPlay', 'id', id)
+            // verify required parameter 'endGuitarTabPlayRequest' is not null or undefined
+            assertParamExists('endGuitarTabPlay', 'endGuitarTabPlayRequest', endGuitarTabPlayRequest)
+            const localVarPath = `/api/guitar-tabs/tab-plays/{id}/end`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(endGuitarTabPlayRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {FinishPracticeSessionRequest} finishPracticeSessionRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        finishPracticeSession: async (id: string | null, finishPracticeSessionRequest: FinishPracticeSessionRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('finishPracticeSession', 'id', id)
+            // verify required parameter 'finishPracticeSessionRequest' is not null or undefined
+            assertParamExists('finishPracticeSession', 'finishPracticeSessionRequest', finishPracticeSessionRequest)
+            const localVarPath = `/api/guitar-tabs/practice-sessions/{id}/finish`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(finishPracticeSessionRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getActivePracticeSession: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/guitar-tabs/practice-sessions/active`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
@@ -10471,6 +11037,253 @@ export const GuitarTabsApiAxiosParamCreator = function (configuration?: Configur
         },
         /**
          * 
+         * @param {string} deviceId 
+         * @param {string | null} url 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getGuitarTabPlaybackSettings: async (deviceId: string, url: string | null, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'deviceId' is not null or undefined
+            assertParamExists('getGuitarTabPlaybackSettings', 'deviceId', deviceId)
+            // verify required parameter 'url' is not null or undefined
+            assertParamExists('getGuitarTabPlaybackSettings', 'url', url)
+            const localVarPath = `/api/guitar-tabs/playback-settings/`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (deviceId !== undefined) {
+                localVarQueryParameter['deviceId'] = deviceId;
+            }
+
+            if (url !== undefined) {
+                localVarQueryParameter['url'] = url;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string} startDate 
+         * @param {string} endDate 
+         * @param {number} limit 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getMostPlayedGuitarTabs: async (startDate: string, endDate: string, limit: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'startDate' is not null or undefined
+            assertParamExists('getMostPlayedGuitarTabs', 'startDate', startDate)
+            // verify required parameter 'endDate' is not null or undefined
+            assertParamExists('getMostPlayedGuitarTabs', 'endDate', endDate)
+            // verify required parameter 'limit' is not null or undefined
+            assertParamExists('getMostPlayedGuitarTabs', 'limit', limit)
+            const localVarPath = `/api/guitar-tabs/practice/most-played`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (startDate !== undefined) {
+                localVarQueryParameter['startDate'] = (startDate as any instanceof Date) ?
+                    (startDate as any).toISOString().substring(0,10) :
+                    startDate;
+            }
+
+            if (endDate !== undefined) {
+                localVarQueryParameter['endDate'] = (endDate as any instanceof Date) ?
+                    (endDate as any).toISOString().substring(0,10) :
+                    endDate;
+            }
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {GuitarPracticeOverviewType} overviewType 
+         * @param {string} startDate 
+         * @param {string} endDate 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getPracticeDurationHistory: async (overviewType: GuitarPracticeOverviewType, startDate: string, endDate: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'overviewType' is not null or undefined
+            assertParamExists('getPracticeDurationHistory', 'overviewType', overviewType)
+            // verify required parameter 'startDate' is not null or undefined
+            assertParamExists('getPracticeDurationHistory', 'startDate', startDate)
+            // verify required parameter 'endDate' is not null or undefined
+            assertParamExists('getPracticeDurationHistory', 'endDate', endDate)
+            const localVarPath = `/api/guitar-tabs/practice/duration-history`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (overviewType !== undefined) {
+                localVarQueryParameter['overviewType'] = overviewType;
+            }
+
+            if (startDate !== undefined) {
+                localVarQueryParameter['startDate'] = (startDate as any instanceof Date) ?
+                    (startDate as any).toISOString().substring(0,10) :
+                    startDate;
+            }
+
+            if (endDate !== undefined) {
+                localVarQueryParameter['endDate'] = (endDate as any instanceof Date) ?
+                    (endDate as any).toISOString().substring(0,10) :
+                    endDate;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string} startDate 
+         * @param {string} endDate 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getPracticeOverview: async (startDate: string, endDate: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'startDate' is not null or undefined
+            assertParamExists('getPracticeOverview', 'startDate', startDate)
+            // verify required parameter 'endDate' is not null or undefined
+            assertParamExists('getPracticeOverview', 'endDate', endDate)
+            const localVarPath = `/api/guitar-tabs/practice/overview`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (startDate !== undefined) {
+                localVarQueryParameter['startDate'] = (startDate as any instanceof Date) ?
+                    (startDate as any).toISOString().substring(0,10) :
+                    startDate;
+            }
+
+            if (endDate !== undefined) {
+                localVarQueryParameter['endDate'] = (endDate as any instanceof Date) ?
+                    (endDate as any).toISOString().substring(0,10) :
+                    endDate;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getPracticeSessionHistory: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/guitar-tabs/practice-sessions/`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @param {string | null} url 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -10503,6 +11316,156 @@ export const GuitarTabsApiAxiosParamCreator = function (configuration?: Configur
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        heartbeatPracticeSession: async (id: string | null, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('heartbeatPracticeSession', 'id', id)
+            const localVarPath = `/api/guitar-tabs/practice-sessions/{id}/heartbeat`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pausePracticeSession: async (id: string | null, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('pausePracticeSession', 'id', id)
+            const localVarPath = `/api/guitar-tabs/practice-sessions/{id}/pause`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        resumePracticeSession: async (id: string | null, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('resumePracticeSession', 'id', id)
+            const localVarPath = `/api/guitar-tabs/practice-sessions/{id}/resume`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {SaveGuitarTabPlaybackSettingsRequest} saveGuitarTabPlaybackSettingsRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        saveGuitarTabPlaybackSettings: async (saveGuitarTabPlaybackSettingsRequest: SaveGuitarTabPlaybackSettingsRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'saveGuitarTabPlaybackSettingsRequest' is not null or undefined
+            assertParamExists('saveGuitarTabPlaybackSettings', 'saveGuitarTabPlaybackSettingsRequest', saveGuitarTabPlaybackSettingsRequest)
+            const localVarPath = `/api/guitar-tabs/playback-settings/`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(saveGuitarTabPlaybackSettingsRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -10675,6 +11638,84 @@ export const GuitarTabsApiAxiosParamCreator = function (configuration?: Configur
         },
         /**
          * 
+         * @param {StartGuitarTabPlayRequest} startGuitarTabPlayRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        startGuitarTabPlay: async (startGuitarTabPlayRequest: StartGuitarTabPlayRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'startGuitarTabPlayRequest' is not null or undefined
+            assertParamExists('startGuitarTabPlay', 'startGuitarTabPlayRequest', startGuitarTabPlayRequest)
+            const localVarPath = `/api/guitar-tabs/tab-plays/`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(startGuitarTabPlayRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {StartPracticeSessionRequest} startPracticeSessionRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        startPracticeSession: async (startPracticeSessionRequest: StartPracticeSessionRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'startPracticeSessionRequest' is not null or undefined
+            assertParamExists('startPracticeSession', 'startPracticeSessionRequest', startPracticeSessionRequest)
+            const localVarPath = `/api/guitar-tabs/practice-sessions/`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(startPracticeSessionRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @param {string | null} id 
          * @param {UpdatePlaylistRequest2} updatePlaylistRequest2 
          * @param {*} [options] Override http request option.
@@ -10718,18 +11759,18 @@ export const GuitarTabsApiAxiosParamCreator = function (configuration?: Configur
         },
         /**
          * 
-         * @param {string | null} deviceId 
-         * @param {UpdateGuitarTabDeviceSettingsRequest} updateGuitarTabDeviceSettingsRequest 
+         * @param {string | null} id 
+         * @param {UpdatePracticeSessionCurrentTabRequest} updatePracticeSessionCurrentTabRequest 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateGuitarTabDeviceSettings: async (deviceId: string | null, updateGuitarTabDeviceSettingsRequest: UpdateGuitarTabDeviceSettingsRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'deviceId' is not null or undefined
-            assertParamExists('updateGuitarTabDeviceSettings', 'deviceId', deviceId)
-            // verify required parameter 'updateGuitarTabDeviceSettingsRequest' is not null or undefined
-            assertParamExists('updateGuitarTabDeviceSettings', 'updateGuitarTabDeviceSettingsRequest', updateGuitarTabDeviceSettingsRequest)
-            const localVarPath = `/api/guitar-tabs/devices/{deviceId}/settings`
-                .replace(`{${"deviceId"}}`, encodeURIComponent(String(deviceId)));
+        updatePracticeSessionCurrentTab: async (id: string | null, updatePracticeSessionCurrentTabRequest: UpdatePracticeSessionCurrentTabRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('updatePracticeSessionCurrentTab', 'id', id)
+            // verify required parameter 'updatePracticeSessionCurrentTabRequest' is not null or undefined
+            assertParamExists('updatePracticeSessionCurrentTab', 'updatePracticeSessionCurrentTabRequest', updatePracticeSessionCurrentTabRequest)
+            const localVarPath = `/api/guitar-tabs/practice-sessions/{id}/current-tab`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -10752,7 +11793,7 @@ export const GuitarTabsApiAxiosParamCreator = function (configuration?: Configur
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(updateGuitarTabDeviceSettingsRequest, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(updatePracticeSessionCurrentTabRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -10769,6 +11810,18 @@ export const GuitarTabsApiAxiosParamCreator = function (configuration?: Configur
 export const GuitarTabsApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = GuitarTabsApiAxiosParamCreator(configuration)
     return {
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async cancelPracticeSession(id: string | null, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.cancelPracticeSession(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GuitarTabsApi.cancelPracticeSession']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
         /**
          * 
          * @param {CreatePlaylistRequest2} createPlaylistRequest2 
@@ -10816,6 +11869,43 @@ export const GuitarTabsApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.deleteGuitarPlaylistSong(playlistId, songId, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['GuitarTabsApi.deleteGuitarPlaylistSong']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {EndGuitarTabPlayRequest} endGuitarTabPlayRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async endGuitarTabPlay(id: string | null, endGuitarTabPlayRequest: EndGuitarTabPlayRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.endGuitarTabPlay(id, endGuitarTabPlayRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GuitarTabsApi.endGuitarTabPlay']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {FinishPracticeSessionRequest} finishPracticeSessionRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async finishPracticeSession(id: string | null, finishPracticeSessionRequest: FinishPracticeSessionRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.finishPracticeSession(id, finishPracticeSessionRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GuitarTabsApi.finishPracticeSession']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getActivePracticeSession(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GuitarPracticeSessionResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getActivePracticeSession(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GuitarTabsApi.getActivePracticeSession']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -10889,6 +11979,71 @@ export const GuitarTabsApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @param {string} deviceId 
+         * @param {string | null} url 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getGuitarTabPlaybackSettings(deviceId: string, url: string | null, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GuitarTabPlaybackSettingsResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getGuitarTabPlaybackSettings(deviceId, url, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GuitarTabsApi.getGuitarTabPlaybackSettings']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {string} startDate 
+         * @param {string} endDate 
+         * @param {number} limit 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getMostPlayedGuitarTabs(startDate: string, endDate: string, limit: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<GuitarTabMostPlayedResponse>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getMostPlayedGuitarTabs(startDate, endDate, limit, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GuitarTabsApi.getMostPlayedGuitarTabs']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {GuitarPracticeOverviewType} overviewType 
+         * @param {string} startDate 
+         * @param {string} endDate 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getPracticeDurationHistory(overviewType: GuitarPracticeOverviewType, startDate: string, endDate: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<GuitarPracticeDurationHistoryItemResponse>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getPracticeDurationHistory(overviewType, startDate, endDate, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GuitarTabsApi.getPracticeDurationHistory']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {string} startDate 
+         * @param {string} endDate 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getPracticeOverview(startDate: string, endDate: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GuitarPracticeOverviewResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getPracticeOverview(startDate, endDate, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GuitarTabsApi.getPracticeOverview']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getPracticeSessionHistory(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<GuitarPracticeSessionResponse>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getPracticeSessionHistory(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GuitarTabsApi.getPracticeSessionHistory']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @param {string | null} url 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -10897,6 +12052,54 @@ export const GuitarTabsApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getSavedGuitarTab(url, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['GuitarTabsApi.getSavedGuitarTab']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async heartbeatPracticeSession(id: string | null, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GuitarPracticeSessionResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.heartbeatPracticeSession(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GuitarTabsApi.heartbeatPracticeSession']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async pausePracticeSession(id: string | null, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GuitarPracticeSessionResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pausePracticeSession(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GuitarTabsApi.pausePracticeSession']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async resumePracticeSession(id: string | null, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GuitarPracticeSessionResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.resumePracticeSession(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GuitarTabsApi.resumePracticeSession']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {SaveGuitarTabPlaybackSettingsRequest} saveGuitarTabPlaybackSettingsRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async saveGuitarTabPlaybackSettings(saveGuitarTabPlaybackSettingsRequest: SaveGuitarTabPlaybackSettingsRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.saveGuitarTabPlaybackSettings(saveGuitarTabPlaybackSettingsRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GuitarTabsApi.saveGuitarTabPlaybackSettings']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -10950,6 +12153,30 @@ export const GuitarTabsApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @param {StartGuitarTabPlayRequest} startGuitarTabPlayRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async startGuitarTabPlay(startGuitarTabPlayRequest: StartGuitarTabPlayRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<IdResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.startGuitarTabPlay(startGuitarTabPlayRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GuitarTabsApi.startGuitarTabPlay']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {StartPracticeSessionRequest} startPracticeSessionRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async startPracticeSession(startPracticeSessionRequest: StartPracticeSessionRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<IdResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.startPracticeSession(startPracticeSessionRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['GuitarTabsApi.startPracticeSession']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @param {string | null} id 
          * @param {UpdatePlaylistRequest2} updatePlaylistRequest2 
          * @param {*} [options] Override http request option.
@@ -10963,15 +12190,15 @@ export const GuitarTabsApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @param {string | null} deviceId 
-         * @param {UpdateGuitarTabDeviceSettingsRequest} updateGuitarTabDeviceSettingsRequest 
+         * @param {string | null} id 
+         * @param {UpdatePracticeSessionCurrentTabRequest} updatePracticeSessionCurrentTabRequest 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async updateGuitarTabDeviceSettings(deviceId: string | null, updateGuitarTabDeviceSettingsRequest: UpdateGuitarTabDeviceSettingsRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.updateGuitarTabDeviceSettings(deviceId, updateGuitarTabDeviceSettingsRequest, options);
+        async updatePracticeSessionCurrentTab(id: string | null, updatePracticeSessionCurrentTabRequest: UpdatePracticeSessionCurrentTabRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updatePracticeSessionCurrentTab(id, updatePracticeSessionCurrentTabRequest, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['GuitarTabsApi.updateGuitarTabDeviceSettings']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['GuitarTabsApi.updatePracticeSessionCurrentTab']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
@@ -10984,6 +12211,15 @@ export const GuitarTabsApiFp = function(configuration?: Configuration) {
 export const GuitarTabsApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = GuitarTabsApiFp(configuration)
     return {
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        cancelPracticeSession(id: string | null, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.cancelPracticeSession(id, options).then((request) => request(axios, basePath));
+        },
         /**
          * 
          * @param {CreatePlaylistRequest2} createPlaylistRequest2 
@@ -11020,6 +12256,34 @@ export const GuitarTabsApiFactory = function (configuration?: Configuration, bas
          */
         deleteGuitarPlaylistSong(playlistId: string | null, songId: string | null, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.deleteGuitarPlaylistSong(playlistId, songId, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {EndGuitarTabPlayRequest} endGuitarTabPlayRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        endGuitarTabPlay(id: string | null, endGuitarTabPlayRequest: EndGuitarTabPlayRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.endGuitarTabPlay(id, endGuitarTabPlayRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {FinishPracticeSessionRequest} finishPracticeSessionRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        finishPracticeSession(id: string | null, finishPracticeSessionRequest: FinishPracticeSessionRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.finishPracticeSession(id, finishPracticeSessionRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getActivePracticeSession(options?: RawAxiosRequestConfig): AxiosPromise<GuitarPracticeSessionResponse> {
+            return localVarFp.getActivePracticeSession(options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -11074,12 +12338,98 @@ export const GuitarTabsApiFactory = function (configuration?: Configuration, bas
         },
         /**
          * 
+         * @param {string} deviceId 
+         * @param {string | null} url 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getGuitarTabPlaybackSettings(deviceId: string, url: string | null, options?: RawAxiosRequestConfig): AxiosPromise<GuitarTabPlaybackSettingsResponse> {
+            return localVarFp.getGuitarTabPlaybackSettings(deviceId, url, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {string} startDate 
+         * @param {string} endDate 
+         * @param {number} limit 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getMostPlayedGuitarTabs(startDate: string, endDate: string, limit: number, options?: RawAxiosRequestConfig): AxiosPromise<Array<GuitarTabMostPlayedResponse>> {
+            return localVarFp.getMostPlayedGuitarTabs(startDate, endDate, limit, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {GuitarPracticeOverviewType} overviewType 
+         * @param {string} startDate 
+         * @param {string} endDate 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getPracticeDurationHistory(overviewType: GuitarPracticeOverviewType, startDate: string, endDate: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<GuitarPracticeDurationHistoryItemResponse>> {
+            return localVarFp.getPracticeDurationHistory(overviewType, startDate, endDate, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {string} startDate 
+         * @param {string} endDate 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getPracticeOverview(startDate: string, endDate: string, options?: RawAxiosRequestConfig): AxiosPromise<GuitarPracticeOverviewResponse> {
+            return localVarFp.getPracticeOverview(startDate, endDate, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getPracticeSessionHistory(options?: RawAxiosRequestConfig): AxiosPromise<Array<GuitarPracticeSessionResponse>> {
+            return localVarFp.getPracticeSessionHistory(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @param {string | null} url 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
         getSavedGuitarTab(url: string | null, options?: RawAxiosRequestConfig): AxiosPromise<GuitarTabLibraryStateResponse> {
             return localVarFp.getSavedGuitarTab(url, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        heartbeatPracticeSession(id: string | null, options?: RawAxiosRequestConfig): AxiosPromise<GuitarPracticeSessionResponse> {
+            return localVarFp.heartbeatPracticeSession(id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        pausePracticeSession(id: string | null, options?: RawAxiosRequestConfig): AxiosPromise<GuitarPracticeSessionResponse> {
+            return localVarFp.pausePracticeSession(id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        resumePracticeSession(id: string | null, options?: RawAxiosRequestConfig): AxiosPromise<GuitarPracticeSessionResponse> {
+            return localVarFp.resumePracticeSession(id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {SaveGuitarTabPlaybackSettingsRequest} saveGuitarTabPlaybackSettingsRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        saveGuitarTabPlaybackSettings(saveGuitarTabPlaybackSettingsRequest: SaveGuitarTabPlaybackSettingsRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.saveGuitarTabPlaybackSettings(saveGuitarTabPlaybackSettingsRequest, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -11120,6 +12470,24 @@ export const GuitarTabsApiFactory = function (configuration?: Configuration, bas
         },
         /**
          * 
+         * @param {StartGuitarTabPlayRequest} startGuitarTabPlayRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        startGuitarTabPlay(startGuitarTabPlayRequest: StartGuitarTabPlayRequest, options?: RawAxiosRequestConfig): AxiosPromise<IdResponse> {
+            return localVarFp.startGuitarTabPlay(startGuitarTabPlayRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {StartPracticeSessionRequest} startPracticeSessionRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        startPracticeSession(startPracticeSessionRequest: StartPracticeSessionRequest, options?: RawAxiosRequestConfig): AxiosPromise<IdResponse> {
+            return localVarFp.startPracticeSession(startPracticeSessionRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @param {string | null} id 
          * @param {UpdatePlaylistRequest2} updatePlaylistRequest2 
          * @param {*} [options] Override http request option.
@@ -11130,13 +12498,13 @@ export const GuitarTabsApiFactory = function (configuration?: Configuration, bas
         },
         /**
          * 
-         * @param {string | null} deviceId 
-         * @param {UpdateGuitarTabDeviceSettingsRequest} updateGuitarTabDeviceSettingsRequest 
+         * @param {string | null} id 
+         * @param {UpdatePracticeSessionCurrentTabRequest} updatePracticeSessionCurrentTabRequest 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        updateGuitarTabDeviceSettings(deviceId: string | null, updateGuitarTabDeviceSettingsRequest: UpdateGuitarTabDeviceSettingsRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
-            return localVarFp.updateGuitarTabDeviceSettings(deviceId, updateGuitarTabDeviceSettingsRequest, options).then((request) => request(axios, basePath));
+        updatePracticeSessionCurrentTab(id: string | null, updatePracticeSessionCurrentTabRequest: UpdatePracticeSessionCurrentTabRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.updatePracticeSessionCurrentTab(id, updatePracticeSessionCurrentTabRequest, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -11148,6 +12516,17 @@ export const GuitarTabsApiFactory = function (configuration?: Configuration, bas
  * @extends {BaseAPI}
  */
 export class GuitarTabsApi extends BaseAPI {
+    /**
+     * 
+     * @param {string | null} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GuitarTabsApi
+     */
+    public cancelPracticeSession(id: string | null, options?: RawAxiosRequestConfig) {
+        return GuitarTabsApiFp(this.configuration).cancelPracticeSession(id, options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * 
      * @param {CreatePlaylistRequest2} createPlaylistRequest2 
@@ -11191,6 +12570,40 @@ export class GuitarTabsApi extends BaseAPI {
      */
     public deleteGuitarPlaylistSong(playlistId: string | null, songId: string | null, options?: RawAxiosRequestConfig) {
         return GuitarTabsApiFp(this.configuration).deleteGuitarPlaylistSong(playlistId, songId, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {string | null} id 
+     * @param {EndGuitarTabPlayRequest} endGuitarTabPlayRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GuitarTabsApi
+     */
+    public endGuitarTabPlay(id: string | null, endGuitarTabPlayRequest: EndGuitarTabPlayRequest, options?: RawAxiosRequestConfig) {
+        return GuitarTabsApiFp(this.configuration).endGuitarTabPlay(id, endGuitarTabPlayRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {string | null} id 
+     * @param {FinishPracticeSessionRequest} finishPracticeSessionRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GuitarTabsApi
+     */
+    public finishPracticeSession(id: string | null, finishPracticeSessionRequest: FinishPracticeSessionRequest, options?: RawAxiosRequestConfig) {
+        return GuitarTabsApiFp(this.configuration).finishPracticeSession(id, finishPracticeSessionRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GuitarTabsApi
+     */
+    public getActivePracticeSession(options?: RawAxiosRequestConfig) {
+        return GuitarTabsApiFp(this.configuration).getActivePracticeSession(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -11258,6 +12671,66 @@ export class GuitarTabsApi extends BaseAPI {
 
     /**
      * 
+     * @param {string} deviceId 
+     * @param {string | null} url 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GuitarTabsApi
+     */
+    public getGuitarTabPlaybackSettings(deviceId: string, url: string | null, options?: RawAxiosRequestConfig) {
+        return GuitarTabsApiFp(this.configuration).getGuitarTabPlaybackSettings(deviceId, url, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {string} startDate 
+     * @param {string} endDate 
+     * @param {number} limit 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GuitarTabsApi
+     */
+    public getMostPlayedGuitarTabs(startDate: string, endDate: string, limit: number, options?: RawAxiosRequestConfig) {
+        return GuitarTabsApiFp(this.configuration).getMostPlayedGuitarTabs(startDate, endDate, limit, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {GuitarPracticeOverviewType} overviewType 
+     * @param {string} startDate 
+     * @param {string} endDate 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GuitarTabsApi
+     */
+    public getPracticeDurationHistory(overviewType: GuitarPracticeOverviewType, startDate: string, endDate: string, options?: RawAxiosRequestConfig) {
+        return GuitarTabsApiFp(this.configuration).getPracticeDurationHistory(overviewType, startDate, endDate, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {string} startDate 
+     * @param {string} endDate 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GuitarTabsApi
+     */
+    public getPracticeOverview(startDate: string, endDate: string, options?: RawAxiosRequestConfig) {
+        return GuitarTabsApiFp(this.configuration).getPracticeOverview(startDate, endDate, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GuitarTabsApi
+     */
+    public getPracticeSessionHistory(options?: RawAxiosRequestConfig) {
+        return GuitarTabsApiFp(this.configuration).getPracticeSessionHistory(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
      * @param {string | null} url 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -11265,6 +12738,50 @@ export class GuitarTabsApi extends BaseAPI {
      */
     public getSavedGuitarTab(url: string | null, options?: RawAxiosRequestConfig) {
         return GuitarTabsApiFp(this.configuration).getSavedGuitarTab(url, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {string | null} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GuitarTabsApi
+     */
+    public heartbeatPracticeSession(id: string | null, options?: RawAxiosRequestConfig) {
+        return GuitarTabsApiFp(this.configuration).heartbeatPracticeSession(id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {string | null} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GuitarTabsApi
+     */
+    public pausePracticeSession(id: string | null, options?: RawAxiosRequestConfig) {
+        return GuitarTabsApiFp(this.configuration).pausePracticeSession(id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {string | null} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GuitarTabsApi
+     */
+    public resumePracticeSession(id: string | null, options?: RawAxiosRequestConfig) {
+        return GuitarTabsApiFp(this.configuration).resumePracticeSession(id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {SaveGuitarTabPlaybackSettingsRequest} saveGuitarTabPlaybackSettingsRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GuitarTabsApi
+     */
+    public saveGuitarTabPlaybackSettings(saveGuitarTabPlaybackSettingsRequest: SaveGuitarTabPlaybackSettingsRequest, options?: RawAxiosRequestConfig) {
+        return GuitarTabsApiFp(this.configuration).saveGuitarTabPlaybackSettings(saveGuitarTabPlaybackSettingsRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -11314,6 +12831,28 @@ export class GuitarTabsApi extends BaseAPI {
 
     /**
      * 
+     * @param {StartGuitarTabPlayRequest} startGuitarTabPlayRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GuitarTabsApi
+     */
+    public startGuitarTabPlay(startGuitarTabPlayRequest: StartGuitarTabPlayRequest, options?: RawAxiosRequestConfig) {
+        return GuitarTabsApiFp(this.configuration).startGuitarTabPlay(startGuitarTabPlayRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {StartPracticeSessionRequest} startPracticeSessionRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof GuitarTabsApi
+     */
+    public startPracticeSession(startPracticeSessionRequest: StartPracticeSessionRequest, options?: RawAxiosRequestConfig) {
+        return GuitarTabsApiFp(this.configuration).startPracticeSession(startPracticeSessionRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
      * @param {string | null} id 
      * @param {UpdatePlaylistRequest2} updatePlaylistRequest2 
      * @param {*} [options] Override http request option.
@@ -11326,14 +12865,14 @@ export class GuitarTabsApi extends BaseAPI {
 
     /**
      * 
-     * @param {string | null} deviceId 
-     * @param {UpdateGuitarTabDeviceSettingsRequest} updateGuitarTabDeviceSettingsRequest 
+     * @param {string | null} id 
+     * @param {UpdatePracticeSessionCurrentTabRequest} updatePracticeSessionCurrentTabRequest 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof GuitarTabsApi
      */
-    public updateGuitarTabDeviceSettings(deviceId: string | null, updateGuitarTabDeviceSettingsRequest: UpdateGuitarTabDeviceSettingsRequest, options?: RawAxiosRequestConfig) {
-        return GuitarTabsApiFp(this.configuration).updateGuitarTabDeviceSettings(deviceId, updateGuitarTabDeviceSettingsRequest, options).then((request) => request(this.axios, this.basePath));
+    public updatePracticeSessionCurrentTab(id: string | null, updatePracticeSessionCurrentTabRequest: UpdatePracticeSessionCurrentTabRequest, options?: RawAxiosRequestConfig) {
+        return GuitarTabsApiFp(this.configuration).updatePracticeSessionCurrentTab(id, updatePracticeSessionCurrentTabRequest, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

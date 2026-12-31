@@ -9139,6 +9139,260 @@
         ]
       }
     },
+    "/api/guitar-tabs/tab-plays/{id}/end": {
+      "post": {
+        "tags": [
+          "Guitar-Tabs"
+        ],
+        "operationId": "EndGuitarTabPlay",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "x-name": "EndGuitarTabPlayRequest",
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndGuitarTabPlayRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/guitar-tabs/tab-plays/": {
+      "post": {
+        "tags": [
+          "Guitar-Tabs"
+        ],
+        "operationId": "StartGuitarTabPlay",
+        "requestBody": {
+          "x-name": "StartGuitarTabPlayRequest",
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartGuitarTabPlayRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/guitar-tabs/playback-settings/": {
+      "get": {
+        "tags": [
+          "Guitar-Tabs"
+        ],
+        "operationId": "GetGuitarTabPlaybackSettings",
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            }
+          },
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "nullable": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuitarTabPlaybackSettingsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Guitar-Tabs"
+        ],
+        "operationId": "SaveGuitarTabPlaybackSettings",
+        "requestBody": {
+          "x-name": "SaveGuitarTabPlaybackSettingsRequest",
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveGuitarTabPlaybackSettingsRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/guitar-tabs/devices/": {
       "get": {
         "tags": [
@@ -9243,15 +9497,216 @@
         ]
       }
     },
-    "/api/guitar-tabs/devices/{deviceId}/settings": {
-      "put": {
+    "/api/guitar-tabs/practice-sessions/active": {
+      "get": {
         "tags": [
           "Guitar-Tabs"
         ],
-        "operationId": "UpdateGuitarTabDeviceSettings",
+        "operationId": "GetActivePracticeSession",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuitarPracticeSessionResponse"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/guitar-tabs/practice-sessions/": {
+      "get": {
+        "tags": [
+          "Guitar-Tabs"
+        ],
+        "operationId": "GetPracticeSessionHistory",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GuitarPracticeSessionResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Guitar-Tabs"
+        ],
+        "operationId": "StartPracticeSession",
+        "requestBody": {
+          "x-name": "StartPracticeSessionRequest",
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartPracticeSessionRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/guitar-tabs/practice-sessions/{id}": {
+      "delete": {
+        "tags": [
+          "Guitar-Tabs"
+        ],
+        "operationId": "CancelPracticeSession",
         "parameters": [
           {
-            "name": "deviceId",
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "nullable": true
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/guitar-tabs/practice-sessions/{id}/finish": {
+      "post": {
+        "tags": [
+          "Guitar-Tabs"
+        ],
+        "operationId": "FinishPracticeSession",
+        "parameters": [
+          {
+            "name": "id",
             "in": "path",
             "required": true,
             "schema": {
@@ -9261,12 +9716,12 @@
           }
         ],
         "requestBody": {
-          "x-name": "UpdateGuitarTabDeviceSettingsRequest",
+          "x-name": "FinishPracticeSessionRequest",
           "description": "",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateGuitarTabDeviceSettingsRequest"
+                "$ref": "#/components/schemas/FinishPracticeSessionRequest"
               }
             }
           },
@@ -9289,6 +9744,496 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/guitar-tabs/practice-sessions/{id}/heartbeat": {
+      "post": {
+        "tags": [
+          "Guitar-Tabs"
+        ],
+        "operationId": "HeartbeatPracticeSession",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "nullable": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuitarPracticeSessionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/guitar-tabs/practice-sessions/{id}/pause": {
+      "post": {
+        "tags": [
+          "Guitar-Tabs"
+        ],
+        "operationId": "PausePracticeSession",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "nullable": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuitarPracticeSessionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/guitar-tabs/practice-sessions/{id}/resume": {
+      "post": {
+        "tags": [
+          "Guitar-Tabs"
+        ],
+        "operationId": "ResumePracticeSession",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "nullable": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuitarPracticeSessionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/guitar-tabs/practice-sessions/{id}/current-tab": {
+      "put": {
+        "tags": [
+          "Guitar-Tabs"
+        ],
+        "operationId": "UpdatePracticeSessionCurrentTab",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "nullable": true
+            }
+          }
+        ],
+        "requestBody": {
+          "x-name": "UpdatePracticeSessionCurrentTabRequest",
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePracticeSessionCurrentTabRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/guitar-tabs/practice/most-played": {
+      "get": {
+        "tags": [
+          "Guitar-Tabs"
+        ],
+        "operationId": "GetMostPlayedGuitarTabs",
+        "parameters": [
+          {
+            "name": "startDate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GuitarTabMostPlayedResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/guitar-tabs/practice/duration-history": {
+      "get": {
+        "tags": [
+          "Guitar-Tabs"
+        ],
+        "operationId": "GetPracticeDurationHistory",
+        "parameters": [
+          {
+            "name": "overviewType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "default": 0,
+              "$ref": "#/components/schemas/GuitarPracticeOverviewType"
+            }
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GuitarPracticeDurationHistoryItemResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/guitar-tabs/practice/overview": {
+      "get": {
+        "tags": [
+          "Guitar-Tabs"
+        ],
+        "operationId": "GetPracticeOverview",
+        "parameters": [
+          {
+            "name": "startDate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuitarPracticeOverviewResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -14611,22 +15556,60 @@
         "type": "object",
         "additionalProperties": false
       },
-      "GuitarTabDeviceResponse": {
+      "EndGuitarTabPlayRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "durationSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        }
+      },
+      "StartGuitarTabPlayRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tabUrl",
+          "songName",
+          "artistName"
+        ],
+        "properties": {
+          "tabUrl": {
+            "type": "string"
+          },
+          "songName": {
+            "type": "string"
+          },
+          "artistName": {
+            "type": "string"
+          },
+          "practiceSessionId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          }
+        }
+      },
+      "GuitarTabPlaybackSettingsResponse": {
         "type": "object",
         "additionalProperties": false,
         "required": [
           "deviceId",
-          "name",
+          "tabUrl",
           "speed",
           "semitones",
-          "useFlats"
+          "useFlats",
+          "autoscroll",
+          "syncVideo"
         ],
         "properties": {
           "deviceId": {
             "type": "string",
             "format": "guid"
           },
-          "name": {
+          "tabUrl": {
             "type": "string"
           },
           "speed": {
@@ -14639,6 +15622,72 @@
           },
           "useFlats": {
             "type": "boolean"
+          },
+          "autoscroll": {
+            "type": "boolean"
+          },
+          "syncVideo": {
+            "type": "boolean"
+          }
+        }
+      },
+      "GetGuitarTabPlaybackSettingsRequest": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "SaveGuitarTabPlaybackSettingsRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "deviceId",
+          "tabUrl",
+          "speed",
+          "semitones",
+          "useFlats",
+          "autoscroll",
+          "syncVideo"
+        ],
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "tabUrl": {
+            "type": "string"
+          },
+          "speed": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "semitones": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "useFlats": {
+            "type": "boolean"
+          },
+          "autoscroll": {
+            "type": "boolean"
+          },
+          "syncVideo": {
+            "type": "boolean"
+          }
+        }
+      },
+      "GuitarTabDeviceResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "deviceId",
+          "name"
+        ],
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "name": {
+            "type": "string"
           }
         }
       },
@@ -14647,10 +15696,7 @@
         "additionalProperties": false,
         "required": [
           "deviceId",
-          "name",
-          "speed",
-          "semitones",
-          "useFlats"
+          "name"
         ],
         "properties": {
           "deviceId": {
@@ -14659,41 +15705,288 @@
           },
           "name": {
             "type": "string"
+          }
+        }
+      },
+      "GuitarPracticeSessionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "sourceKind",
+          "sourceLabel",
+          "currentTabUrl",
+          "currentSongName",
+          "currentArtistName",
+          "startedOnUtc",
+          "isActive",
+          "accumulatedSeconds",
+          "isRunning",
+          "lastActivityOnUtc",
+          "serverDurationSeconds"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
           },
-          "speed": {
-            "type": "number",
-            "format": "decimal"
+          "sourceKind": {
+            "$ref": "#/components/schemas/GuitarPracticeSourceKind"
           },
-          "semitones": {
+          "playlistId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "sourceLabel": {
+            "type": "string"
+          },
+          "currentTabUrl": {
+            "type": "string"
+          },
+          "currentSongName": {
+            "type": "string"
+          },
+          "currentArtistName": {
+            "type": "string"
+          },
+          "startedOnUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finishedOnUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "sessionDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "accumulatedSeconds": {
             "type": "integer",
             "format": "int32"
           },
-          "useFlats": {
+          "isRunning": {
+            "type": "boolean"
+          },
+          "runningSinceUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastActivityOnUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "pausedOnUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "serverDurationSeconds": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GuitarPracticeSourceKind": {
+        "type": "string",
+        "description": "",
+        "x-enumNames": [
+          "Favorites",
+          "Playlist"
+        ],
+        "enum": [
+          "Favorites",
+          "Playlist"
+        ]
+      },
+      "FinishPracticeSessionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "durationSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "sessionDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          }
+        }
+      },
+      "StartPracticeSessionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sourceKind",
+          "sourceLabel",
+          "currentTabUrl",
+          "songName",
+          "artistName"
+        ],
+        "properties": {
+          "sourceKind": {
+            "$ref": "#/components/schemas/GuitarPracticeSourceKind"
+          },
+          "playlistId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "sourceLabel": {
+            "type": "string"
+          },
+          "currentTabUrl": {
+            "type": "string"
+          },
+          "songName": {
+            "type": "string"
+          },
+          "artistName": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdatePracticeSessionCurrentTabRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tabUrl",
+          "songName",
+          "artistName"
+        ],
+        "properties": {
+          "tabUrl": {
+            "type": "string"
+          },
+          "songName": {
+            "type": "string"
+          },
+          "artistName": {
+            "type": "string"
+          }
+        }
+      },
+      "GuitarTabMostPlayedResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tabUrl",
+          "songName",
+          "artistName",
+          "playCount",
+          "totalDurationSeconds"
+        ],
+        "properties": {
+          "tabUrl": {
+            "type": "string"
+          },
+          "songName": {
+            "type": "string"
+          },
+          "artistName": {
+            "type": "string"
+          },
+          "playCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalDurationSeconds": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "GetMostPlayedGuitarTabsRequest": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "GuitarPracticeDurationHistoryItemResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "value",
+          "periodStart",
+          "periodEnd"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "periodStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodEnd": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "GetPracticeDurationHistoryRequest": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "GuitarPracticeOverviewType": {
+        "type": "string",
+        "description": "",
+        "x-enumNames": [
+          "Daily",
+          "Weekly",
+          "Monthly",
+          "Yearly"
+        ],
+        "enum": [
+          "Daily",
+          "Weekly",
+          "Monthly",
+          "Yearly"
+        ]
+      },
+      "GuitarPracticeOverviewResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "totalSessions",
+          "totalDurationSeconds",
+          "hasActiveSession"
+        ],
+        "properties": {
+          "totalSessions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalDurationSeconds": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "hasActiveSession": {
             "type": "boolean"
           }
         }
       },
-      "UpdateGuitarTabDeviceSettingsRequest": {
+      "GetPracticeOverviewRequest": {
         "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "speed",
-          "semitones",
-          "useFlats"
-        ],
-        "properties": {
-          "speed": {
-            "type": "number",
-            "format": "decimal"
-          },
-          "semitones": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "useFlats": {
-            "type": "boolean"
-          }
-        }
+        "additionalProperties": false
       },
       "GuitarPlaylistResponse": {
         "type": "object",
