@@ -31,8 +31,74 @@ const FADE_IN_MS = 420;
 const FADE_OUT_MS = 140;
 const COLLAPSE_MS = 220;
 const EXPAND_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+const SHAPE_TRANSITION_PROPS = [
+  "width",
+  "height",
+  "border-top-left-radius",
+  "border-top-right-radius",
+  "border-bottom-right-radius",
+  "border-bottom-left-radius",
+] as const;
 
 type DockPhase = "collapsed" | "expanding" | "open" | "closing";
+
+type ShellRadii = {
+  topLeft: string;
+  topRight: string;
+  bottomRight: string;
+  bottomLeft: string;
+};
+
+const COLLAPSED_SHELL_RADII: ShellRadii = {
+  topLeft: "9999px",
+  topRight: "0px",
+  bottomRight: "0px",
+  bottomLeft: "9999px",
+};
+
+function shellShapeTransition(durationMs: number) {
+  return SHAPE_TRANSITION_PROPS.map(
+    (property) => `${property} ${durationMs}ms ${EXPAND_EASE}`,
+  ).join(", ");
+}
+
+function usedCornerRadius(shell: HTMLElement, value: string) {
+  const parsed = Number.parseFloat(value);
+  if (!Number.isFinite(parsed)) {
+    return value || "0px";
+  }
+  // `rounded-full` computes to a huge length. Clamp to the visible pill
+  // radius so the corner morph is spread across the size animation.
+  const maxUsed = Math.min(shell.offsetWidth, shell.offsetHeight) / 2;
+  if (maxUsed > 0 && parsed > maxUsed) {
+    return `${maxUsed}px`;
+  }
+  return `${parsed}px`;
+}
+
+function readShellRadii(shell: HTMLElement): ShellRadii {
+  const style = getComputedStyle(shell);
+  return {
+    topLeft: usedCornerRadius(shell, style.borderTopLeftRadius || "0px"),
+    topRight: usedCornerRadius(shell, style.borderTopRightRadius || "0px"),
+    bottomRight: usedCornerRadius(shell, style.borderBottomRightRadius || "0px"),
+    bottomLeft: usedCornerRadius(shell, style.borderBottomLeftRadius || "0px"),
+  };
+}
+
+function applyShellRadii(shell: HTMLElement, radii: ShellRadii) {
+  shell.style.borderTopLeftRadius = radii.topLeft;
+  shell.style.borderTopRightRadius = radii.topRight;
+  shell.style.borderBottomRightRadius = radii.bottomRight;
+  shell.style.borderBottomLeftRadius = radii.bottomLeft;
+}
+
+function clearShellRadii(shell: HTMLElement) {
+  shell.style.borderTopLeftRadius = "";
+  shell.style.borderTopRightRadius = "";
+  shell.style.borderBottomRightRadius = "";
+  shell.style.borderBottomLeftRadius = "";
+}
 
 const actionButtonClassName =
   "flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50";
@@ -69,6 +135,8 @@ function GuitarTabPracticeDock({
   const rootRef = useRef<HTMLDivElement | null>(null);
   const shellRef = useRef<HTMLDivElement | null>(null);
   const collapsedSizeRef = useRef({ width: 56, height: 72 });
+  const collapsedRadiiRef = useRef<ShellRadii>(COLLAPSED_SHELL_RADII);
+  const expandedRadiiRef = useRef<ShellRadii | null>(null);
   const pointerIdRef = useRef<number | null>(null);
   const startRef = useRef<{ x: number; y: number; topPct: number } | null>(
     null,
@@ -108,6 +176,7 @@ function GuitarTabPracticeDock({
     shell.style.width = "";
     shell.style.height = "";
     shell.style.overflow = "";
+    clearShellRadii(shell);
   };
 
   const openMenu = () => {
@@ -118,6 +187,7 @@ function GuitarTabPracticeDock({
     if (shell && phaseRef.current === "collapsed") {
       const rect = shell.getBoundingClientRect();
       collapsedSizeRef.current = { width: rect.width, height: rect.height };
+      collapsedRadiiRef.current = readShellRadii(shell);
     }
     clearAnimTimer();
     if (prefersReducedMotion()) {
@@ -169,6 +239,7 @@ function GuitarTabPracticeDock({
     if (rect.width > 0 && rect.height > 0) {
       collapsedSizeRef.current = { width: rect.width, height: rect.height };
     }
+    collapsedRadiiRef.current = readShellRadii(shell);
   }, [phase, side]);
 
   useLayoutEffect(() => {
@@ -181,17 +252,26 @@ function GuitarTabPracticeDock({
     }
 
     const from = collapsedSizeRef.current;
+    const fromRadii = collapsedRadiiRef.current;
     shell.style.transition = "none";
     shell.style.overflow = "hidden";
+    // Keep the collapsed pill corners while the expanded class is already on,
+    // then morph radius on the same timeline as width and height.
+    applyShellRadii(shell, fromRadii);
     shell.style.width = "max-content";
     shell.style.height = "auto";
     const target = { width: shell.offsetWidth, height: shell.offsetHeight };
+    clearShellRadii(shell);
+    const toRadii = readShellRadii(shell);
+    expandedRadiiRef.current = toRadii;
+    applyShellRadii(shell, fromRadii);
     shell.style.width = `${from.width}px`;
     shell.style.height = `${from.height}px`;
     void shell.offsetWidth;
-    shell.style.transition = `width ${EXPAND_MS}ms ${EXPAND_EASE}, height ${EXPAND_MS}ms ${EXPAND_EASE}, border-radius ${EXPAND_MS}ms ease`;
+    shell.style.transition = shellShapeTransition(EXPAND_MS);
     shell.style.width = `${target.width}px`;
     shell.style.height = `${target.height}px`;
+    applyShellRadii(shell, toRadii);
 
     clearAnimTimer();
     animTimerRef.current = window.setTimeout(() => {
@@ -199,6 +279,7 @@ function GuitarTabPracticeDock({
       shell.style.width = "";
       shell.style.height = "";
       shell.style.overflow = "";
+      clearShellRadii(shell);
       setPhase("open");
       setContentShown(true);
       animTimerRef.current = null;
@@ -222,14 +303,18 @@ function GuitarTabPracticeDock({
     animTimerRef.current = window.setTimeout(() => {
       const from = shell.getBoundingClientRect();
       const to = collapsedSizeRef.current;
+      const fromRadii = expandedRadiiRef.current ?? readShellRadii(shell);
+      const toRadii = collapsedRadiiRef.current;
       shell.style.transition = "none";
       shell.style.overflow = "hidden";
       shell.style.width = `${from.width}px`;
       shell.style.height = `${from.height}px`;
+      applyShellRadii(shell, fromRadii);
       void shell.offsetWidth;
-      shell.style.transition = `width ${COLLAPSE_MS}ms ${EXPAND_EASE}, height ${COLLAPSE_MS}ms ${EXPAND_EASE}, border-radius ${COLLAPSE_MS}ms ease`;
+      shell.style.transition = shellShapeTransition(COLLAPSE_MS);
       shell.style.width = `${to.width}px`;
       shell.style.height = `${to.height}px`;
+      applyShellRadii(shell, toRadii);
 
       animTimerRef.current = window.setTimeout(() => {
         setPhase("collapsed");
