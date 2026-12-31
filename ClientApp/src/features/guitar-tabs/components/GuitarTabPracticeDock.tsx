@@ -240,7 +240,7 @@ function GuitarTabPracticeDock({
           side === "right"
             ? "rounded-l-full border border-r-0"
             : "rounded-r-full border border-l-0",
-          expanded ? "w-[min(18rem,calc(100vw-1.5rem))]" : "w-14",
+          expanded ? "w-max max-w-[calc(100vw-1.5rem)]" : "w-14",
         )}
       >
         <button
@@ -286,7 +286,7 @@ function GuitarTabPracticeDock({
         {expanded ? (
           <div
             className={cn(
-              "flex min-w-0 flex-1 flex-col justify-center gap-2 py-3",
+              "flex min-w-0 max-w-[min(12rem,calc(100vw-6rem))] flex-col justify-center gap-2 py-3",
               side === "right" ? "pr-3 pl-1" : "pl-3 pr-1",
             )}
           >
