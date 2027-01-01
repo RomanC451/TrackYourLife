@@ -21,6 +21,17 @@ internal sealed class UserQuery(UsersReadDbContext context)
         );
     }
 
+    public async Task<UserReadModel?> GetByGoogleSubjectAsync(
+        string googleSubject,
+        CancellationToken cancellationToken
+    )
+    {
+        return await FirstOrDefaultAsync(
+            new UserReadModelWithGoogleSubjectSpecification(googleSubject),
+            cancellationToken
+        );
+    }
+
     public async Task<UserReadModel?> GetByStripeCustomerIdAsync(
         string stripeCustomerId,
         CancellationToken cancellationToken

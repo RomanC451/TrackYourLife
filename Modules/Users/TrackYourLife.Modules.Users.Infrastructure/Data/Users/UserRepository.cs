@@ -15,6 +15,17 @@ internal sealed class UserRepository(UsersWriteDbContext context)
         return await FirstOrDefaultAsync(new UserWithEmailSpecification(email), cancellationToken);
     }
 
+    public async Task<User?> GetByGoogleSubjectAsync(
+        string googleSubject,
+        CancellationToken cancellationToken
+    )
+    {
+        return await FirstOrDefaultAsync(
+            new UserWithGoogleSubjectSpecification(googleSubject),
+            cancellationToken
+        );
+    }
+
     public async Task<bool> IsEmailUniqueAsync(Email email, CancellationToken cancellationToken)
     {
         return !await AnyAsync(new UserWithEmailSpecification(email), cancellationToken);

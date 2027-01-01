@@ -2542,6 +2542,44 @@ export interface GoodHabitDto {
 /**
  * 
  * @export
+ * @interface GoogleAuthConfigResponse
+ */
+export interface GoogleAuthConfigResponse {
+    /**
+     * 
+     * @type {boolean}
+     * @memberof GoogleAuthConfigResponse
+     */
+    'enabled': boolean;
+    /**
+     * 
+     * @type {string}
+     * @memberof GoogleAuthConfigResponse
+     */
+    'clientId'?: string | undefined;
+}
+/**
+ * 
+ * @export
+ * @interface GoogleSignInRequest
+ */
+export interface GoogleSignInRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof GoogleSignInRequest
+     */
+    'idToken': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof GoogleSignInRequest
+     */
+    'deviceId': string;
+}
+/**
+ * 
+ * @export
  * @interface GuitarPlaylistResponse
  */
 export interface GuitarPlaylistResponse {
@@ -7623,6 +7661,70 @@ export const AuthApiAxiosParamCreator = function (configuration?: Configuration)
     return {
         /**
          * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getGoogleAuthConfig: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/auth/google`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {GoogleSignInRequest} googleSignInRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        googleSignIn: async (googleSignInRequest: GoogleSignInRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'googleSignInRequest' is not null or undefined
+            assertParamExists('googleSignIn', 'googleSignInRequest', googleSignInRequest)
+            const localVarPath = `/api/auth/google`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(googleSignInRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @param {LogOutUserRequest} logOutUserRequest 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -7843,6 +7945,29 @@ export const AuthApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getGoogleAuthConfig(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GoogleAuthConfigResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getGoogleAuthConfig(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthApi.getGoogleAuthConfig']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {GoogleSignInRequest} googleSignInRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async googleSignIn(googleSignInRequest: GoogleSignInRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<TokenResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.googleSignIn(googleSignInRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthApi.googleSignIn']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @param {LogOutUserRequest} logOutUserRequest 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -7925,6 +8050,23 @@ export const AuthApiFactory = function (configuration?: Configuration, basePath?
     return {
         /**
          * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getGoogleAuthConfig(options?: RawAxiosRequestConfig): AxiosPromise<GoogleAuthConfigResponse> {
+            return localVarFp.getGoogleAuthConfig(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {GoogleSignInRequest} googleSignInRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        googleSignIn(googleSignInRequest: GoogleSignInRequest, options?: RawAxiosRequestConfig): AxiosPromise<TokenResponse> {
+            return localVarFp.googleSignIn(googleSignInRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @param {LogOutUserRequest} logOutUserRequest 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -7987,6 +8129,27 @@ export const AuthApiFactory = function (configuration?: Configuration, basePath?
  * @extends {BaseAPI}
  */
 export class AuthApi extends BaseAPI {
+    /**
+     * 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AuthApi
+     */
+    public getGoogleAuthConfig(options?: RawAxiosRequestConfig) {
+        return AuthApiFp(this.configuration).getGoogleAuthConfig(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {GoogleSignInRequest} googleSignInRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AuthApi
+     */
+    public googleSignIn(googleSignInRequest: GoogleSignInRequest, options?: RawAxiosRequestConfig) {
+        return AuthApiFp(this.configuration).googleSignIn(googleSignInRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * 
      * @param {LogOutUserRequest} logOutUserRequest 

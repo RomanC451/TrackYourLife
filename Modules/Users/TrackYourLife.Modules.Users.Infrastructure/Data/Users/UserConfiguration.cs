@@ -25,7 +25,15 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder
             .Property(user => user.PasswordHash)
-            .HasConversion(password => password.Value, value => new HashedPassword(value));
+            .HasConversion(
+                password => password == null ? null : password.Value,
+                value => value == null ? null : new HashedPassword(value)
+            )
+            .IsRequired(false);
+
+        builder.Property(user => user.GoogleSubject).HasMaxLength(255).IsRequired(false);
+
+        builder.HasIndex(user => user.GoogleSubject).IsUnique();
 
         builder
             .Property(x => x.FirstName)
@@ -44,7 +52,8 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
             .Property(user => user.SubscriptionStatus)
             .HasConversion(
                 v => v == null ? null : v.Value.ToStripeString(),
-                v => SubscriptionStatusMapping.Parse(v))
+                v => SubscriptionStatusMapping.Parse(v)
+            )
             .HasMaxLength(32)
             .IsRequired(false);
         builder.Property(user => user.SubscriptionCancelAtPeriodEnd);

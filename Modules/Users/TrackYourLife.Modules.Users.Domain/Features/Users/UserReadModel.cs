@@ -9,11 +9,12 @@ public sealed record UserReadModel(
     string FirstName,
     string LastName,
     string Email,
-    string PasswordHash,
+    string? PasswordHash,
     DateTime? VerifiedOnUtc,
     PlanType PlanType,
     string? StripeCustomerId,
     DateTime? SubscriptionEndsAtUtc,
     SubscriptionStatus? SubscriptionStatus,
-    bool SubscriptionCancelAtPeriodEnd = false
+    bool SubscriptionCancelAtPeriodEnd = false,
+    string? GoogleSubject = null
 ) : IReadModel<UserId>;

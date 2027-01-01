@@ -87,6 +87,34 @@ public static class UserErrors
         );
     }
 
+    public static class Google
+    {
+        public static readonly Error NotConfigured = new(
+            "Google.NotConfigured",
+            "Google sign-in is not configured."
+        );
+
+        public static readonly Error InvalidToken = new(
+            "Google.InvalidToken",
+            "The Google sign-in token is invalid."
+        );
+
+        public static readonly Error EmailNotVerified = new(
+            "Google.EmailNotVerified",
+            "The Google account email is not verified."
+        );
+
+        public static readonly Error InvalidSubject = new(
+            "Google.InvalidSubject",
+            "The Google account identifier is invalid."
+        );
+
+        public static readonly Error AlreadyLinked = new(
+            "Google.AlreadyLinked",
+            "This account is already linked to a different Google account."
+        );
+    }
+
     public static class Subscription
     {
         public static readonly Error NotPro = new(
