@@ -1,8 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
 
 import { AuthMode, authModes } from "../data/enums";
 import useGoogleSignIn from "../hooks/useGoogleSignIn";
+import GoogleMark from "./GoogleMark";
 
 type ThirdAppsAuthProps = {
   disabled: boolean;
@@ -18,6 +20,12 @@ const ThirdAppsAuth: React.FC<ThirdAppsAuthProps> = ({
     disabled,
   );
 
+  const googleDisabled = disabled || pendingState.isPending || !enabled;
+  const googleLabel =
+    authMode === authModes.logIn
+      ? "Sign in with Google"
+      : "Sign up with Google";
+
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
@@ -27,32 +35,37 @@ const ThirdAppsAuth: React.FC<ThirdAppsAuthProps> = ({
         </span>
         <Separator className="w-auto grow" />
       </div>
-      <div className="flex flex-wrap gap-4">
+      <div className="relative w-full">
         <Button
           type="button"
           variant="outline"
-          className="grow space-x-2"
-          disabled={disabled}
+          className={cn(
+            "w-full gap-2 bg-card text-card-foreground hover:bg-accent hover:text-accent-foreground",
+            enabled && !googleDisabled && "pointer-events-none",
+          )}
+          disabled={googleDisabled}
+          tabIndex={enabled && !googleDisabled ? -1 : undefined}
+          title={
+            enabled
+              ? undefined
+              : "Google sign-in requires a Google OAuth client ID"
+          }
         >
-          <span>Github</span>
+          <GoogleMark />
+          <span>{googleLabel}</span>
         </Button>
         {enabled ? (
           <div
             ref={buttonContainerRef}
-            className="flex min-h-10 grow items-center justify-center"
+            className={cn(
+              "absolute inset-0 z-10 overflow-hidden opacity-[0.01]",
+              "[&>div]:flex [&>div]:h-full [&>div]:w-full [&>div]:items-stretch",
+              "[&_iframe]:!h-full [&_iframe]:!w-full",
+              googleDisabled && "pointer-events-none",
+            )}
             aria-busy={pendingState.isPending}
           />
-        ) : (
-          <Button
-            type="button"
-            variant="outline"
-            className="grow space-x-2"
-            disabled
-            title="Google sign-in requires a Google OAuth client ID"
-          >
-            <p>Google</p>
-          </Button>
-        )}
+        ) : null}
       </div>
     </div>
   );

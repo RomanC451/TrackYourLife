@@ -1,12 +1,12 @@
 import { useEffect, useRef } from "react";
+import { toast } from "sonner";
 import { useLocalStorage } from "usehooks-ts";
 import { v4 as uuidv4 } from "uuid";
-import { toast } from "sonner";
 
 import { AuthMode, authModes } from "../data/enums";
 import { loadGoogleIdentityServices } from "../lib/googleIdentityServices";
-import useGoogleAuthConfig from "./useGoogleAuthConfig";
 import useGoogleSignInMutation from "../mutations/useGoogleSignInMutation";
+import useGoogleAuthConfig from "./useGoogleAuthConfig";
 
 export default function useGoogleSignIn(authMode: AuthMode, disabled: boolean) {
   const buttonContainerRef = useRef<HTMLDivElement>(null);
@@ -53,10 +53,13 @@ export default function useGoogleSignIn(authMode: AuthMode, disabled: boolean) {
         });
 
         window.google.accounts.id.renderButton(buttonContainerRef.current, {
-          theme: "outline",
+          theme: "filled_black",
           size: "large",
           text: authMode === authModes.logIn ? "signin_with" : "signup_with",
-          width: buttonContainerRef.current.offsetWidth || 160,
+          width: Math.min(
+            400,
+            Math.max(200, buttonContainerRef.current.offsetWidth || 200),
+          ),
           logo_alignment: "left",
         });
       })
