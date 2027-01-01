@@ -67,7 +67,13 @@ describe("ThirdAppsAuth", () => {
       name: "Sign in with Google",
     });
     expect(googleButton.querySelector("svg")).not.toBeNull();
+    expect(googleButton).toHaveClass("shadow-none");
     expect(buttonContainerRef.current).toHaveClass("opacity-0");
     expect(buttonContainerRef.current).not.toHaveClass("opacity-[0.01]");
+    expect(buttonContainerRef.current?.className).toContain("[&>div]:block");
+    expect(buttonContainerRef.current?.className).not.toContain("[&>div]:flex");
+    expect(buttonContainerRef.current?.className).toContain(
+      "[&_iframe]:pointer-events-none",
+    );
   });
 });

@@ -40,7 +40,7 @@ const ThirdAppsAuth: React.FC<ThirdAppsAuthProps> = ({
           type="button"
           variant="outline"
           className={cn(
-            "w-full gap-2 bg-card text-card-foreground hover:bg-accent hover:text-accent-foreground",
+            "w-full gap-2 bg-card text-card-foreground shadow-none hover:bg-accent hover:text-accent-foreground",
             enabled &&
               !googleDisabled &&
               "pointer-events-none group-hover:bg-accent group-hover:text-accent-foreground",
@@ -60,15 +60,17 @@ const ThirdAppsAuth: React.FC<ThirdAppsAuthProps> = ({
           <div
             ref={buttonContainerRef}
             className={cn(
-              // GIS filled_black paints a white logo tile. A 1% overlay still
-              // tints the left of the custom button, so keep the hit target
-              // fully transparent and strip leftover Google chrome.
+              // GIS filled_black paints a short left-aligned button and parks
+              // its iframe beside it. Stretch both across the custom control
+              // and keep the hit target fully transparent so the left fill
+              // cannot pick up leftover Google chrome.
               "absolute inset-0 z-10 overflow-hidden opacity-0",
-              "[&>div]:flex [&>div]:h-full [&>div]:w-full [&>div]:items-stretch",
-              "[&_iframe]:!h-full [&_iframe]:!w-full",
-              "[&_[role=button]]:!h-full [&_[role=button]]:!w-full",
+              "[&>div]:relative [&>div]:block [&>div]:h-full [&>div]:w-full",
+              "[&>div>div]:h-full [&>div>div]:w-full",
+              "[&_[role=button]]:!h-full [&_[role=button]]:!w-full [&_[role=button]]:!max-w-none",
               "[&_[role=button]]:!border-transparent [&_[role=button]]:!bg-transparent [&_[role=button]]:!shadow-none",
               "[&_[role=button]_*]:!bg-transparent [&_[role=button]_*]:!shadow-none",
+              "[&_iframe]:pointer-events-none [&_iframe]:!h-full [&_iframe]:!w-full",
               googleDisabled && "pointer-events-none",
             )}
             aria-busy={pendingState.isPending}
