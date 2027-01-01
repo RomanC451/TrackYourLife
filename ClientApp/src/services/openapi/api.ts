@@ -289,6 +289,75 @@ export type AggregationType = typeof AggregationType[keyof typeof AggregationTyp
 /**
  * 
  * @export
+ * @interface BadHabitDto
+ */
+export interface BadHabitDto {
+    /**
+     * Whether the data is currently loading
+     * @type {boolean}
+     * @memberof BadHabitDto
+     */
+    'isLoading': boolean;
+
+    /**
+     * Whether the data is currently being deleted
+     * @type {boolean}
+     * @memberof BadHabitDto
+     */
+    'isDeleting': boolean;
+
+    /**
+     * 
+     * @type {string}
+     * @memberof BadHabitDto
+     */
+    'id': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof BadHabitDto
+     */
+    'name': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof BadHabitDto
+     */
+    'createdOnUtc': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof BadHabitDto
+     */
+    'timerStartedAtUtc': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof BadHabitDto
+     */
+    'lastSlipAtUtc'?: string | undefined;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof BadHabitDto
+     */
+    'canUndoSlip': boolean;
+    /**
+     * 
+     * @type {Array<HabitSlipDto>}
+     * @memberof BadHabitDto
+     */
+    'recentSlips': Array<HabitSlipDto>;
+    /**
+     * 
+     * @type {Array<HabitHistoryDayDto>}
+     * @memberof BadHabitDto
+     */
+    'history': Array<HabitHistoryDayDto>;
+}
+/**
+ * 
+ * @export
  * @interface BillingAddressDto
  */
 export interface BillingAddressDto {
@@ -722,6 +791,38 @@ export interface CalculateNutritionGoalsRequest {
 /**
  * 
  * @export
+ * @interface CheckOffHabitTimeRequest
+ */
+export interface CheckOffHabitTimeRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof CheckOffHabitTimeRequest
+     */
+    'time': string;
+}
+/**
+ * 
+ * @export
+ * @interface CreateBadHabitRequest
+ */
+export interface CreateBadHabitRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateBadHabitRequest
+     */
+    'name': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateBadHabitRequest
+     */
+    'lastSlipAtUtc'?: string | undefined;
+}
+/**
+ * 
+ * @export
  * @interface CreateBookRequest
  */
 export interface CreateBookRequest {
@@ -858,6 +959,31 @@ export interface CreateExerciseRequest {
 }
 
 
+/**
+ * 
+ * @export
+ * @interface CreateGoodHabitRequest
+ */
+export interface CreateGoodHabitRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof CreateGoodHabitRequest
+     */
+    'name': string;
+    /**
+     * 
+     * @type {Array<DayOfWeek>}
+     * @memberof CreateGoodHabitRequest
+     */
+    'weekdays': Array<DayOfWeek>;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof CreateGoodHabitRequest
+     */
+    'times': Array<string>;
+}
 /**
  * 
  * @export
@@ -1271,6 +1397,25 @@ export interface DailyReadingProgressDto {
      */
     'hasTarget': boolean;
 }
+/**
+ * 
+ * @export
+ * @enum {string}
+ */
+
+export const DayOfWeek = {
+    Sunday: 'Sunday',
+    Monday: 'Monday',
+    Tuesday: 'Tuesday',
+    Wednesday: 'Wednesday',
+    Thursday: 'Thursday',
+    Friday: 'Friday',
+    Saturday: 'Saturday'
+} as const;
+
+export type DayOfWeek = typeof DayOfWeek[keyof typeof DayOfWeek];
+
+
 /**
  * 
  * @export
@@ -2310,6 +2455,93 @@ export type GoalType = typeof GoalType[keyof typeof GoalType];
 /**
  * 
  * @export
+ * @interface GoodHabitDto
+ */
+export interface GoodHabitDto {
+    /**
+     * Whether the data is currently loading
+     * @type {boolean}
+     * @memberof GoodHabitDto
+     */
+    'isLoading': boolean;
+
+    /**
+     * Whether the data is currently being deleted
+     * @type {boolean}
+     * @memberof GoodHabitDto
+     */
+    'isDeleting': boolean;
+
+    /**
+     * 
+     * @type {string}
+     * @memberof GoodHabitDto
+     */
+    'id': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof GoodHabitDto
+     */
+    'name': string;
+    /**
+     * 
+     * @type {Array<DayOfWeek>}
+     * @memberof GoodHabitDto
+     */
+    'weekdays': Array<DayOfWeek>;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof GoodHabitDto
+     */
+    'times': Array<string>;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof GoodHabitDto
+     */
+    'todaysTimes': Array<string>;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof GoodHabitDto
+     */
+    'todaysCheckedTimes': Array<string>;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof GoodHabitDto
+     */
+    'scheduledToday': boolean;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof GoodHabitDto
+     */
+    'completedToday': boolean;
+    /**
+     * 
+     * @type {number}
+     * @memberof GoodHabitDto
+     */
+    'currentStreak': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof GoodHabitDto
+     */
+    'bestStreak': number;
+    /**
+     * 
+     * @type {Array<HabitHistoryDayDto>}
+     * @memberof GoodHabitDto
+     */
+    'history': Array<HabitHistoryDayDto>;
+}
+/**
+ * 
+ * @export
  * @interface GuitarPlaylistResponse
  */
 export interface GuitarPlaylistResponse {
@@ -2939,6 +3171,291 @@ export interface GuitarTabSearchResultResponse {
      * @memberof GuitarTabSearchResultResponse
      */
     'artistUrl'?: string | undefined;
+}
+/**
+ * 
+ * @export
+ * @interface HabitHistoryDayDto
+ */
+export interface HabitHistoryDayDto {
+    /**
+     * Whether the data is currently loading
+     * @type {boolean}
+     * @memberof HabitHistoryDayDto
+     */
+    'isLoading': boolean;
+
+    /**
+     * Whether the data is currently being deleted
+     * @type {boolean}
+     * @memberof HabitHistoryDayDto
+     */
+    'isDeleting': boolean;
+
+    /**
+     * 
+     * @type {string}
+     * @memberof HabitHistoryDayDto
+     */
+    'date': string;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof HabitHistoryDayDto
+     */
+    'scheduled': boolean;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof HabitHistoryDayDto
+     */
+    'completed': boolean;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof HabitHistoryDayDto
+     */
+    'checkedTimes': Array<string>;
+    /**
+     * 
+     * @type {number}
+     * @memberof HabitHistoryDayDto
+     */
+    'slipCount': number;
+}
+/**
+ * 
+ * @export
+ * @interface HabitSettingsDto
+ */
+export interface HabitSettingsDto {
+    /**
+     * Whether the data is currently loading
+     * @type {boolean}
+     * @memberof HabitSettingsDto
+     */
+    'isLoading': boolean;
+
+    /**
+     * Whether the data is currently being deleted
+     * @type {boolean}
+     * @memberof HabitSettingsDto
+     */
+    'isDeleting': boolean;
+
+    /**
+     * 
+     * @type {string}
+     * @memberof HabitSettingsDto
+     */
+    'timeZoneId'?: string | undefined;
+}
+/**
+ * 
+ * @export
+ * @interface HabitSlipDto
+ */
+export interface HabitSlipDto {
+    /**
+     * Whether the data is currently loading
+     * @type {boolean}
+     * @memberof HabitSlipDto
+     */
+    'isLoading': boolean;
+
+    /**
+     * Whether the data is currently being deleted
+     * @type {boolean}
+     * @memberof HabitSlipDto
+     */
+    'isDeleting': boolean;
+
+    /**
+     * 
+     * @type {string}
+     * @memberof HabitSlipDto
+     */
+    'id': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof HabitSlipDto
+     */
+    'slippedAtUtc': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof HabitSlipDto
+     */
+    'localDate': string;
+}
+/**
+ * 
+ * @export
+ * @interface HabitsHomeDto
+ */
+export interface HabitsHomeDto {
+    /**
+     * Whether the data is currently loading
+     * @type {boolean}
+     * @memberof HabitsHomeDto
+     */
+    'isLoading': boolean;
+
+    /**
+     * Whether the data is currently being deleted
+     * @type {boolean}
+     * @memberof HabitsHomeDto
+     */
+    'isDeleting': boolean;
+
+    /**
+     * 
+     * @type {string}
+     * @memberof HabitsHomeDto
+     */
+    'timeZoneId'?: string | undefined;
+    /**
+     * 
+     * @type {string}
+     * @memberof HabitsHomeDto
+     */
+    'today'?: string | undefined;
+    /**
+     * 
+     * @type {Array<HomeGoodHabitDto>}
+     * @memberof HabitsHomeDto
+     */
+    'remainingGoodHabits': Array<HomeGoodHabitDto>;
+    /**
+     * 
+     * @type {Array<HomeBadHabitDto>}
+     * @memberof HabitsHomeDto
+     */
+    'badHabits': Array<HomeBadHabitDto>;
+}
+/**
+ * 
+ * @export
+ * @interface HabitsOverviewDto
+ */
+export interface HabitsOverviewDto {
+    /**
+     * Whether the data is currently loading
+     * @type {boolean}
+     * @memberof HabitsOverviewDto
+     */
+    'isLoading': boolean;
+
+    /**
+     * Whether the data is currently being deleted
+     * @type {boolean}
+     * @memberof HabitsOverviewDto
+     */
+    'isDeleting': boolean;
+
+    /**
+     * 
+     * @type {string}
+     * @memberof HabitsOverviewDto
+     */
+    'timeZoneId': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof HabitsOverviewDto
+     */
+    'today': string;
+    /**
+     * 
+     * @type {Array<GoodHabitDto>}
+     * @memberof HabitsOverviewDto
+     */
+    'goodHabits': Array<GoodHabitDto>;
+    /**
+     * 
+     * @type {Array<BadHabitDto>}
+     * @memberof HabitsOverviewDto
+     */
+    'badHabits': Array<BadHabitDto>;
+}
+/**
+ * 
+ * @export
+ * @interface HomeBadHabitDto
+ */
+export interface HomeBadHabitDto {
+    /**
+     * Whether the data is currently loading
+     * @type {boolean}
+     * @memberof HomeBadHabitDto
+     */
+    'isLoading': boolean;
+
+    /**
+     * Whether the data is currently being deleted
+     * @type {boolean}
+     * @memberof HomeBadHabitDto
+     */
+    'isDeleting': boolean;
+
+    /**
+     * 
+     * @type {string}
+     * @memberof HomeBadHabitDto
+     */
+    'id': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof HomeBadHabitDto
+     */
+    'name': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof HomeBadHabitDto
+     */
+    'timerStartedAtUtc': string;
+}
+/**
+ * 
+ * @export
+ * @interface HomeGoodHabitDto
+ */
+export interface HomeGoodHabitDto {
+    /**
+     * Whether the data is currently loading
+     * @type {boolean}
+     * @memberof HomeGoodHabitDto
+     */
+    'isLoading': boolean;
+
+    /**
+     * Whether the data is currently being deleted
+     * @type {boolean}
+     * @memberof HomeGoodHabitDto
+     */
+    'isDeleting': boolean;
+
+    /**
+     * 
+     * @type {string}
+     * @memberof HomeGoodHabitDto
+     */
+    'id': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof HomeGoodHabitDto
+     */
+    'name': string;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof HomeGoodHabitDto
+     */
+    'remainingTimes': Array<string>;
 }
 /**
  * 
@@ -4626,6 +5143,19 @@ export interface RecipeDto {
 /**
  * 
  * @export
+ * @interface RecordHabitSlipRequest
+ */
+export interface RecordHabitSlipRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof RecordHabitSlipRequest
+     */
+    'slippedAtUtc'?: string | undefined;
+}
+/**
+ * 
+ * @export
  * @interface RefreshTokenRequest
  */
 export interface RefreshTokenRequest {
@@ -4741,6 +5271,19 @@ export interface SaveGuitarTabPlaybackSettingsRequest {
      * @memberof SaveGuitarTabPlaybackSettingsRequest
      */
     'syncVideo': boolean;
+}
+/**
+ * 
+ * @export
+ * @interface SaveHabitTimeZoneRequest
+ */
+export interface SaveHabitTimeZoneRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof SaveHabitTimeZoneRequest
+     */
+    'timeZoneId': string;
 }
 /**
  * 
@@ -5617,6 +6160,32 @@ export interface UndoDeleteRecipeRequest {
 /**
  * 
  * @export
+ * @interface UndoHabitCheckOffRequest
+ */
+export interface UndoHabitCheckOffRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof UndoHabitCheckOffRequest
+     */
+    'time': string;
+}
+/**
+ * 
+ * @export
+ * @interface UpdateBadHabitRequest
+ */
+export interface UpdateBadHabitRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateBadHabitRequest
+     */
+    'name': string;
+}
+/**
+ * 
+ * @export
  * @interface UpdateBookRequest
  */
 export interface UpdateBookRequest {
@@ -5831,6 +6400,31 @@ export interface UpdateGoalRequest {
 }
 
 
+/**
+ * 
+ * @export
+ * @interface UpdateGoodHabitRequest
+ */
+export interface UpdateGoodHabitRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof UpdateGoodHabitRequest
+     */
+    'name': string;
+    /**
+     * 
+     * @type {Array<DayOfWeek>}
+     * @memberof UpdateGoodHabitRequest
+     */
+    'weekdays': Array<DayOfWeek>;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof UpdateGoodHabitRequest
+     */
+    'times': Array<string>;
+}
 /**
  * 
  * @export
@@ -12873,6 +13467,1041 @@ export class GuitarTabsApi extends BaseAPI {
      */
     public updatePracticeSessionCurrentTab(id: string | null, updatePracticeSessionCurrentTabRequest: UpdatePracticeSessionCurrentTabRequest, options?: RawAxiosRequestConfig) {
         return GuitarTabsApiFp(this.configuration).updatePracticeSessionCurrentTab(id, updatePracticeSessionCurrentTabRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * HabitsApi - axios parameter creator
+ * @export
+ */
+export const HabitsApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {CheckOffHabitTimeRequest} checkOffHabitTimeRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        checkOffHabitTime: async (id: string | null, checkOffHabitTimeRequest: CheckOffHabitTimeRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('checkOffHabitTime', 'id', id)
+            // verify required parameter 'checkOffHabitTimeRequest' is not null or undefined
+            assertParamExists('checkOffHabitTime', 'checkOffHabitTimeRequest', checkOffHabitTimeRequest)
+            const localVarPath = `/api/habits/good/{id}/check-offs`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(checkOffHabitTimeRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {CreateBadHabitRequest} createBadHabitRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createBadHabit: async (createBadHabitRequest: CreateBadHabitRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'createBadHabitRequest' is not null or undefined
+            assertParamExists('createBadHabit', 'createBadHabitRequest', createBadHabitRequest)
+            const localVarPath = `/api/habits/bad`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(createBadHabitRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {CreateGoodHabitRequest} createGoodHabitRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createGoodHabit: async (createGoodHabitRequest: CreateGoodHabitRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'createGoodHabitRequest' is not null or undefined
+            assertParamExists('createGoodHabit', 'createGoodHabitRequest', createGoodHabitRequest)
+            const localVarPath = `/api/habits/good`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(createGoodHabitRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteHabit: async (id: string | null, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('deleteHabit', 'id', id)
+            const localVarPath = `/api/habits/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getHabitSettings: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/habits/settings`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getHabitsHome: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/habits/home`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getHabitsOverview: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/habits/`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {RecordHabitSlipRequest} recordHabitSlipRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        recordHabitSlip: async (id: string | null, recordHabitSlipRequest: RecordHabitSlipRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('recordHabitSlip', 'id', id)
+            // verify required parameter 'recordHabitSlipRequest' is not null or undefined
+            assertParamExists('recordHabitSlip', 'recordHabitSlipRequest', recordHabitSlipRequest)
+            const localVarPath = `/api/habits/bad/{id}/slips`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(recordHabitSlipRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {SaveHabitTimeZoneRequest} saveHabitTimeZoneRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        saveHabitTimeZone: async (saveHabitTimeZoneRequest: SaveHabitTimeZoneRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'saveHabitTimeZoneRequest' is not null or undefined
+            assertParamExists('saveHabitTimeZone', 'saveHabitTimeZoneRequest', saveHabitTimeZoneRequest)
+            const localVarPath = `/api/habits/settings/timezone`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(saveHabitTimeZoneRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {UndoHabitCheckOffRequest} undoHabitCheckOffRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        undoHabitCheckOff: async (id: string | null, undoHabitCheckOffRequest: UndoHabitCheckOffRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('undoHabitCheckOff', 'id', id)
+            // verify required parameter 'undoHabitCheckOffRequest' is not null or undefined
+            assertParamExists('undoHabitCheckOff', 'undoHabitCheckOffRequest', undoHabitCheckOffRequest)
+            const localVarPath = `/api/habits/good/{id}/check-offs`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(undoHabitCheckOffRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        undoLatestHabitSlip: async (id: string | null, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('undoLatestHabitSlip', 'id', id)
+            const localVarPath = `/api/habits/bad/{id}/slips/latest`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        undoTodaysHabitCheckOffs: async (id: string | null, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('undoTodaysHabitCheckOffs', 'id', id)
+            const localVarPath = `/api/habits/good/{id}/check-offs/today`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {UpdateBadHabitRequest} updateBadHabitRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateBadHabit: async (id: string | null, updateBadHabitRequest: UpdateBadHabitRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('updateBadHabit', 'id', id)
+            // verify required parameter 'updateBadHabitRequest' is not null or undefined
+            assertParamExists('updateBadHabit', 'updateBadHabitRequest', updateBadHabitRequest)
+            const localVarPath = `/api/habits/bad/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(updateBadHabitRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {UpdateGoodHabitRequest} updateGoodHabitRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateGoodHabit: async (id: string | null, updateGoodHabitRequest: UpdateGoodHabitRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('updateGoodHabit', 'id', id)
+            // verify required parameter 'updateGoodHabitRequest' is not null or undefined
+            assertParamExists('updateGoodHabit', 'updateGoodHabitRequest', updateGoodHabitRequest)
+            const localVarPath = `/api/habits/good/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication JWTBearerAuth required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(updateGoodHabitRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * HabitsApi - functional programming interface
+ * @export
+ */
+export const HabitsApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = HabitsApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {CheckOffHabitTimeRequest} checkOffHabitTimeRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async checkOffHabitTime(id: string | null, checkOffHabitTimeRequest: CheckOffHabitTimeRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.checkOffHabitTime(id, checkOffHabitTimeRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['HabitsApi.checkOffHabitTime']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {CreateBadHabitRequest} createBadHabitRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async createBadHabit(createBadHabitRequest: CreateBadHabitRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<IdResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.createBadHabit(createBadHabitRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['HabitsApi.createBadHabit']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {CreateGoodHabitRequest} createGoodHabitRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async createGoodHabit(createGoodHabitRequest: CreateGoodHabitRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<IdResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.createGoodHabit(createGoodHabitRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['HabitsApi.createGoodHabit']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async deleteHabit(id: string | null, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.deleteHabit(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['HabitsApi.deleteHabit']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getHabitSettings(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<HabitSettingsDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getHabitSettings(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['HabitsApi.getHabitSettings']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getHabitsHome(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<HabitsHomeDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getHabitsHome(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['HabitsApi.getHabitsHome']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getHabitsOverview(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<HabitsOverviewDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getHabitsOverview(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['HabitsApi.getHabitsOverview']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {RecordHabitSlipRequest} recordHabitSlipRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async recordHabitSlip(id: string | null, recordHabitSlipRequest: RecordHabitSlipRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.recordHabitSlip(id, recordHabitSlipRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['HabitsApi.recordHabitSlip']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {SaveHabitTimeZoneRequest} saveHabitTimeZoneRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async saveHabitTimeZone(saveHabitTimeZoneRequest: SaveHabitTimeZoneRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.saveHabitTimeZone(saveHabitTimeZoneRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['HabitsApi.saveHabitTimeZone']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {UndoHabitCheckOffRequest} undoHabitCheckOffRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async undoHabitCheckOff(id: string | null, undoHabitCheckOffRequest: UndoHabitCheckOffRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.undoHabitCheckOff(id, undoHabitCheckOffRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['HabitsApi.undoHabitCheckOff']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async undoLatestHabitSlip(id: string | null, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.undoLatestHabitSlip(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['HabitsApi.undoLatestHabitSlip']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async undoTodaysHabitCheckOffs(id: string | null, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.undoTodaysHabitCheckOffs(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['HabitsApi.undoTodaysHabitCheckOffs']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {UpdateBadHabitRequest} updateBadHabitRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async updateBadHabit(id: string | null, updateBadHabitRequest: UpdateBadHabitRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateBadHabit(id, updateBadHabitRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['HabitsApi.updateBadHabit']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {UpdateGoodHabitRequest} updateGoodHabitRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async updateGoodHabit(id: string | null, updateGoodHabitRequest: UpdateGoodHabitRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.updateGoodHabit(id, updateGoodHabitRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['HabitsApi.updateGoodHabit']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * HabitsApi - factory interface
+ * @export
+ */
+export const HabitsApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = HabitsApiFp(configuration)
+    return {
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {CheckOffHabitTimeRequest} checkOffHabitTimeRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        checkOffHabitTime(id: string | null, checkOffHabitTimeRequest: CheckOffHabitTimeRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.checkOffHabitTime(id, checkOffHabitTimeRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {CreateBadHabitRequest} createBadHabitRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createBadHabit(createBadHabitRequest: CreateBadHabitRequest, options?: RawAxiosRequestConfig): AxiosPromise<IdResponse> {
+            return localVarFp.createBadHabit(createBadHabitRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {CreateGoodHabitRequest} createGoodHabitRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createGoodHabit(createGoodHabitRequest: CreateGoodHabitRequest, options?: RawAxiosRequestConfig): AxiosPromise<IdResponse> {
+            return localVarFp.createGoodHabit(createGoodHabitRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteHabit(id: string | null, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.deleteHabit(id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getHabitSettings(options?: RawAxiosRequestConfig): AxiosPromise<HabitSettingsDto> {
+            return localVarFp.getHabitSettings(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getHabitsHome(options?: RawAxiosRequestConfig): AxiosPromise<HabitsHomeDto> {
+            return localVarFp.getHabitsHome(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getHabitsOverview(options?: RawAxiosRequestConfig): AxiosPromise<HabitsOverviewDto> {
+            return localVarFp.getHabitsOverview(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {RecordHabitSlipRequest} recordHabitSlipRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        recordHabitSlip(id: string | null, recordHabitSlipRequest: RecordHabitSlipRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.recordHabitSlip(id, recordHabitSlipRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {SaveHabitTimeZoneRequest} saveHabitTimeZoneRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        saveHabitTimeZone(saveHabitTimeZoneRequest: SaveHabitTimeZoneRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.saveHabitTimeZone(saveHabitTimeZoneRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {UndoHabitCheckOffRequest} undoHabitCheckOffRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        undoHabitCheckOff(id: string | null, undoHabitCheckOffRequest: UndoHabitCheckOffRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.undoHabitCheckOff(id, undoHabitCheckOffRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        undoLatestHabitSlip(id: string | null, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.undoLatestHabitSlip(id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        undoTodaysHabitCheckOffs(id: string | null, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.undoTodaysHabitCheckOffs(id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {UpdateBadHabitRequest} updateBadHabitRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateBadHabit(id: string | null, updateBadHabitRequest: UpdateBadHabitRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.updateBadHabit(id, updateBadHabitRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {string | null} id 
+         * @param {UpdateGoodHabitRequest} updateGoodHabitRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        updateGoodHabit(id: string | null, updateGoodHabitRequest: UpdateGoodHabitRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.updateGoodHabit(id, updateGoodHabitRequest, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * HabitsApi - object-oriented interface
+ * @export
+ * @class HabitsApi
+ * @extends {BaseAPI}
+ */
+export class HabitsApi extends BaseAPI {
+    /**
+     * 
+     * @param {string | null} id 
+     * @param {CheckOffHabitTimeRequest} checkOffHabitTimeRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof HabitsApi
+     */
+    public checkOffHabitTime(id: string | null, checkOffHabitTimeRequest: CheckOffHabitTimeRequest, options?: RawAxiosRequestConfig) {
+        return HabitsApiFp(this.configuration).checkOffHabitTime(id, checkOffHabitTimeRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {CreateBadHabitRequest} createBadHabitRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof HabitsApi
+     */
+    public createBadHabit(createBadHabitRequest: CreateBadHabitRequest, options?: RawAxiosRequestConfig) {
+        return HabitsApiFp(this.configuration).createBadHabit(createBadHabitRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {CreateGoodHabitRequest} createGoodHabitRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof HabitsApi
+     */
+    public createGoodHabit(createGoodHabitRequest: CreateGoodHabitRequest, options?: RawAxiosRequestConfig) {
+        return HabitsApiFp(this.configuration).createGoodHabit(createGoodHabitRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {string | null} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof HabitsApi
+     */
+    public deleteHabit(id: string | null, options?: RawAxiosRequestConfig) {
+        return HabitsApiFp(this.configuration).deleteHabit(id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof HabitsApi
+     */
+    public getHabitSettings(options?: RawAxiosRequestConfig) {
+        return HabitsApiFp(this.configuration).getHabitSettings(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof HabitsApi
+     */
+    public getHabitsHome(options?: RawAxiosRequestConfig) {
+        return HabitsApiFp(this.configuration).getHabitsHome(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof HabitsApi
+     */
+    public getHabitsOverview(options?: RawAxiosRequestConfig) {
+        return HabitsApiFp(this.configuration).getHabitsOverview(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {string | null} id 
+     * @param {RecordHabitSlipRequest} recordHabitSlipRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof HabitsApi
+     */
+    public recordHabitSlip(id: string | null, recordHabitSlipRequest: RecordHabitSlipRequest, options?: RawAxiosRequestConfig) {
+        return HabitsApiFp(this.configuration).recordHabitSlip(id, recordHabitSlipRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {SaveHabitTimeZoneRequest} saveHabitTimeZoneRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof HabitsApi
+     */
+    public saveHabitTimeZone(saveHabitTimeZoneRequest: SaveHabitTimeZoneRequest, options?: RawAxiosRequestConfig) {
+        return HabitsApiFp(this.configuration).saveHabitTimeZone(saveHabitTimeZoneRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {string | null} id 
+     * @param {UndoHabitCheckOffRequest} undoHabitCheckOffRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof HabitsApi
+     */
+    public undoHabitCheckOff(id: string | null, undoHabitCheckOffRequest: UndoHabitCheckOffRequest, options?: RawAxiosRequestConfig) {
+        return HabitsApiFp(this.configuration).undoHabitCheckOff(id, undoHabitCheckOffRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {string | null} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof HabitsApi
+     */
+    public undoLatestHabitSlip(id: string | null, options?: RawAxiosRequestConfig) {
+        return HabitsApiFp(this.configuration).undoLatestHabitSlip(id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {string | null} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof HabitsApi
+     */
+    public undoTodaysHabitCheckOffs(id: string | null, options?: RawAxiosRequestConfig) {
+        return HabitsApiFp(this.configuration).undoTodaysHabitCheckOffs(id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {string | null} id 
+     * @param {UpdateBadHabitRequest} updateBadHabitRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof HabitsApi
+     */
+    public updateBadHabit(id: string | null, updateBadHabitRequest: UpdateBadHabitRequest, options?: RawAxiosRequestConfig) {
+        return HabitsApiFp(this.configuration).updateBadHabit(id, updateBadHabitRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {string | null} id 
+     * @param {UpdateGoodHabitRequest} updateGoodHabitRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof HabitsApi
+     */
+    public updateGoodHabit(id: string | null, updateGoodHabitRequest: UpdateGoodHabitRequest, options?: RawAxiosRequestConfig) {
+        return HabitsApiFp(this.configuration).updateGoodHabit(id, updateGoodHabitRequest, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

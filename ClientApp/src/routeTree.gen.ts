@@ -24,6 +24,7 @@ import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutRouteImport } fr
 import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutUpgradeRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/upgrade'
 import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutSubscriptionSuccessRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/subscription-success'
 import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutHomeRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/home'
+import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutHabitsRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/habits'
 import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutDebugRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/debug'
 import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutBillingRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/billing'
 import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutYoutubeVideosRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/youtube/videos'
@@ -178,6 +179,12 @@ const AuthenticatedSidebarPageLayoutNavbarPageLayoutHomeRoute =
   AuthenticatedSidebarPageLayoutNavbarPageLayoutHomeRouteImport.update({
     id: '/home',
     path: '/home',
+    getParentRoute: () => AuthenticatedSidebarPageLayoutNavbarPageLayoutRoute,
+  } as any)
+const AuthenticatedSidebarPageLayoutNavbarPageLayoutHabitsRoute =
+  AuthenticatedSidebarPageLayoutNavbarPageLayoutHabitsRouteImport.update({
+    id: '/habits',
+    path: '/habits',
     getParentRoute: () => AuthenticatedSidebarPageLayoutNavbarPageLayoutRoute,
   } as any)
 const AuthenticatedSidebarPageLayoutNavbarPageLayoutDebugRoute =
@@ -823,6 +830,7 @@ export interface FileRoutesByFullPath {
   '/demo/guitar-tabs': typeof DemoGuitarTabsRoute
   '/billing': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutBillingRoute
   '/debug': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutDebugRoute
+  '/habits': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutHabitsRoute
   '/home': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutHomeRoute
   '/subscription-success': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutSubscriptionSuccessRoute
   '/upgrade': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutUpgradeRoute
@@ -902,6 +910,7 @@ export interface FileRoutesByTo {
   '/demo/guitar-tabs': typeof DemoGuitarTabsRoute
   '/billing': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutBillingRoute
   '/debug': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutDebugRoute
+  '/habits': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutHabitsRoute
   '/home': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutHomeRoute
   '/subscription-success': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutSubscriptionSuccessRoute
   '/upgrade': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutUpgradeRoute
@@ -983,6 +992,7 @@ export interface FileRoutesById {
   '/_authenticated/_sidebarPageLayout/_navbarPageLayout': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutRouteWithChildren
   '/_authenticated/_sidebarPageLayout/_navbarPageLayout/billing': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutBillingRoute
   '/_authenticated/_sidebarPageLayout/_navbarPageLayout/debug': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutDebugRoute
+  '/_authenticated/_sidebarPageLayout/_navbarPageLayout/habits': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutHabitsRoute
   '/_authenticated/_sidebarPageLayout/_navbarPageLayout/home': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutHomeRoute
   '/_authenticated/_sidebarPageLayout/_navbarPageLayout/subscription-success': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutSubscriptionSuccessRoute
   '/_authenticated/_sidebarPageLayout/_navbarPageLayout/upgrade': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutUpgradeRoute
@@ -1073,6 +1083,7 @@ export interface FileRouteTypes {
     | '/demo/guitar-tabs'
     | '/billing'
     | '/debug'
+    | '/habits'
     | '/home'
     | '/subscription-success'
     | '/upgrade'
@@ -1152,6 +1163,7 @@ export interface FileRouteTypes {
     | '/demo/guitar-tabs'
     | '/billing'
     | '/debug'
+    | '/habits'
     | '/home'
     | '/subscription-success'
     | '/upgrade'
@@ -1232,6 +1244,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_sidebarPageLayout/_navbarPageLayout'
     | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/billing'
     | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/debug'
+    | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/habits'
     | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/home'
     | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/subscription-success'
     | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/upgrade'
@@ -1420,6 +1433,13 @@ declare module '@tanstack/react-router' {
       path: '/home'
       fullPath: '/home'
       preLoaderRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutHomeRouteImport
+      parentRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutRoute
+    }
+    '/_authenticated/_sidebarPageLayout/_navbarPageLayout/habits': {
+      id: '/_authenticated/_sidebarPageLayout/_navbarPageLayout/habits'
+      path: '/habits'
+      fullPath: '/habits'
+      preLoaderRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutHabitsRouteImport
       parentRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutRoute
     }
     '/_authenticated/_sidebarPageLayout/_navbarPageLayout/debug': {
@@ -2334,6 +2354,7 @@ const AuthenticatedSidebarPageLayoutNavbarPageLayoutYoutubeVideosRouteWithChildr
 interface AuthenticatedSidebarPageLayoutNavbarPageLayoutRouteChildren {
   AuthenticatedSidebarPageLayoutNavbarPageLayoutBillingRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutBillingRoute
   AuthenticatedSidebarPageLayoutNavbarPageLayoutDebugRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutDebugRoute
+  AuthenticatedSidebarPageLayoutNavbarPageLayoutHabitsRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutHabitsRoute
   AuthenticatedSidebarPageLayoutNavbarPageLayoutHomeRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutHomeRoute
   AuthenticatedSidebarPageLayoutNavbarPageLayoutSubscriptionSuccessRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutSubscriptionSuccessRoute
   AuthenticatedSidebarPageLayoutNavbarPageLayoutUpgradeRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutUpgradeRoute
@@ -2372,6 +2393,8 @@ const AuthenticatedSidebarPageLayoutNavbarPageLayoutRouteChildren: Authenticated
       AuthenticatedSidebarPageLayoutNavbarPageLayoutBillingRoute,
     AuthenticatedSidebarPageLayoutNavbarPageLayoutDebugRoute:
       AuthenticatedSidebarPageLayoutNavbarPageLayoutDebugRoute,
+    AuthenticatedSidebarPageLayoutNavbarPageLayoutHabitsRoute:
+      AuthenticatedSidebarPageLayoutNavbarPageLayoutHabitsRoute,
     AuthenticatedSidebarPageLayoutNavbarPageLayoutHomeRoute:
       AuthenticatedSidebarPageLayoutNavbarPageLayoutHomeRoute,
     AuthenticatedSidebarPageLayoutNavbarPageLayoutSubscriptionSuccessRoute:

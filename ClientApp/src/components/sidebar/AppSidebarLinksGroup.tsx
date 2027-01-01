@@ -7,6 +7,7 @@ import {
   Home,
   Library,
   BookOpen,
+  CheckSquare,
   Guitar,
   LucideProps,
   NotebookPen,
@@ -66,6 +67,11 @@ const sidebarSchema: SidebarEntry[] = [
     title: "Home",
     url: "/home",
     icon: Home,
+  },
+  {
+    title: "Habits",
+    url: "/habits",
+    icon: CheckSquare,
   },
   {
     title: "Nutrition",

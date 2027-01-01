@@ -47,6 +47,9 @@
     <ProjectReference Include="..\Modules\GuitarTabs\TrackYourLife.Modules.GuitarTabs.Application\TrackYourLife.Modules.GuitarTabs.Application.csproj" />
     <ProjectReference Include="..\Modules\GuitarTabs\TrackYourLife.Modules.GuitarTabs.Infrastructure\TrackYourLife.Modules.GuitarTabs.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\GuitarTabs\TrackYourLife.Modules.GuitarTabs.Presentation\TrackYourLife.Modules.GuitarTabs.Presentation.csproj" />
+    <ProjectReference Include="..\Modules\Habits\TrackYourLife.Modules.Habits.Application\TrackYourLife.Modules.Habits.Application.csproj" />
+    <ProjectReference Include="..\Modules\Habits\TrackYourLife.Modules.Habits.Infrastructure\TrackYourLife.Modules.Habits.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Habits\TrackYourLife.Modules.Habits.Presentation\TrackYourLife.Modules.Habits.Presentation.csproj" />
   </ItemGroup>
 
   <ItemGroup>

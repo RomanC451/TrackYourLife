@@ -4,9 +4,9 @@
 
 ### Home
 
-The `/home` route is a **daily hub**: stacked sections for Trainings, Nutrition, and Youtube. Each section shows a compact, actionable snapshot (not full overview charts). Deeper analytics and lists live on module overview pages.
+The `/home` route is a **daily hub**: stacked sections for Trainings, Reading, Habits, Nutrition, and Youtube. Each section shows a compact, actionable snapshot (not full overview charts). Deeper analytics and lists live on module overview pages.
 
-Section order: Trainings → Reading → Nutrition + Youtube (grid). When an ongoing workout exists, the Trainings section shows only a resume card; otherwise it shows the active workout plan top section (same as the Workouts page).
+Section order: Trainings → Reading → Habits → Nutrition + Youtube (grid). The Habits section shows today's remaining good-habit check-offs and each bad habit's timer. When an ongoing workout exists, the Trainings section shows only a resume card; otherwise it shows the active workout plan top section (same as the Workouts page).
 
 ### Book
 
