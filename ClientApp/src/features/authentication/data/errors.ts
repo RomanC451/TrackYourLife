@@ -13,4 +13,11 @@ export const apiAuthErrors = {
   User: {
     InvalidCredentials: "User.InvalidCredentials",
   },
+
+  Google: {
+    NotConfigured: "Google.NotConfigured",
+    InvalidToken: "Google.InvalidToken",
+    EmailNotVerified: "Google.EmailNotVerified",
+    AlreadyLinked: "Google.AlreadyLinked",
+  },
 } as const;

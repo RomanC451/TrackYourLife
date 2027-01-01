@@ -7,6 +7,7 @@ namespace TrackYourLife.Modules.Users.Domain.Features.Users;
 public interface IUserRepository
 {
     Task<User?> GetByEmailAsync(Email email, CancellationToken cancellationToken);
+    Task<User?> GetByGoogleSubjectAsync(string googleSubject, CancellationToken cancellationToken);
     Task<User?> GetByIdAsync(UserId id, CancellationToken cancellationToken);
     Task<bool> IsEmailUniqueAsync(Email email, CancellationToken cancellationToken);
     Task AddAsync(User user, CancellationToken cancellationToken);

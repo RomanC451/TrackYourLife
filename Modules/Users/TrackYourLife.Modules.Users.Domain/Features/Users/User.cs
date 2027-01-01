@@ -15,7 +15,9 @@ public sealed class User : AggregateRoot<UserId>, IAuditableEntity
 
     public Email Email { get; private set; } = null!;
 
-    public HashedPassword PasswordHash { get; private set; } = null!;
+    public HashedPassword? PasswordHash { get; private set; }
+
+    public string? GoogleSubject { get; private set; }
 
     public DateTime CreatedOnUtc { get; private set; } = DateTime.UtcNow;
 
@@ -39,10 +41,11 @@ public sealed class User : AggregateRoot<UserId>, IAuditableEntity
     private User(
         UserId id,
         Email email,
-        HashedPassword passwordHash,
+        HashedPassword? passwordHash,
         Name firstName,
         Name lastName,
-        DateTime createdOnUtc
+        DateTime createdOnUtc,
+        string? googleSubject = null
     )
         : base(id)
     {
@@ -51,6 +54,7 @@ public sealed class User : AggregateRoot<UserId>, IAuditableEntity
         FirstName = firstName;
         LastName = lastName;
         CreatedOnUtc = createdOnUtc;
+        GoogleSubject = googleSubject;
     }
 
     private User() { }
@@ -69,6 +73,75 @@ public sealed class User : AggregateRoot<UserId>, IAuditableEntity
 
         return user;
     }
+
+    public static Result<User> CreateFromGoogle(
+        UserId id,
+        Email email,
+        Name firstName,
+        Name lastName,
+        string googleSubject
+    )
+    {
+        if (string.IsNullOrWhiteSpace(googleSubject))
+        {
+            return Result.Failure<User>(UserErrors.Google.InvalidSubject);
+        }
+
+        User user = new(
+            id,
+            email,
+            passwordHash: null,
+            firstName,
+            lastName,
+            DateTime.UtcNow,
+            googleSubject.Trim()
+        );
+
+        user.VerifyEmail();
+        user.RaiseOutboxDomainEvent(new UserRegisteredDomainEvent(user.Id));
+
+        return user;
+    }
+
+    public Result LinkGoogleAccount(string googleSubject)
+    {
+        if (string.IsNullOrWhiteSpace(googleSubject))
+        {
+            return Result.Failure(UserErrors.Google.InvalidSubject);
+        }
+
+        var normalizedSubject = googleSubject.Trim();
+
+        if (GoogleSubject is not null && GoogleSubject != normalizedSubject)
+        {
+            return Result.Failure(UserErrors.Google.AlreadyLinked);
+        }
+
+        GoogleSubject = normalizedSubject;
+
+        if (VerifiedOnUtc is null)
+        {
+            VerifyEmail();
+        }
+
+        return Result.Success();
+    }
+
+    public UserReadModel ToReadModel() =>
+        new(
+            Id,
+            FirstName.Value,
+            LastName.Value,
+            Email.Value,
+            PasswordHash?.Value,
+            VerifiedOnUtc,
+            PlanType,
+            StripeCustomerId,
+            SubscriptionEndsAtUtc,
+            SubscriptionStatus,
+            SubscriptionCancelAtPeriodEnd,
+            GoogleSubject
+        );
 
     public void ChangeName(Name firstName, Name lastName)
     {
@@ -91,7 +164,7 @@ public sealed class User : AggregateRoot<UserId>, IAuditableEntity
 
     public void ChangePassword(HashedPassword password)
     {
-        if (!PasswordHash.Equals(password))
+        if (PasswordHash is null || !PasswordHash.Equals(password))
         {
             PasswordHash = password;
             RaiseOutboxDomainEvent(new UserPasswordChangedDomainEvent(Id));

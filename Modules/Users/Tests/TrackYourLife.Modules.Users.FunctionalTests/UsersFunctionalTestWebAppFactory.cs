@@ -1,3 +1,9 @@
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using TrackYourLife.Modules.Users.Application.Core.Abstraction.Authentication;
+using TrackYourLife.Modules.Users.FunctionalTests.GoogleSignIn;
 using TrackYourLife.SharedLib.FunctionalTests;
 
 namespace TrackYourLife.Modules.Users.FunctionalTests;
@@ -10,6 +16,17 @@ public class UsersFunctionalTestWebAppFactory : FunctionalTestWebAppFactory
         : base("UsersDb-FunctionalTests") { }
 
     public override string? TestingSettingsFileName => null;
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        base.ConfigureWebHost(builder);
+
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IGoogleIdTokenValidator>();
+            services.AddScoped<IGoogleIdTokenValidator, FakeGoogleIdTokenValidator>();
+        });
+    }
 
     public void SetCollection(UsersFunctionalTestCollection collection)
     {

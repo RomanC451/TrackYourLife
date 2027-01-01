@@ -5,8 +5,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TrackYourLife.Modules.Users.Contracts.Dtos;
 using TrackYourLife.Modules.Users.Domain.Features.Tokens;
+using TrackYourLife.Modules.Users.Domain.Features.Users;
 using TrackYourLife.Modules.Users.Domain.Features.Users.ValueObjects;
 using TrackYourLife.Modules.Users.Domain.UnitTests.Utils;
+using TrackYourLife.Modules.Users.FunctionalTests.GoogleSignIn;
 using TrackYourLife.Modules.Users.Presentation.Features.Authentication.Commands;
 using TrackYourLife.SharedLib.FunctionalTests;
 using TrackYourLife.SharedLib.FunctionalTests.Utils;
@@ -328,5 +330,105 @@ public class AuthenticationTests(UsersFunctionalTestWebAppFactory factory)
 
         error.Should().NotBeNull();
         error!.Type.Should().Be("RefreshToken.Invalid");
+    }
+
+    [Fact]
+    public async Task GoogleSignIn_WithNewAccount_ShouldCreatePasswordlessUserAndReturnToken()
+    {
+        var client = CreateUnauthorizedClient();
+        var email = _faker.Internet.Email();
+        var deviceId = DeviceId.NewId();
+        var request = new GoogleSignInRequest(
+            FakeGoogleIdTokenValidator.CreateToken("google-sub-new", email, "New", "Google"),
+            deviceId
+        );
+
+        var response = await client.PostAsJsonAsync("/api/auth/google", request);
+
+        await response.ShouldHaveStatusCode(HttpStatusCode.OK);
+        var tokenResponse = await response.Content.ReadFromJsonAsync<TokenResponse>();
+        tokenResponse.Should().NotBeNull();
+        tokenResponse!.TokenValue.Should().NotBeNullOrEmpty();
+        response.Headers.GetValues("Set-Cookie").Should().Contain(c => c.Contains("refreshToken"));
+
+        var user = await _usersWriteDbContext
+            .Users.AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Email == Email.Create(email).Value);
+        user.Should().NotBeNull();
+        user!.PasswordHash.Should().BeNull();
+        user.GoogleSubject.Should().Be("google-sub-new");
+        user.VerifiedOnUtc.Should().NotBeNull();
+
+        var meResponse = await client.GetAsync("/api/users/me");
+        await meResponse.ShouldHaveStatusCode(HttpStatusCode.Unauthorized);
+
+        client.DefaultRequestHeaders.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue(
+                "Bearer",
+                tokenResponse.TokenValue
+            );
+        meResponse = await client.GetAsync("/api/users/me");
+        await meResponse.ShouldHaveStatusCode(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task GoogleSignIn_WithExistingVerifiedEmail_ShouldSignInWithoutCreatingDuplicate()
+    {
+        var client = CreateUnauthorizedClient();
+        var existingUser = UserFaker.Generate();
+        existingUser.VerifyEmail();
+        await _usersWriteDbContext.Users.AddAsync(existingUser);
+        await _usersWriteDbContext.SaveChangesAsync();
+
+        var request = new GoogleSignInRequest(
+            FakeGoogleIdTokenValidator.CreateToken(
+                "google-sub-existing",
+                existingUser.Email.Value,
+                existingUser.FirstName.Value,
+                existingUser.LastName.Value
+            ),
+            DeviceId.NewId()
+        );
+
+        var response = await client.PostAsJsonAsync("/api/auth/google", request);
+        await response.ShouldHaveStatusCode(HttpStatusCode.OK);
+
+        var usersWithEmail = await _usersWriteDbContext
+            .Users.AsNoTracking()
+            .Where(u => u.Email == existingUser.Email)
+            .ToListAsync();
+        usersWithEmail.Should().HaveCount(1);
+        usersWithEmail[0].Id.Should().Be(existingUser.Id);
+        usersWithEmail[0].GoogleSubject.Should().Be("google-sub-existing");
+    }
+
+    [Fact]
+    public async Task GoogleSignIn_WithInvalidToken_ShouldReturnBadRequest()
+    {
+        var client = CreateUnauthorizedClient();
+        var request = new GoogleSignInRequest("not-a-google-token", DeviceId.NewId());
+
+        var response = await client.PostAsJsonAsync("/api/auth/google", request);
+
+        var error = await response.ShouldHaveStatusCodeAndContent<ProblemDetails>(
+            HttpStatusCode.BadRequest
+        );
+        error.Should().NotBeNull();
+        error!.Type.Should().Be("Google.InvalidToken");
+    }
+
+    [Fact]
+    public async Task GetGoogleAuthConfig_ShouldReturnConfiguredClientId()
+    {
+        var client = CreateUnauthorizedClient();
+
+        var response = await client.GetAsync("/api/auth/google");
+
+        var config = await response.ShouldHaveStatusCodeAndContent<GoogleAuthConfigResponse>(
+            HttpStatusCode.OK
+        );
+        config.Should().NotBeNull();
+        config!.Enabled.Should().BeTrue();
+        config.ClientId.Should().Be("functional-tests-google-client-id");
     }
 }

@@ -64,6 +64,9 @@ public static class ConfigureServices
         services.AddOptionsWithFluentValidation<ClientAppOptions>(
             ClientAppOptions.ConfigurationSection
         );
+        services.AddOptionsWithFluentValidation<GoogleAuthOptions>(
+            GoogleAuthOptions.ConfigurationSection
+        );
 
         //Add MassTransit
         services.RegisterConsumer<GetNutritionGoalsByUserIdConsumer>();
@@ -135,6 +138,8 @@ public static class ConfigureServices
         services.AddScoped<IPersonalAccessTokenHasher, PersonalAccessTokenHasher>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IAuthCookiesManager, AuthCookiesManager>();
+        services.AddScoped<IGoogleAuthConfiguration, GoogleAuthConfiguration>();
+        services.AddScoped<IGoogleIdTokenValidator, GoogleIdTokenValidator>();
         services.AddScoped<IEmailService, EmailService>();
 
         services.AddScoped<IGoalsManagerService, GoalsManagerService>();

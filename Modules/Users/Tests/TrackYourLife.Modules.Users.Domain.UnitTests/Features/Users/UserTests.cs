@@ -112,7 +112,7 @@ public class UserTests
         var originalModifiedOnUtc = user.ModifiedOnUtc;
 
         // Act
-        user.ChangePassword(user.PasswordHash);
+        user.ChangePassword(user.PasswordHash!);
 
         // Assert
         user.ModifiedOnUtc.Should().Be(originalModifiedOnUtc);
@@ -130,5 +130,33 @@ public class UserTests
         // Assert
         user.VerifiedOnUtc.Should().NotBeNull();
         user.VerifiedOnUtc.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(1));
+    }
+
+    [Fact]
+    public void CreateFromGoogle_ShouldCreateVerifiedPasswordlessUser()
+    {
+        var id = UserId.NewId();
+        var email = Email.Create("google@example.com").Value;
+        var firstName = Name.Create("Google").Value;
+        var lastName = Name.Create("User").Value;
+
+        var result = User.CreateFromGoogle(id, email, firstName, lastName, "google-sub");
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.PasswordHash.Should().BeNull();
+        result.Value.GoogleSubject.Should().Be("google-sub");
+        result.Value.VerifiedOnUtc.Should().NotBeNull();
+    }
+
+    [Fact]
+    public void LinkGoogleAccount_WhenUnverified_ShouldVerifyAndLink()
+    {
+        var user = UserFaker.Generate();
+
+        var result = user.LinkGoogleAccount("google-sub");
+
+        result.IsSuccess.Should().BeTrue();
+        user.GoogleSubject.Should().Be("google-sub");
+        user.VerifiedOnUtc.Should().NotBeNull();
     }
 }

@@ -1,20 +1,15 @@
 import { useState } from "react";
-import { useNavigate, useSearch } from "@tanstack/react-router";
 import { StatusCodes } from "http-status-codes";
 import { ErrorOption } from "react-hook-form";
 import { toast } from "sonner";
 
-import { useAuthenticationContext } from "@/contexts/AuthenticationContextProvider";
 import { useCustomMutation } from "@/hooks/useCustomMutation";
-import { getSafeRedirectUrl } from "@/lib/urlSanitizer";
-import { queryClient } from "@/queryClient";
-import { AuthSearchSchema } from "@/routes/auth";
-import { setAuthToken } from "@/services/api";
 import { AuthApi, LoginUserRequest } from "@/services/openapi";
 import { handleApiError } from "@/services/openapi/handleApiError";
 
 import { apiAuthErrors } from "../data/errors";
 import { LogInSchema } from "../data/schemas";
+import useCompleteAuthSession from "../hooks/useCompleteAuthSession";
 
 const authApi = new AuthApi();
 
@@ -28,13 +23,7 @@ export default function useLoginMutation(
   ) => void,
   resendEmailVerification: (email: string) => void,
 ) {
-  const navigate = useNavigate();
-
-  const search: AuthSearchSchema = useSearch({
-    from: "/auth",
-  });
-
-  const { setQueryEnabled } = useAuthenticationContext();
+  const completeAuthSession = useCompleteAuthSession();
 
   const [emailForVerification, setEmailForVerification] = useState<string>("");
 
@@ -82,22 +71,7 @@ export default function useLoginMutation(
       }),
 
     onSuccess: (resp) => {
-      setAuthToken(resp.data.tokenValue);
-
-      queryClient.invalidateQueries({ queryKey: ["userData"] });
-
-      setQueryEnabled(true);
-
-      queryClient.resetQueries();
-
-      setTimeout(() => {
-        const safeRedirect = getSafeRedirectUrl(search?.redirect, "/home");
-        navigate({
-          to: safeRedirect,
-          search: {},
-          replace: !!search?.redirect,
-        });
-      }, 100);
+      completeAuthSession(resp.data.tokenValue);
     },
   });
 

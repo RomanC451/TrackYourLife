@@ -25,7 +25,11 @@ internal sealed class LogInUserCommandHandler(
 
         var user = await userQuery.GetByEmailAsync(email, cancellationToken);
 
-        if (user is null || !passwordHasher.Verify(user.PasswordHash, password.Value))
+        if (
+            user is null
+            || string.IsNullOrEmpty(user.PasswordHash)
+            || !passwordHasher.Verify(user.PasswordHash, password.Value)
+        )
         {
             return Result.Failure<(string, Token)>(UserErrors.InvalidCredentials);
         }

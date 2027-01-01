@@ -104,4 +104,29 @@ public class LogInUserCommandHandlerTests
         result.IsFailure.Should().BeTrue();
         result.Error.Should().Be(UserErrors.Email.NotVerified);
     }
+
+    [Fact]
+    public async Task Handle_WithPasswordlessUser_ReturnsFailure()
+    {
+        var command = new LogInUserCommand(
+            "google@example.com",
+            "Pasdasassword123!",
+            DeviceId.NewId()
+        );
+        var user = UserFaker.GenerateReadModel(
+            verifiedOnUtc: DateTime.UtcNow,
+            googleSubject: "google-sub"
+        ) with
+        {
+            PasswordHash = null,
+        };
+
+        _userQuery.GetByEmailAsync(Arg.Any<Email>(), Arg.Any<CancellationToken>()).Returns(user);
+
+        var result = await _handler.Handle(command, CancellationToken.None);
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Should().Be(UserErrors.InvalidCredentials);
+        _passwordHasher.DidNotReceive().Verify(Arg.Any<string>(), Arg.Any<string>());
+    }
 }

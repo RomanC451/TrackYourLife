@@ -35,7 +35,7 @@ internal sealed class UserRegisteredDomainEventHandler(
             );
         }
 
-        if (featureManager.SkipEmailVerification)
+        if (featureManager.SkipEmailVerification || user.VerifiedOnUtc is not null)
         {
             return;
         }

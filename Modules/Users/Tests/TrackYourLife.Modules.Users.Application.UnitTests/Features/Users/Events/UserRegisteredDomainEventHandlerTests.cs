@@ -79,6 +79,24 @@ public sealed class UserRegisteredDomainEventHandlerTests
     }
 
     [Fact]
+    public async Task Handle_WhenUserAlreadyVerified_DoesNotSendEmail()
+    {
+        var userId = UserId.NewId();
+        var user = UserFaker.GenerateReadModel(id: userId, verifiedOnUtc: DateTime.UtcNow);
+        var @event = new UserRegisteredDomainEvent(userId);
+
+        _userQuery.GetByIdAsync(userId, Arg.Any<CancellationToken>()).Returns(user);
+        _featureManager.SkipEmailVerification = false;
+
+        await _handler.Handle(@event, CancellationToken.None);
+
+        await _authService
+            .DidNotReceive()
+            .GenerateEmailVerificationLinkAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>());
+        _emailService.DidNotReceive().SendVerificationEmail(Arg.Any<string>(), Arg.Any<string>());
+    }
+
+    [Fact]
     public async Task Handle_WhenLinkGenerationFails_ShouldThrowEventFailedException()
     {
         // Arrange

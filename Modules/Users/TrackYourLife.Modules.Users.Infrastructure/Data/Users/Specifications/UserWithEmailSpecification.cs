@@ -17,3 +17,17 @@ internal sealed class UserReadModelWithEmailSpecification(Email email)
     public override Expression<Func<UserReadModel, bool>> ToExpression() =>
         User => User.Email == email.Value;
 }
+
+internal sealed class UserWithGoogleSubjectSpecification(string googleSubject)
+    : Specification<User, UserId>
+{
+    public override Expression<Func<User, bool>> ToExpression() =>
+        user => user.GoogleSubject == googleSubject;
+}
+
+internal sealed class UserReadModelWithGoogleSubjectSpecification(string googleSubject)
+    : Specification<UserReadModel, UserId>
+{
+    public override Expression<Func<UserReadModel, bool>> ToExpression() =>
+        user => user.GoogleSubject == googleSubject;
+}

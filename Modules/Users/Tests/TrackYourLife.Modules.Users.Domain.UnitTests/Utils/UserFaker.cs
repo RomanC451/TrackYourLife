@@ -39,7 +39,8 @@ public static class UserFaker
         string? stripeCustomerId = null,
         DateTime? subscriptionEndsAtUtc = null,
         SubscriptionStatus? subscriptionStatus = null,
-        bool subscriptionCancelAtPeriodEnd = false
+        bool subscriptionCancelAtPeriodEnd = false,
+        string? googleSubject = null
     )
     {
         return new UserReadModel(
@@ -53,7 +54,8 @@ public static class UserFaker
             stripeCustomerId,
             subscriptionEndsAtUtc,
             subscriptionStatus,
-            subscriptionCancelAtPeriodEnd
+            subscriptionCancelAtPeriodEnd,
+            googleSubject
         );
     }
 }
