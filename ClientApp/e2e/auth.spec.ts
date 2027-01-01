@@ -36,6 +36,18 @@ test.describe("authentication", () => {
       await expect(page).toHaveURL(/\/home/);
     });
 
+    test("shows Google sign-in and hides GitHub", async ({ page }) => {
+      await gotoLoginPage(page);
+
+      await expect(page.getByText(/github/i)).toHaveCount(0);
+      await expect(
+        page
+          .locator("form")
+          .filter({ has: page.locator("#log-in-email") })
+          .getByRole("button", { name: "Sign in with Google", exact: true }),
+      ).toBeVisible();
+    });
+
     test("shows validation errors when required fields are empty", async ({
       page,
     }) => {
@@ -61,9 +73,7 @@ test.describe("authentication", () => {
     });
 
     test("redirects to the requested page after login", async ({ page }) => {
-      await page.goto(
-        "/auth?authMode=logIn&redirect=%2Fnutrition%2Foverview",
-      );
+      await page.goto("/auth?authMode=logIn&redirect=%2Fnutrition%2Foverview");
 
       await fillLoginForm(page, e2eEmail!, e2ePassword!);
 
@@ -125,6 +135,18 @@ test.describe("authentication", () => {
   });
 
   test.describe("sign up", () => {
+    test("shows Google sign-up and hides GitHub", async ({ page }) => {
+      await gotoSignUpPage(page);
+
+      await expect(page.getByText(/github/i)).toHaveCount(0);
+      await expect(
+        page
+          .locator("form")
+          .filter({ has: page.locator("#email") })
+          .getByRole("button", { name: "Sign up with Google", exact: true }),
+      ).toBeVisible();
+    });
+
     test("shows client-side validation for a weak password", async ({
       page,
     }) => {
@@ -167,7 +189,9 @@ test.describe("authentication", () => {
         `Registration failed with status ${response.status()}`,
       ).toBe(201);
 
-      await expect(page.getByText("Account created successfully.")).toBeVisible();
+      await expect(
+        page.getByText("Account created successfully."),
+      ).toBeVisible();
       await expect(page).toHaveURL(/authMode=logIn/);
     });
 
