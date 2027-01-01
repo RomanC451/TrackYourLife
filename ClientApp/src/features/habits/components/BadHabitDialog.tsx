@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -46,6 +47,17 @@ function BadHabitDialog({ habit, onClose }: BadHabitDialogProps) {
         body: { name: trimmed },
       });
     } else {
+      if (lastSlip) {
+        const parsed = new Date(lastSlip);
+        if (Number.isNaN(parsed.getTime())) {
+          setError("Pick a valid date and time for the last slip.");
+          return;
+        }
+        if (parsed.getTime() > Date.now()) {
+          setError("The last slip can’t be in the future.");
+          return;
+        }
+      }
       await createMutation.mutateAsync({
         name: trimmed,
         lastSlipAtUtc: lastSlip ? dateTimeLocalToUtcIso(lastSlip) : undefined,
@@ -56,9 +68,15 @@ function BadHabitDialog({ habit, onClose }: BadHabitDialogProps) {
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>{isEdit ? "Edit bad habit" : "Add bad habit"}</DialogTitle>
+          {isEdit ? null : (
+            <DialogDescription>
+              A live timer counts up from the last slip. Recording a slip
+              resets it.
+            </DialogDescription>
+          )}
         </DialogHeader>
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div className="space-y-2">
@@ -66,24 +84,34 @@ function BadHabitDialog({ habit, onClose }: BadHabitDialogProps) {
             <Input
               id="bad-habit-name"
               value={name}
-              onChange={(event) => setName(event.target.value)}
+              onChange={(event) => {
+                setName(event.target.value);
+                if (error) {
+                  setError(null);
+                }
+              }}
+              placeholder="e.g. Nail biting"
               autoFocus
             />
           </div>
           {!isEdit ? (
             <div className="space-y-2">
-              <Label htmlFor="bad-habit-last-slip">
-                Last slip (optional)
-              </Label>
+              <Label htmlFor="bad-habit-last-slip">Last slip (optional)</Label>
               <Input
                 id="bad-habit-last-slip"
                 type="datetime-local"
                 max={toDateTimeLocalValue(new Date())}
                 value={lastSlip}
-                onChange={(event) => setLastSlip(event.target.value)}
+                onChange={(event) => {
+                  setLastSlip(event.target.value);
+                  if (error) {
+                    setError(null);
+                  }
+                }}
               />
-              <p className="text-sm text-muted-foreground">
-                Leave empty to start the timer now.
+              <p className="text-xs text-muted-foreground">
+                Leave empty to start the timer now. A last slip can be from
+                before this habit was created.
               </p>
             </div>
           ) : null}

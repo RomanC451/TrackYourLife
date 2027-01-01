@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -15,6 +16,7 @@ import type { BadHabitDto } from "@/services/openapi";
 import { useRecordHabitSlipMutation } from "../mutations/habitMutations";
 import {
   dateTimeLocalToUtcIso,
+  formatUtcInLocal,
   toDateTimeLocalValue,
 } from "../lib/habitTime";
 
@@ -33,6 +35,21 @@ function RecordSlipDialog({ habit, onClose }: RecordSlipDialogProps) {
     event.preventDefault();
     setError(null);
     const currentMinute = toDateTimeLocalValue(new Date());
+    const parsed = new Date(slippedAt);
+    if (Number.isNaN(parsed.getTime())) {
+      setError("Pick a date and time for the slip.");
+      return;
+    }
+    if (parsed.getTime() > Date.now()) {
+      setError("That time is in the future. Pick a time up to now.");
+      return;
+    }
+    if (parsed.getTime() < new Date(habit.createdOnUtc).getTime()) {
+      setError(
+        `Slips are logged from when you started tracking: ${formatUtcInLocal(habit.createdOnUtc)} or later.`,
+      );
+      return;
+    }
     try {
       await mutation.mutateAsync({
         id: habit.id,
@@ -43,27 +60,39 @@ function RecordSlipDialog({ habit, onClose }: RecordSlipDialogProps) {
       });
       onClose();
     } catch {
-      setError("Could not record that slip. Choose a time from habit creation through now.");
+      setError(
+        "Could not record that slip. Choose a time from habit creation through now.",
+      );
     }
   }
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>Record a slip for {habit.name}</DialogTitle>
+          <DialogDescription>The timer restarts from the slip time.</DialogDescription>
         </DialogHeader>
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div className="space-y-2">
-            <Label htmlFor="slip-time">Slip time</Label>
+            <Label htmlFor="slip-time">When did it happen?</Label>
             <Input
               id="slip-time"
               type="datetime-local"
               min={min}
               max={toDateTimeLocalValue(new Date())}
               value={slippedAt}
-              onChange={(event) => setSlippedAt(event.target.value)}
+              onChange={(event) => {
+                setSlippedAt(event.target.value);
+                if (error) {
+                  setError(null);
+                }
+              }}
             />
+            <p className="text-xs text-muted-foreground">
+              Defaults to now. You can pick any time from{" "}
+              {formatUtcInLocal(habit.createdOnUtc)} up to now.
+            </p>
           </div>
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
           <DialogFooter>
