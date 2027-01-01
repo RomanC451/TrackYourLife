@@ -52,4 +52,22 @@ describe("ThirdAppsAuth", () => {
     expect(screen.queryByText(/github/i)).not.toBeInTheDocument();
     expect(screen.getByText("Sign in with Google")).toBeInTheDocument();
   });
+
+  it("hides leftover Google button chrome behind the custom sign-in button", () => {
+    const buttonContainerRef = createRef<HTMLDivElement>();
+    mockUseGoogleSignIn.mockReturnValue({
+      buttonContainerRef,
+      enabled: true,
+      pendingState: { isPending: false, isDelayedPending: false },
+    });
+
+    render(<ThirdAppsAuth disabled={false} authMode={authModes.logIn} />);
+
+    const googleButton = screen.getByRole("button", {
+      name: "Sign in with Google",
+    });
+    expect(googleButton.querySelector("svg")).not.toBeNull();
+    expect(buttonContainerRef.current).toHaveClass("opacity-0");
+    expect(buttonContainerRef.current).not.toHaveClass("opacity-[0.01]");
+  });
 });

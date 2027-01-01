@@ -35,13 +35,15 @@ const ThirdAppsAuth: React.FC<ThirdAppsAuthProps> = ({
         </span>
         <Separator className="w-auto grow" />
       </div>
-      <div className="relative w-full">
+      <div className="group relative w-full">
         <Button
           type="button"
           variant="outline"
           className={cn(
             "w-full gap-2 bg-card text-card-foreground hover:bg-accent hover:text-accent-foreground",
-            enabled && !googleDisabled && "pointer-events-none",
+            enabled &&
+              !googleDisabled &&
+              "pointer-events-none group-hover:bg-accent group-hover:text-accent-foreground",
           )}
           disabled={googleDisabled}
           tabIndex={enabled && !googleDisabled ? -1 : undefined}
@@ -58,9 +60,15 @@ const ThirdAppsAuth: React.FC<ThirdAppsAuthProps> = ({
           <div
             ref={buttonContainerRef}
             className={cn(
-              "absolute inset-0 z-10 overflow-hidden opacity-[0.01]",
+              // GIS filled_black paints a white logo tile. A 1% overlay still
+              // tints the left of the custom button, so keep the hit target
+              // fully transparent and strip leftover Google chrome.
+              "absolute inset-0 z-10 overflow-hidden opacity-0",
               "[&>div]:flex [&>div]:h-full [&>div]:w-full [&>div]:items-stretch",
               "[&_iframe]:!h-full [&_iframe]:!w-full",
+              "[&_[role=button]]:!h-full [&_[role=button]]:!w-full",
+              "[&_[role=button]]:!border-transparent [&_[role=button]]:!bg-transparent [&_[role=button]]:!shadow-none",
+              "[&_[role=button]_*]:!bg-transparent [&_[role=button]_*]:!shadow-none",
               googleDisabled && "pointer-events-none",
             )}
             aria-busy={pendingState.isPending}
