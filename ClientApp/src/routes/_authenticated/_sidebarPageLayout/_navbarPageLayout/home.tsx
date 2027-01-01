@@ -3,6 +3,7 @@ import { endOfMonth, startOfMonth } from "date-fns";
 
 import PageCard from "@/components/common/PageCard";
 import PageTitle from "@/components/common/PageTitle";
+import HomeHabitsSection from "@/features/home/components/HomeHabitsSection";
 import HomeNutritionSection from "@/features/home/components/HomeNutritionSection";
 import HomeReadingSection from "@/features/home/components/HomeReadingSection";
 import HomeTrainingsSection from "@/features/home/components/HomeTrainingsSection";
@@ -20,6 +21,7 @@ import {
   readingDashboardQueryOptions,
   readingSessionsQueryOptions,
 } from "@/features/reading/queries/readingQueries";
+import { habitsQueryOptions } from "@/features/habits/queries/habitsQueries";
 import { youtubeQueryOptions } from "@/features/youtube/queries/youtubeQueries";
 import { getDateOnly } from "@/lib/date";
 import { queryClient } from "@/queryClient";
@@ -53,6 +55,7 @@ export const Route = createFileRoute(
         queryClient.ensureQueryData(readingSessionsQueryOptions.active),
         queryClient.ensureQueryData(readingDashboardQueryOptions.dashboard),
         queryClient.ensureQueryData(youtubeQueryOptions.homeRecommendation()),
+        queryClient.ensureQueryData(habitsQueryOptions.home),
       ]);
     } catch {
       // Page can still render; sections handle their own loading states.
@@ -68,6 +71,7 @@ function RouteComponent() {
       <div className="flex flex-col gap-8">
         <HomeTrainingsSection />
         <HomeReadingSection />
+        <HomeHabitsSection />
         <div className="grid grid-cols-1 gap-8 @5xl/page-card:grid-cols-2 @5xl/page-card:items-start">
           <div className="min-w-0">
             <HomeNutritionSection />

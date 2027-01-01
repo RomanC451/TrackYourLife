@@ -25,6 +25,9 @@ using TrackYourLife.Modules.Reading.Presentation;
 using TrackYourLife.Modules.GuitarTabs.Application;
 using TrackYourLife.Modules.GuitarTabs.Infrastructure;
 using TrackYourLife.Modules.GuitarTabs.Presentation;
+using TrackYourLife.Modules.Habits.Application;
+using TrackYourLife.Modules.Habits.Infrastructure;
+using TrackYourLife.Modules.Habits.Presentation;
 using TrackYourLife.App.E2e;
 
 namespace TrackYourLife.App;
@@ -92,6 +95,7 @@ public class Startup
         services.AddPaymentsApplicationServices();
         services.AddReadingApplicationServices();
         services.AddGuitarTabsApplicationServices();
+        services.AddHabitsApplicationServices();
 
         // Infrastructure services
         services.AddCommonInfrastructureServices(_configuration);
@@ -102,6 +106,7 @@ public class Startup
         services.AddPaymentsInfrastructureServices(_configuration);
         services.AddReadingInfrastructureServices();
         services.AddGuitarTabsInfrastructureServices();
+        services.AddHabitsInfrastructureServices();
 
         if (E2EMocks.IsEnabled(_configuration))
         {
@@ -117,6 +122,7 @@ public class Startup
         services.AddPaymentsPresentationServices();
         services.AddReadingPresentationServices();
         services.AddGuitarTabsPresentationServices();
+        services.AddHabitsPresentationServices();
     }
 
     public void Configure(
@@ -151,6 +157,7 @@ public class Startup
         app.ConfigurePaymentsInfrastructureApp(env);
         app.ConfigureReadingInfrastructureApp(env);
         app.ConfigureGuitarTabsInfrastructureApp(env);
+        app.ConfigureHabitsInfrastructureApp(env);
 
         //Presentation app config
         app.ConfigureCommonPresentationApp(_configuration);
@@ -161,6 +168,7 @@ public class Startup
         app.ConfigurePaymentsPresentationApp();
         app.ConfigureReadingPresentationApp();
         app.ConfigureGuitarTabsPresentationApp();
+        app.ConfigureHabitsPresentationApp();
 
         if (E2EMocks.IsEnabled(_configuration))
         {

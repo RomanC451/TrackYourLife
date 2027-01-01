@@ -10663,7 +10663,769 @@
           }
         ]
       }
-    }
+    },
+      "/api/habits/settings": {
+        "get": {
+          "tags": [
+            "Habits"
+          ],
+          "operationId": "GetHabitSettings",
+          "responses": {
+            "200": {
+              "description": "Success",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HabitSettingsDto"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "JWTBearerAuth": []
+            }
+          ]
+        }
+      },
+      "/api/habits/home": {
+        "get": {
+          "tags": [
+            "Habits"
+          ],
+          "operationId": "GetHabitsHome",
+          "responses": {
+            "200": {
+              "description": "Success",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HabitsHomeDto"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "JWTBearerAuth": []
+            }
+          ]
+        }
+      },
+      "/api/habits/": {
+        "get": {
+          "tags": [
+            "Habits"
+          ],
+          "operationId": "GetHabitsOverview",
+          "responses": {
+            "200": {
+              "description": "Success",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HabitsOverviewDto"
+                  }
+                }
+              }
+            },
+            "400": {
+              "description": "Bad Request",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "JWTBearerAuth": []
+            }
+          ]
+        }
+      },
+      "/api/habits/good/{id}/check-offs": {
+        "post": {
+          "tags": [
+            "Habits"
+          ],
+          "operationId": "CheckOffHabitTime",
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          ],
+          "requestBody": {
+            "x-name": "CheckOffHabitTimeRequest",
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckOffHabitTimeRequest"
+                }
+              }
+            },
+            "required": true,
+            "x-position": 1
+          },
+          "responses": {
+            "204": {
+              "description": "No Content"
+            },
+            "400": {
+              "description": "Bad Request",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "JWTBearerAuth": []
+            }
+          ]
+        },
+        "delete": {
+          "tags": [
+            "Habits"
+          ],
+          "operationId": "UndoHabitCheckOff",
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          ],
+          "requestBody": {
+            "x-name": "UndoHabitCheckOffRequest",
+            "description": "",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UndoHabitCheckOffRequest"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UndoHabitCheckOffRequest"
+                }
+              }
+            },
+            "required": true,
+            "x-position": 1
+          },
+          "responses": {
+            "204": {
+              "description": "No Content"
+            },
+            "400": {
+              "description": "Bad Request",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "JWTBearerAuth": []
+            }
+          ]
+        }
+      },
+      "/api/habits/bad": {
+        "post": {
+          "tags": [
+            "Habits"
+          ],
+          "operationId": "CreateBadHabit",
+          "requestBody": {
+            "x-name": "CreateBadHabitRequest",
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateBadHabitRequest"
+                }
+              }
+            },
+            "required": true,
+            "x-position": 1
+          },
+          "responses": {
+            "201": {
+              "description": "Created",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/IdResponse"
+                  }
+                }
+              }
+            },
+            "400": {
+              "description": "Bad Request",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "JWTBearerAuth": []
+            }
+          ]
+        }
+      },
+      "/api/habits/good": {
+        "post": {
+          "tags": [
+            "Habits"
+          ],
+          "operationId": "CreateGoodHabit",
+          "requestBody": {
+            "x-name": "CreateGoodHabitRequest",
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateGoodHabitRequest"
+                }
+              }
+            },
+            "required": true,
+            "x-position": 1
+          },
+          "responses": {
+            "201": {
+              "description": "Created",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/IdResponse"
+                  }
+                }
+              }
+            },
+            "400": {
+              "description": "Bad Request",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "JWTBearerAuth": []
+            }
+          ]
+        }
+      },
+      "/api/habits/{id}": {
+        "delete": {
+          "tags": [
+            "Habits"
+          ],
+          "operationId": "DeleteHabit",
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          ],
+          "responses": {
+            "204": {
+              "description": "No Content"
+            },
+            "404": {
+              "description": "Not Found",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "JWTBearerAuth": []
+            }
+          ]
+        }
+      },
+      "/api/habits/bad/{id}/slips": {
+        "post": {
+          "tags": [
+            "Habits"
+          ],
+          "operationId": "RecordHabitSlip",
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          ],
+          "requestBody": {
+            "x-name": "RecordHabitSlipRequest",
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordHabitSlipRequest"
+                }
+              }
+            },
+            "required": true,
+            "x-position": 1
+          },
+          "responses": {
+            "204": {
+              "description": "No Content"
+            },
+            "400": {
+              "description": "Bad Request",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "JWTBearerAuth": []
+            }
+          ]
+        }
+      },
+      "/api/habits/settings/timezone": {
+        "put": {
+          "tags": [
+            "Habits"
+          ],
+          "operationId": "SaveHabitTimeZone",
+          "requestBody": {
+            "x-name": "SaveHabitTimeZoneRequest",
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveHabitTimeZoneRequest"
+                }
+              }
+            },
+            "required": true,
+            "x-position": 1
+          },
+          "responses": {
+            "204": {
+              "description": "No Content"
+            },
+            "400": {
+              "description": "Bad Request",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "JWTBearerAuth": []
+            }
+          ]
+        }
+      },
+      "/api/habits/bad/{id}/slips/latest": {
+        "delete": {
+          "tags": [
+            "Habits"
+          ],
+          "operationId": "UndoLatestHabitSlip",
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          ],
+          "responses": {
+            "204": {
+              "description": "No Content"
+            },
+            "400": {
+              "description": "Bad Request",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "JWTBearerAuth": []
+            }
+          ]
+        }
+      },
+      "/api/habits/good/{id}/check-offs/today": {
+        "delete": {
+          "tags": [
+            "Habits"
+          ],
+          "operationId": "UndoTodaysHabitCheckOffs",
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          ],
+          "responses": {
+            "204": {
+              "description": "No Content"
+            },
+            "400": {
+              "description": "Bad Request",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "JWTBearerAuth": []
+            }
+          ]
+        }
+      },
+      "/api/habits/bad/{id}": {
+        "put": {
+          "tags": [
+            "Habits"
+          ],
+          "operationId": "UpdateBadHabit",
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          ],
+          "requestBody": {
+            "x-name": "UpdateBadHabitRequest",
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateBadHabitRequest"
+                }
+              }
+            },
+            "required": true,
+            "x-position": 1
+          },
+          "responses": {
+            "204": {
+              "description": "No Content"
+            },
+            "400": {
+              "description": "Bad Request",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Not Found",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "JWTBearerAuth": []
+            }
+          ]
+        }
+      },
+      "/api/habits/good/{id}": {
+        "put": {
+          "tags": [
+            "Habits"
+          ],
+          "operationId": "UpdateGoodHabit",
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          ],
+          "requestBody": {
+            "x-name": "UpdateGoodHabitRequest",
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateGoodHabitRequest"
+                }
+              }
+            },
+            "required": true,
+            "x-position": 1
+          },
+          "responses": {
+            "204": {
+              "description": "No Content"
+            },
+            "400": {
+              "description": "Bad Request",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "Not Found",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized",
+              "content": {
+                "application/problem+json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ProblemDetails"
+                  }
+                }
+              }
+            }
+          },
+          "security": [
+            {
+              "JWTBearerAuth": []
+            }
+          ]
+        }
+      }
   },
   "components": {
     "schemas": {
@@ -16038,7 +16800,460 @@
             "type": "string"
           }
         }
-      }
+      },
+        "HabitSettingsDto": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "timeZoneId": {
+              "type": "string",
+              "nullable": true
+            }
+          }
+        },
+        "HabitsHomeDto": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "remainingGoodHabits",
+            "badHabits"
+          ],
+          "properties": {
+            "timeZoneId": {
+              "type": "string",
+              "nullable": true
+            },
+            "today": {
+              "type": "string",
+              "format": "date",
+              "nullable": true
+            },
+            "remainingGoodHabits": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/HomeGoodHabitDto"
+              }
+            },
+            "badHabits": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/HomeBadHabitDto"
+              }
+            }
+          }
+        },
+        "HomeGoodHabitDto": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "remainingTimes"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "guid"
+            },
+            "name": {
+              "type": "string"
+            },
+            "remainingTimes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "time"
+              }
+            }
+          }
+        },
+        "HomeBadHabitDto": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "timerStartedAtUtc"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "guid"
+            },
+            "name": {
+              "type": "string"
+            },
+            "timerStartedAtUtc": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "HabitsOverviewDto": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "timeZoneId",
+            "today",
+            "goodHabits",
+            "badHabits"
+          ],
+          "properties": {
+            "timeZoneId": {
+              "type": "string"
+            },
+            "today": {
+              "type": "string",
+              "format": "date"
+            },
+            "goodHabits": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/GoodHabitDto"
+              }
+            },
+            "badHabits": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/BadHabitDto"
+              }
+            }
+          }
+        },
+        "GoodHabitDto": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "weekdays",
+            "times",
+            "todaysTimes",
+            "todaysCheckedTimes",
+            "scheduledToday",
+            "completedToday",
+            "currentStreak",
+            "bestStreak",
+            "history"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "guid"
+            },
+            "name": {
+              "type": "string"
+            },
+            "weekdays": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/DayOfWeek"
+              }
+            },
+            "times": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "time"
+              }
+            },
+            "todaysTimes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "time"
+              }
+            },
+            "todaysCheckedTimes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "time"
+              }
+            },
+            "scheduledToday": {
+              "type": "boolean"
+            },
+            "completedToday": {
+              "type": "boolean"
+            },
+            "currentStreak": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "bestStreak": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "history": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/HabitHistoryDayDto"
+              }
+            }
+          }
+        },
+        "DayOfWeek": {
+          "type": "string",
+          "description": "",
+          "x-enumNames": [
+            "Sunday",
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday"
+          ],
+          "enum": [
+            "Sunday",
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday"
+          ]
+        },
+        "HabitHistoryDayDto": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "date",
+            "scheduled",
+            "completed",
+            "checkedTimes",
+            "slipCount"
+          ],
+          "properties": {
+            "date": {
+              "type": "string",
+              "format": "date"
+            },
+            "scheduled": {
+              "type": "boolean"
+            },
+            "completed": {
+              "type": "boolean"
+            },
+            "checkedTimes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "time"
+              }
+            },
+            "slipCount": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        },
+        "BadHabitDto": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name",
+            "createdOnUtc",
+            "timerStartedAtUtc",
+            "canUndoSlip",
+            "recentSlips",
+            "history"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "guid"
+            },
+            "name": {
+              "type": "string"
+            },
+            "createdOnUtc": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "timerStartedAtUtc": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "lastSlipAtUtc": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+            },
+            "canUndoSlip": {
+              "type": "boolean"
+            },
+            "recentSlips": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/HabitSlipDto"
+              }
+            },
+            "history": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/HabitHistoryDayDto"
+              }
+            }
+          }
+        },
+        "HabitSlipDto": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "slippedAtUtc",
+            "localDate"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "guid"
+            },
+            "slippedAtUtc": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "localDate": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        },
+        "CheckOffHabitTimeRequest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "time"
+          ],
+          "properties": {
+            "time": {
+              "type": "string",
+              "format": "time"
+            }
+          }
+        },
+        "CreateBadHabitRequest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "lastSlipAtUtc": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+            }
+          }
+        },
+        "CreateGoodHabitRequest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "weekdays",
+            "times"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "weekdays": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/DayOfWeek"
+              }
+            },
+            "times": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "time"
+              }
+            }
+          }
+        },
+        "RecordHabitSlipRequest": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "slippedAtUtc": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+            }
+          }
+        },
+        "SaveHabitTimeZoneRequest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "timeZoneId"
+          ],
+          "properties": {
+            "timeZoneId": {
+              "type": "string"
+            }
+          }
+        },
+        "UndoHabitCheckOffRequest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "time"
+          ],
+          "properties": {
+            "time": {
+              "type": "string",
+              "format": "time"
+            }
+          }
+        },
+        "UpdateBadHabitRequest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "UpdateGoodHabitRequest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "weekdays",
+            "times"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "weekdays": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/DayOfWeek"
+              }
+            },
+            "times": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "time"
+              }
+            }
+          }
+        }
     },
     "securitySchemes": {
       "JWTBearerAuth": {

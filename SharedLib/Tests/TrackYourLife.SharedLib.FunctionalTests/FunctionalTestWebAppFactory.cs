@@ -9,6 +9,7 @@ using Testcontainers.PostgreSql;
 using TrackYourLife.App;
 using TrackYourLife.Modules.Common.Infrastructure.Data;
 using TrackYourLife.Modules.GuitarTabs.Infrastructure.Data;
+using TrackYourLife.Modules.Habits.Infrastructure.Data;
 using TrackYourLife.Modules.Nutrition.Infrastructure.Data;
 using TrackYourLife.Modules.Reading.Infrastructure.Data;
 using TrackYourLife.Modules.Trainings.Infrastructure.Data;
@@ -122,6 +123,8 @@ public abstract class FunctionalTestWebAppFactory : WebApplicationFactory<Progra
             services.AddDbContext<ReadingReadDbContext>();
             services.AddDbContext<GuitarTabsWriteDbContext>();
             services.AddDbContext<GuitarTabsReadDbContext>();
+            services.AddDbContext<HabitsWriteDbContext>();
+            services.AddDbContext<HabitsReadDbContext>();
 
             services.AddMassTransitTestHarness();
 
