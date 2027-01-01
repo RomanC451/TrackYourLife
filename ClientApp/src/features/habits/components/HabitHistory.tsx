@@ -30,7 +30,7 @@ function goodSquareClass(status: ReturnType<typeof goodHistoryStatus>) {
     case "open":
       return "border border-primary/70 bg-primary/10";
     case "missed":
-      return "bg-foreground/10";
+      return "bg-foreground/[0.07]";
     case "off":
       return "border border-dashed border-foreground/20";
   }
@@ -46,11 +46,14 @@ function HabitHistory({ days, kind, today }: HabitHistoryProps) {
       ? [
           { label: "Done", swatch: "bg-primary" },
           { label: "Partial", swatch: "", style: partialStyle },
-          { label: "Missed", swatch: "bg-foreground/10" },
-          { label: "Off", swatch: "border border-dashed border-foreground/25" },
+          { label: "Missed", swatch: "bg-foreground/[0.07]" },
+          {
+            label: "Off",
+            swatch: "border border-dashed border-foreground/25",
+          },
         ]
       : [
-          { label: "Clear", swatch: "bg-foreground/10" },
+          { label: "Clear", swatch: "bg-foreground/[0.08]" },
           {
             label: "Slips",
             swatch: "bg-destructive/25 ring-1 ring-inset ring-destructive/50",
@@ -59,13 +62,10 @@ function HabitHistory({ days, kind, today }: HabitHistoryProps) {
 
   return (
     <div>
-      <p className="mb-1.5 text-xs font-medium text-muted-foreground">
+      <p className="mb-1.5 text-[11px] font-medium text-muted-foreground">
         Last 14 days
       </p>
-      <ol
-        className="grid gap-1"
-        style={{ gridTemplateColumns: "repeat(14, minmax(0, 1fr))" }}
-      >
+      <ol className="grid grid-cols-[repeat(14,minmax(0,1fr))] gap-1">
         {days.map((day) => {
           const isToday = day.date === today;
           const status = kind === "good" ? goodHistoryStatus(day, today) : null;
@@ -101,13 +101,14 @@ function HabitHistory({ days, kind, today }: HabitHistoryProps) {
                 title={`${formatHistoryDate(day.date)} · ${label}`}
                 style={status === "partial" ? partialStyle : undefined}
                 className={cn(
-                  "flex h-6 w-full items-center justify-center rounded-sm text-[10px] font-semibold leading-none tabular-nums",
+                  "flex h-6 w-full items-center justify-center rounded-[5px] text-[10px] leading-none font-semibold tabular-nums",
                   kind === "good" && status
                     ? goodSquareClass(status)
                     : day.slipCount > 0
-                      ? "bg-destructive/25 text-destructive ring-1 ring-inset ring-destructive/50"
-                      : "bg-foreground/10",
-                  isToday && "ring-2 ring-primary/50 ring-offset-2 ring-offset-card",
+                      ? "bg-destructive/25 text-destructive ring-1 ring-destructive/50 ring-inset"
+                      : "bg-foreground/[0.08]",
+                  isToday &&
+                    "ring-2 ring-primary/50 ring-offset-2 ring-offset-card",
                 )}
               >
                 {kind === "good" && status === "done" ? (
@@ -115,23 +116,26 @@ function HabitHistory({ days, kind, today }: HabitHistoryProps) {
                 ) : kind === "bad" && day.slipCount > 0 ? (
                   day.slipCount
                 ) : kind === "bad" ? (
-                  <span aria-hidden className="size-1 rounded-full bg-foreground/30" />
+                  <span
+                    aria-hidden
+                    className="size-1 rounded-full bg-foreground/30"
+                  />
                 ) : null}
               </span>
               <span className="sr-only">
-                {day.date}: {label}
+                {formatHistoryDate(day.date)}: {label}
               </span>
             </li>
           );
         })}
       </ol>
-      <ul className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+      <ul className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
         {legend.map((item) => (
           <li key={item.label} className="flex items-center gap-1.5">
             <span
               aria-hidden
               style={item.style}
-              className={cn("size-2.5 rounded-sm", item.swatch)}
+              className={cn("size-2.5 rounded-[3px]", item.swatch)}
             />
             {item.label}
           </li>

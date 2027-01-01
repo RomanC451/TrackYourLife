@@ -1,11 +1,12 @@
+import { useRef } from "react";
 import { ChevronDown, Pencil, Trash2, Undo2 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { BadHabitDto } from "@/services/openapi";
 
 import { formatUtcInLocal, slipElapsed } from "../lib/habitTime";
 import HabitHistory from "./HabitHistory";
+import { btnBase, btnGhost, btnGhostDanger } from "./habitUi";
 
 type BadHabitRowProps = {
   habit: BadHabitDto;
@@ -34,6 +35,12 @@ function BadHabitRow({
 }: BadHabitRowProps) {
   const timer = slipElapsed(habit.timerStartedAtUtc, nowMs);
   const lastSlip = habit.lastSlipAtUtc;
+  const since = habit.timerStartedAtUtc;
+
+  // Flash the timer only after a slip is recorded or undone, never on first paint.
+  const firstSince = useRef(since);
+  const flash = since !== firstSince.current;
+
   const timerTitle = lastSlip
     ? `Counting since your last slip on ${formatUtcInLocal(lastSlip)}`
     : "No slips yet. Counting since this habit was created";
@@ -42,11 +49,13 @@ function BadHabitRow({
     <li>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 px-3.5 py-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:gap-x-4 sm:px-4 sm:py-2.5">
         <div className="min-w-0 sm:col-start-1 sm:row-start-1">
-          <p className="truncate text-[15px] font-medium leading-tight">
+          <p className="truncate text-[15px] leading-tight font-medium tracking-[-0.01em]">
             {habit.name}
           </p>
           <p className="mt-1 truncate text-xs leading-none text-muted-foreground tabular-nums">
-            {lastSlip ? `Last slip ${formatUtcInLocal(lastSlip)}` : "No slips yet"}
+            {lastSlip
+              ? `Last slip ${formatUtcInLocal(lastSlip)}`
+              : "No slips yet"}
           </p>
         </div>
 
@@ -60,10 +69,13 @@ function BadHabitRow({
                 ? `Hide details for ${habit.name}`
                 : `Show details for ${habit.name}`
             }
-            className="grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.07] hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
           >
             <ChevronDown
-              className={cn("size-4 transition-transform", expanded && "rotate-180")}
+              className={cn(
+                "size-4 transition-transform duration-200",
+                expanded && "rotate-180",
+              )}
               aria-hidden
             />
           </button>
@@ -73,9 +85,15 @@ function BadHabitRow({
           <div className="flex min-w-0 items-center gap-2.5" title={timerTitle}>
             <span
               aria-hidden
-              className="size-1.5 shrink-0 animate-pulse rounded-full bg-primary"
+              className="animate-pulse-soft size-1.5 shrink-0 rounded-full bg-primary"
             />
-            <p className="whitespace-nowrap font-mono text-2xl font-semibold leading-none tabular-nums">
+            <p
+              key={since}
+              className={cn(
+                "font-mono text-[22px] leading-none font-semibold tracking-[-0.02em] whitespace-nowrap tabular-nums sm:text-2xl",
+                flash && "animate-timer-flash",
+              )}
+            >
               {timer.days}
               <span className="ml-0.5 font-sans text-xs font-medium text-muted-foreground">
                 d
@@ -91,7 +109,7 @@ function BadHabitRow({
                 m
               </span>
             </p>
-            <span className="sr-only">
+            <span className="sr-only" aria-live="off">
               {`${timer.days} days, ${timer.hours} hours, ${timer.minutes} minutes ${
                 lastSlip
                   ? `since the last slip on ${formatUtcInLocal(lastSlip)}`
@@ -100,52 +118,46 @@ function BadHabitRow({
             </span>
           </div>
 
-          <Button
+          <button
             type="button"
-            variant="outline"
-            size="sm"
             onClick={onRecordSlip}
-            className="h-8 shrink-0"
+            className={cn(
+              btnBase,
+              "h-8 shrink-0 border border-foreground/15 bg-foreground/[0.05] px-3 text-[13px] text-foreground hover:border-destructive/50 hover:bg-destructive/10 hover:text-destructive active:translate-y-px",
+            )}
           >
             Record slip
-          </Button>
+          </button>
         </div>
       </div>
 
       {expanded ? (
-        <div className="border-t px-3.5 pb-3 pt-3 sm:px-4">
+        <div className="animate-reveal border-t border-border/70 px-3.5 pt-3 pb-3 sm:px-4">
           <HabitHistory days={habit.history} kind="bad" today={today} />
           <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-            <Button
+            <button
               type="button"
-              variant="ghost"
-              size="sm"
               onClick={onUndoSlip}
               disabled={!habit.canUndoSlip}
+              className={btnGhost}
             >
-              <Undo2 />
+              <Undo2 className="size-3.5" aria-hidden />
               Undo latest slip
-            </Button>
+            </button>
             {lastSlip ? (
-              <span className="text-xs text-muted-foreground tabular-nums max-sm:order-last max-sm:basis-full">
+              <span className="text-[11px] text-muted-foreground tabular-nums max-sm:order-last max-sm:basis-full">
                 Latest {formatUtcInLocal(lastSlip)}
               </span>
             ) : null}
             <span className="flex-1" />
-            <Button type="button" variant="ghost" size="sm" onClick={onEdit}>
-              <Pencil />
+            <button type="button" onClick={onEdit} className={btnGhost}>
+              <Pencil className="size-3.5" aria-hidden />
               Edit
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-              onClick={onDelete}
-            >
-              <Trash2 />
+            </button>
+            <button type="button" onClick={onDelete} className={btnGhostDanger}>
+              <Trash2 className="size-3.5" aria-hidden />
               Delete
-            </Button>
+            </button>
           </div>
         </div>
       ) : null}

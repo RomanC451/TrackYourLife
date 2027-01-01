@@ -1,11 +1,11 @@
 import { Check, ChevronDown, Flame, Pencil, Trash2, Undo2 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { GoodHabitDto } from "@/services/openapi";
 
 import { formatClockTime, scheduleLabel } from "../lib/habitTime";
 import HabitHistory from "./HabitHistory";
+import { btnGhost, btnGhostDanger } from "./habitUi";
 
 type GoodHabitRowProps = {
   habit: GoodHabitDto;
@@ -33,14 +33,19 @@ function GoodHabitRow({
   const checked = habit.todaysCheckedTimes.map(formatClockTime);
   const times = habit.todaysTimes.length > 0 ? habit.todaysTimes : habit.times;
   const done = habit.scheduledToday && habit.completedToday;
-  const left = Math.max(0, habit.todaysTimes.length - habit.todaysCheckedTimes.length);
+  const left = Math.max(
+    0,
+    habit.todaysTimes.length - habit.todaysCheckedTimes.length,
+  );
 
   return (
-    <li className={cn(done && "bg-primary/5")}>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-2 px-3.5 py-3 sm:grid-cols-[minmax(0,1fr)_4.5rem_6.5rem_auto_1.75rem] sm:gap-x-3 sm:px-4 sm:py-2.5">
+    <li className={cn("transition-colors", done && "bg-primary/[0.055]")}>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-2 px-3.5 py-3 sm:grid-cols-[minmax(0,1fr)_4.5rem_6.5rem_10.75rem_1.75rem] sm:gap-x-3 sm:px-4 sm:py-2.5">
         <div className="min-w-0 sm:col-start-1 sm:row-start-1">
           <p className="flex min-w-0 items-baseline gap-1.5 leading-tight">
-            <span className="truncate text-[15px] font-medium">{habit.name}</span>
+            <span className="truncate text-[15px] font-medium tracking-[-0.01em]">
+              {habit.name}
+            </span>
             <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">
               · {scheduleLabel(habit.weekdays)}
             </span>
@@ -52,17 +57,21 @@ function GoodHabitRow({
 
         <div className="col-start-3 row-start-2 flex items-center justify-end sm:col-start-2 sm:row-start-1">
           {!habit.scheduledToday ? (
-            <span className="text-xs leading-none text-muted-foreground">
+            <span className="text-xs leading-none text-muted-foreground/80">
               Rest day
             </span>
           ) : done ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold leading-4 text-primary-foreground">
+            <span
+              key="done"
+              className="animate-pop inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[11px] leading-4 font-semibold text-primary-foreground"
+            >
               <Check className="size-3" strokeWidth={3} aria-hidden />
               Done
             </span>
           ) : (
             <span className="text-xs leading-none text-muted-foreground tabular-nums">
-              <span className="font-semibold text-foreground">{left}</span> left
+              <span className="font-semibold text-foreground/90">{left}</span>{" "}
+              left
             </span>
           )}
         </div>
@@ -71,7 +80,9 @@ function GoodHabitRow({
           <span
             className={cn(
               "inline-flex items-center gap-1 tabular-nums",
-              habit.currentStreak > 0 ? "text-primary" : "text-muted-foreground",
+              habit.currentStreak > 0
+                ? "text-primary"
+                : "text-muted-foreground/70",
             )}
             title={`Current streak ${habit.currentStreak} · Best streak ${habit.bestStreak}`}
           >
@@ -82,7 +93,13 @@ function GoodHabitRow({
               )}
               aria-hidden
             />
-            <span className="text-sm font-semibold leading-none">
+            <span
+              key={habit.currentStreak}
+              className={cn(
+                "text-sm leading-none font-semibold",
+                habit.currentStreak > 0 && "animate-pop",
+              )}
+            >
               {habit.currentStreak}
             </span>
           </span>
@@ -103,7 +120,7 @@ function GoodHabitRow({
             const on = checked.includes(clock);
             return (
               <button
-                key={time}
+                key={`${clock}-${on}`}
                 type="button"
                 disabled={!habit.scheduledToday || busy}
                 aria-pressed={on}
@@ -114,10 +131,10 @@ function GoodHabitRow({
                 }
                 onClick={() => onToggleTime(time, on)}
                 className={cn(
-                  "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-medium leading-none tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-default disabled:opacity-40",
+                  "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] leading-none font-medium tabular-nums transition-colors focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-card focus-visible:outline-none disabled:cursor-default disabled:opacity-40",
                   on
-                    ? "bg-primary text-primary-foreground hover:bg-primary/85"
-                    : "border border-border bg-background text-foreground hover:border-primary/50 hover:bg-primary/10",
+                    ? "animate-pop bg-primary text-primary-foreground hover:bg-primary/85"
+                    : "border border-border bg-foreground/[0.035] text-foreground/85 hover:border-primary/50 hover:bg-primary/10 hover:text-foreground",
                 )}
               >
                 {on ? (
@@ -143,44 +160,40 @@ function GoodHabitRow({
               ? `Hide details for ${habit.name}`
               : `Show details for ${habit.name}`
           }
-          className="col-start-3 row-start-1 grid size-7 shrink-0 place-items-center justify-self-end rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring sm:col-start-5 sm:row-start-1"
+          className="col-start-3 row-start-1 grid size-7 shrink-0 place-items-center justify-self-end rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.07] hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none sm:col-start-5 sm:row-start-1"
         >
           <ChevronDown
-            className={cn("size-4 transition-transform", expanded && "rotate-180")}
+            className={cn(
+              "size-4 transition-transform duration-200",
+              expanded && "rotate-180",
+            )}
             aria-hidden
           />
         </button>
       </div>
 
       {expanded ? (
-        <div className="border-t px-3.5 pb-3 pt-3 sm:px-4">
+        <div className="animate-reveal border-t border-border/70 px-3.5 pt-3 pb-3 sm:px-4">
           <HabitHistory days={habit.history} kind="good" today={today} />
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <Button
+            <button
               type="button"
-              variant="ghost"
-              size="sm"
               onClick={onUndoToday}
               disabled={habit.todaysCheckedTimes.length === 0}
+              className={btnGhost}
             >
-              <Undo2 />
+              <Undo2 className="size-3.5" aria-hidden />
               Undo today
-            </Button>
+            </button>
             <span className="flex-1" />
-            <Button type="button" variant="ghost" size="sm" onClick={onEdit}>
-              <Pencil />
+            <button type="button" onClick={onEdit} className={btnGhost}>
+              <Pencil className="size-3.5" aria-hidden />
               Edit
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-              onClick={onDelete}
-            >
-              <Trash2 />
+            </button>
+            <button type="button" onClick={onDelete} className={btnGhostDanger}>
+              <Trash2 className="size-3.5" aria-hidden />
               Delete
-            </Button>
+            </button>
           </div>
         </div>
       ) : null}
