@@ -61,12 +61,20 @@ export function useTunerMicrophone() {
     let stopped = false;
     let lastDetectAt = 0;
 
+    const resumeOnGesture = () => {
+      if (!stopped && audioContext?.state === "suspended") {
+        void audioContext.resume();
+      }
+    };
+
     const stop = () => {
       if (stopped) {
         return;
       }
       stopped = true;
       cancelAnimationFrame(frame);
+      window.removeEventListener("pointerdown", resumeOnGesture);
+      window.removeEventListener("keydown", resumeOnGesture);
       stream?.getTracks().forEach((track) => track.stop());
       void audioContext?.close();
     };
@@ -91,6 +99,22 @@ export function useTunerMicrophone() {
         }
 
         audioContext = new AudioContext();
+        if (audioContext.state === "suspended") {
+          try {
+            await audioContext.resume();
+          } catch {
+            // Some browsers keep the context suspended until a later gesture.
+          }
+        }
+        if (stopped || id !== requestId.current) {
+          stream.getTracks().forEach((track) => track.stop());
+          void audioContext.close();
+          return;
+        }
+
+        window.addEventListener("pointerdown", resumeOnGesture);
+        window.addEventListener("keydown", resumeOnGesture);
+
         const source = audioContext.createMediaStreamSource(stream);
         const analyser = audioContext.createAnalyser();
         analyser.fftSize = 4096;
@@ -107,6 +131,9 @@ export function useTunerMicrophone() {
             return;
           }
           lastDetectAt = time;
+          if (audioContext?.state === "suspended") {
+            void audioContext.resume();
+          }
           analyser.getFloatTimeDomainData(samples);
           const nextPitch = detectPitch(
             downsample(samples, DOWNSAMPLE),
