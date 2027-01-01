@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -12,11 +13,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { BadHabitDto } from "@/services/openapi";
 
+import { dateTimeLocalToUtcIso, toDateTimeLocalValue } from "../lib/habitTime";
 import {
   useCreateBadHabitMutation,
   useUpdateBadHabitMutation,
 } from "../mutations/habitMutations";
-import { dateTimeLocalToUtcIso, toDateTimeLocalValue } from "../lib/habitTime";
 
 type BadHabitDialogProps = {
   habit?: BadHabitDto;
@@ -58,7 +59,14 @@ function BadHabitDialog({ habit, onClose }: BadHabitDialogProps) {
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit bad habit" : "Add bad habit"}</DialogTitle>
+          <DialogTitle>
+            {isEdit ? "Edit bad habit" : "Add bad habit"}
+          </DialogTitle>
+          <DialogDescription>
+            {isEdit
+              ? "Rename this habit. The slip-free timer stays as it is."
+              : "The timer starts now unless you enter the last slip. A last slip can be from before this habit was created."}
+          </DialogDescription>
         </DialogHeader>
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div className="space-y-2">
@@ -67,14 +75,13 @@ function BadHabitDialog({ habit, onClose }: BadHabitDialogProps) {
               id="bad-habit-name"
               value={name}
               onChange={(event) => setName(event.target.value)}
+              placeholder="Late-night scrolling"
               autoFocus
             />
           </div>
           {!isEdit ? (
             <div className="space-y-2">
-              <Label htmlFor="bad-habit-last-slip">
-                Last slip (optional)
-              </Label>
+              <Label htmlFor="bad-habit-last-slip">Last slip (optional)</Label>
               <Input
                 id="bad-habit-last-slip"
                 type="datetime-local"

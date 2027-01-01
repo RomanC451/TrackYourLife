@@ -1,12 +1,19 @@
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { Check, Shield } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import HomeSection from "@/features/home/components/HomeSection";
-import { formatClockTime, formatSlipTimer } from "@/features/habits/lib/habitTime";
+import {
+  formatClockTime,
+  formatSlipTimer,
+  getSlipTimerParts,
+  slipFreeStatusLabel,
+} from "@/features/habits/lib/habitTime";
 import { habitsQueryOptions } from "@/features/habits/queries/habitsQueries";
+import HomeSection from "@/features/home/components/HomeSection";
 
 function HomeHabitsSection() {
   const query = useQuery(habitsQueryOptions.home);
@@ -18,6 +25,10 @@ function HomeHabitsSection() {
   }, []);
 
   const data = query.data;
+  const remainingCount = data?.remainingGoodHabits.reduce(
+    (sum, habit) => sum + habit.remainingTimes.length,
+    0,
+  );
 
   return (
     <HomeSection
@@ -41,18 +52,41 @@ function HomeHabitsSection() {
         <div className="grid gap-4 @3xl/page-card:grid-cols-2">
           <Card>
             <CardContent className="space-y-3 pt-6">
-              <p className="font-medium">Still to check off</p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-medium">Still to check off</p>
+                {remainingCount === 0 ? (
+                  <Badge
+                    variant="secondary"
+                    className="gap-1 rounded-full font-normal [&_svg]:size-3.5"
+                  >
+                    <Check />
+                    All done
+                  </Badge>
+                ) : (
+                  <Badge variant="outline" className="rounded-full font-normal">
+                    {remainingCount} left
+                  </Badge>
+                )}
+              </div>
               {data.remainingGoodHabits.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
                   No good-habit check-offs left today.
                 </p>
               ) : (
-                <ul className="space-y-2 text-sm">
+                <ul className="space-y-3 text-sm">
                   {data.remainingGoodHabits.map((habit) => (
-                    <li key={habit.id}>
-                      <span className="font-medium">{habit.name}</span>
-                      {": "}
-                      {habit.remainingTimes.map(formatClockTime).join(", ")}
+                    <li key={habit.id} className="space-y-1.5">
+                      <p className="font-medium">{habit.name}</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {habit.remainingTimes.map((time) => (
+                          <span
+                            key={time}
+                            className="rounded-md border bg-muted/50 px-2 py-1 text-xs"
+                          >
+                            {formatClockTime(time)}
+                          </span>
+                        ))}
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -67,13 +101,30 @@ function HomeHabitsSection() {
                   No bad habits yet.
                 </p>
               ) : (
-                <ul className="space-y-2 text-sm">
-                  {data.badHabits.map((habit) => (
-                    <li key={habit.id} className="flex justify-between gap-3">
-                      <span className="font-medium">{habit.name}</span>
-                      <span>{formatSlipTimer(habit.timerStartedAtUtc, nowMs)}</span>
-                    </li>
-                  ))}
+                <ul className="space-y-3 text-sm">
+                  {data.badHabits.map((habit) => {
+                    const parts = getSlipTimerParts(
+                      habit.timerStartedAtUtc,
+                      nowMs,
+                    );
+                    return (
+                      <li
+                        key={habit.id}
+                        className="flex items-start justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-medium">{habit.name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {slipFreeStatusLabel(parts)}
+                          </p>
+                        </div>
+                        <span className="inline-flex items-center gap-1 font-medium tabular-nums">
+                          <Shield className="h-3.5 w-3.5 text-muted-foreground" />
+                          {formatSlipTimer(habit.timerStartedAtUtc, nowMs)}
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </CardContent>
