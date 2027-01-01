@@ -1,23 +1,26 @@
 import { useState } from "react";
+import { Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Toggle } from "@/components/ui/toggle";
+import { cn } from "@/lib/utils";
 import type { DayOfWeek, GoodHabitDto } from "@/services/openapi";
 
+import { formatClockTime, toApiTime, WEEKDAYS } from "../lib/habitTime";
 import {
   useCreateGoodHabitMutation,
   useUpdateGoodHabitMutation,
 } from "../mutations/habitMutations";
-import { formatClockTime, toApiTime, WEEKDAYS } from "../lib/habitTime";
 
 type GoodHabitDialogProps = {
   habit?: GoodHabitDto;
@@ -83,40 +86,60 @@ function GoodHabitDialog({ habit, onClose }: GoodHabitDialogProps) {
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit good habit" : "Add good habit"}</DialogTitle>
+          <DialogTitle>
+            {isEdit ? "Edit good habit" : "Add good habit"}
+          </DialogTitle>
+          <DialogDescription>
+            Choose the days and clock times you want to check off. Each time is
+            its own win.
+          </DialogDescription>
         </DialogHeader>
-        <form className="space-y-4" onSubmit={handleSubmit}>
+        <form className="space-y-5" onSubmit={handleSubmit}>
           <div className="space-y-2">
             <Label htmlFor="good-habit-name">Name</Label>
             <Input
               id="good-habit-name"
               value={name}
               onChange={(event) => setName(event.target.value)}
+              placeholder="Morning walk"
               autoFocus
             />
           </div>
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">Weekdays</legend>
-            <div className="flex flex-wrap gap-3">
-              {WEEKDAYS.map((day) => (
-                <label key={day} className="flex items-center gap-2 text-sm">
-                  <Checkbox
-                    checked={weekdays.includes(day)}
-                    onCheckedChange={(checked) =>
-                      toggleWeekday(day, checked === true)
-                    }
-                  />
-                  {day.slice(0, 3)}
-                </label>
-              ))}
+            <div className="flex flex-wrap gap-2">
+              {WEEKDAYS.map((day) => {
+                const selected = weekdays.includes(day);
+                return (
+                  <Toggle
+                    key={day}
+                    pressed={selected}
+                    onPressedChange={(checked) => toggleWeekday(day, checked)}
+                    variant="outline"
+                    aria-label={day}
+                    className={cn(
+                      "min-h-10 min-w-12 px-3",
+                      selected
+                        ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+                        : "text-muted-foreground",
+                    )}
+                  >
+                    {day.slice(0, 3)}
+                  </Toggle>
+                );
+              })}
             </div>
           </fieldset>
           <div className="space-y-2">
             <Label>Clock times</Label>
+            <p className="text-sm text-muted-foreground">
+              You can check a time off any time on the scheduled day.
+            </p>
             {times.map((time, index) => (
               <div key={`${time}-${index}`} className="flex gap-2">
                 <Input
                   type="time"
+                  aria-label={`Clock time ${index + 1}`}
                   value={time}
                   onChange={(event) =>
                     setTimes((current) =>
@@ -129,13 +152,15 @@ function GoodHabitDialog({ habit, onClose }: GoodHabitDialogProps) {
                 <Button
                   type="button"
                   variant="outline"
+                  size="icon"
+                  aria-label={`Remove clock time ${index + 1}`}
                   onClick={() =>
                     setTimes((current) =>
                       current.filter((_, itemIndex) => itemIndex !== index),
                     )
                   }
                 >
-                  Remove
+                  <Trash2 />
                 </Button>
               </div>
             ))}
@@ -144,6 +169,7 @@ function GoodHabitDialog({ habit, onClose }: GoodHabitDialogProps) {
               variant="outline"
               onClick={() => setTimes((current) => [...current, "12:00"])}
             >
+              <Plus />
               Add time
             </Button>
           </div>

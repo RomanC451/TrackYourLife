@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { CircleOff, Sparkles } from "lucide-react";
+import { toast } from "sonner";
 
 import PageTitle from "@/components/common/PageTitle";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,10 +16,11 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { BadHabitDto, GoodHabitDto } from "@/services/openapi";
 
+import { formatClockTime } from "../lib/habitTime";
 import {
   useCheckOffHabitTimeMutation,
   useDeleteHabitMutation,
@@ -25,14 +29,12 @@ import {
   useUndoTodaysHabitCheckOffsMutation,
 } from "../mutations/habitMutations";
 import { habitsQueryOptions } from "../queries/habitsQueries";
-import {
-  formatClockTime,
-  formatSlipTimer,
-  formatUtcInLocal,
-} from "../lib/habitTime";
+import BadHabitCard from "./BadHabitCard";
 import BadHabitDialog from "./BadHabitDialog";
+import GoodHabitCard from "./GoodHabitCard";
 import GoodHabitDialog from "./GoodHabitDialog";
-import HabitHistory from "./HabitHistory";
+import HabitsEmptyState from "./HabitsEmptyState";
+import HabitsTodaySummary from "./HabitsTodaySummary";
 import RecordSlipDialog from "./RecordSlipDialog";
 
 type DialogState =
@@ -64,198 +66,177 @@ function HabitsPage() {
     overview &&
     overview.goodHabits.length === 0 &&
     overview.badHabits.length === 0;
+  const checkOffBusy = checkOff.isPending || undoCheckOff.isPending;
 
   return (
     <div className="flex flex-col gap-6">
       <PageTitle title="Habits">
         <Button onClick={() => setDialog({ type: "good-create" })}>
+          <Sparkles />
           Add good habit
         </Button>
         <Button
           variant="outline"
           onClick={() => setDialog({ type: "bad-create" })}
         >
+          <CircleOff />
           Add bad habit
         </Button>
       </PageTitle>
 
       {query.isLoading ? (
-        <p className="text-muted-foreground">Loading habits…</p>
+        <div className="space-y-4">
+          <div className="grid gap-4 md:grid-cols-2">
+            <Skeleton className="h-36 rounded-xl" />
+            <Skeleton className="h-36 rounded-xl" />
+          </div>
+          <Skeleton className="h-56 rounded-xl" />
+        </div>
       ) : query.isError ? (
-        <p className="text-destructive">Could not load habits.</p>
+        <Alert variant="destructive">
+          <AlertTitle>Could not load habits</AlertTitle>
+          <AlertDescription className="flex flex-col gap-2">
+            <p>Check your connection and try again.</p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="w-fit"
+              onClick={() => query.refetch()}
+            >
+              Retry
+            </Button>
+          </AlertDescription>
+        </Alert>
       ) : isEmpty ? (
-        <Card>
-          <CardContent className="space-y-4 pt-6">
-            <p>No habits yet. Add a good habit to check off, or a bad habit to time.</p>
-            <div className="flex flex-wrap gap-2">
-              <Button onClick={() => setDialog({ type: "good-create" })}>
-                Add first good habit
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => setDialog({ type: "bad-create" })}
-              >
-                Add first bad habit
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      ) : (
+        <HabitsEmptyState
+          onAddGood={() => setDialog({ type: "good-create" })}
+          onAddBad={() => setDialog({ type: "bad-create" })}
+        />
+      ) : overview ? (
         <>
+          <HabitsTodaySummary overview={overview} nowMs={nowMs} />
+
           <section className="space-y-4">
-            <h2 className="text-xl font-semibold">Good habits</h2>
-            {overview?.goodHabits.length ? (
+            <div className="flex items-end justify-between gap-2">
+              <div>
+                <h2 className="text-xl font-semibold">Good habits</h2>
+                <p className="text-sm text-muted-foreground">
+                  Check off each time. A day counts when every time is done.
+                </p>
+              </div>
+            </div>
+            {overview.goodHabits.length ? (
               overview.goodHabits.map((habit) => (
-                <Card key={habit.id}>
-                  <CardHeader className="flex flex-row items-start justify-between gap-3">
-                    <div>
-                      <CardTitle>{habit.name}</CardTitle>
-                      <p className="text-sm text-muted-foreground">
-                        Current streak {habit.currentStreak} · Best streak{" "}
-                        {habit.bestStreak}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setDialog({ type: "good-edit", habit })}
-                      >
-                        Edit
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          setDialog({
-                            type: "delete",
-                            id: habit.id,
-                            name: habit.name,
-                          })
-                        }
-                      >
-                        Delete
-                      </Button>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    {habit.scheduledToday ? (
-                      <div className="space-y-2">
-                        {habit.todaysTimes.map((time) => {
-                          const checked = habit.todaysCheckedTimes.includes(time);
-                          return (
-                            <label
-                              key={time}
-                              className="flex items-center gap-2 text-sm"
-                            >
-                              <Checkbox
-                                checked={checked}
-                                onCheckedChange={(value) => {
-                                  if (value === true) {
-                                    checkOff.mutate({ id: habit.id, time });
-                                  } else {
-                                    undoCheckOff.mutate({ id: habit.id, time });
-                                  }
-                                }}
-                              />
-                              {formatClockTime(time)}
-                            </label>
+                <GoodHabitCard
+                  key={habit.id}
+                  habit={habit}
+                  isBusy={checkOffBusy || undoToday.isPending}
+                  onEdit={() => setDialog({ type: "good-edit", habit })}
+                  onDelete={() =>
+                    setDialog({
+                      type: "delete",
+                      id: habit.id,
+                      name: habit.name,
+                    })
+                  }
+                  onCheckOff={(time) =>
+                    checkOff.mutate(
+                      { id: habit.id, time },
+                      {
+                        onSuccess: () => {
+                          const remainingAfter = habit.todaysTimes.filter(
+                            (scheduledTime) =>
+                              scheduledTime !== time &&
+                              !habit.todaysCheckedTimes.includes(scheduledTime),
                           );
-                        })}
-                        {habit.todaysCheckedTimes.length > 0 ? (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => undoToday.mutate(habit.id)}
-                          >
-                            Undo today's check-offs
-                          </Button>
-                        ) : null}
-                      </div>
-                    ) : (
-                      <p className="text-sm text-muted-foreground">
-                        Not scheduled today.
-                      </p>
-                    )}
-                    <HabitHistory days={habit.history} kind="good" />
-                  </CardContent>
-                </Card>
+                          if (remainingAfter.length === 0) {
+                            const nextStreak = habit.completedToday
+                              ? habit.currentStreak
+                              : habit.currentStreak + 1;
+                            toast.success(
+                              nextStreak > 0
+                                ? `${habit.name} is done. ${nextStreak}-day streak.`
+                                : `${habit.name} is done for today.`,
+                            );
+                          } else {
+                            toast.success(
+                              `${formatClockTime(time)} checked off.`,
+                            );
+                          }
+                        },
+                      },
+                    )
+                  }
+                  onUndoCheckOff={(time) =>
+                    undoCheckOff.mutate({ id: habit.id, time })
+                  }
+                  onUndoToday={() => undoToday.mutate(habit.id)}
+                />
               ))
             ) : (
-              <p className="text-sm text-muted-foreground">
-                No good habits yet.
-              </p>
+              <Card>
+                <CardContent className="flex flex-col items-start gap-3 pt-6">
+                  <p className="text-sm text-muted-foreground">
+                    No good habits yet. Add one to start checking off times.
+                  </p>
+                  <Button
+                    size="sm"
+                    onClick={() => setDialog({ type: "good-create" })}
+                  >
+                    Add good habit
+                  </Button>
+                </CardContent>
+              </Card>
             )}
           </section>
 
           <section className="space-y-4">
-            <h2 className="text-xl font-semibold">Bad habits</h2>
-            {overview?.badHabits.length ? (
+            <div>
+              <h2 className="text-xl font-semibold">Bad habits</h2>
+              <p className="text-sm text-muted-foreground">
+                The timer is a streak worth protecting. Record a slip if it
+                happens.
+              </p>
+            </div>
+            {overview.badHabits.length ? (
               overview.badHabits.map((habit) => (
-                <Card key={habit.id}>
-                  <CardHeader className="flex flex-row items-start justify-between gap-3">
-                    <div>
-                      <CardTitle>{habit.name}</CardTitle>
-                      <p className="text-2xl font-semibold">
-                        {formatSlipTimer(habit.timerStartedAtUtc, nowMs)}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {habit.lastSlipAtUtc
-                          ? `Last slip ${formatUtcInLocal(habit.lastSlipAtUtc)}`
-                          : "Timer started when this habit was created"}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setDialog({ type: "bad-edit", habit })}
-                      >
-                        Edit
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          setDialog({
-                            type: "delete",
-                            id: habit.id,
-                            name: habit.name,
-                          })
-                        }
-                      >
-                        Delete
-                      </Button>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        size="sm"
-                        onClick={() => setDialog({ type: "slip", habit })}
-                      >
-                        Record slip
-                      </Button>
-                      {habit.canUndoSlip ? (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => undoSlip.mutate(habit.id)}
-                        >
-                          Undo latest slip
-                        </Button>
-                      ) : null}
-                    </div>
-                    <HabitHistory days={habit.history} kind="bad" />
-                  </CardContent>
-                </Card>
+                <BadHabitCard
+                  key={habit.id}
+                  habit={habit}
+                  nowMs={nowMs}
+                  isBusy={undoSlip.isPending}
+                  onEdit={() => setDialog({ type: "bad-edit", habit })}
+                  onDelete={() =>
+                    setDialog({
+                      type: "delete",
+                      id: habit.id,
+                      name: habit.name,
+                    })
+                  }
+                  onRecordSlip={() => setDialog({ type: "slip", habit })}
+                  onUndoSlip={() => undoSlip.mutate(habit.id)}
+                />
               ))
             ) : (
-              <p className="text-sm text-muted-foreground">No bad habits yet.</p>
+              <Card>
+                <CardContent className="flex flex-col items-start gap-3 pt-6">
+                  <p className="text-sm text-muted-foreground">
+                    No bad habits yet. Add one to start a slip-free timer.
+                  </p>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setDialog({ type: "bad-create" })}
+                  >
+                    Add bad habit
+                  </Button>
+                </CardContent>
+              </Card>
             )}
           </section>
         </>
-      )}
+      ) : null}
 
       {dialog?.type === "good-create" ? (
         <GoodHabitDialog onClose={() => setDialog(null)} />
@@ -270,7 +251,10 @@ function HabitsPage() {
         <BadHabitDialog habit={dialog.habit} onClose={() => setDialog(null)} />
       ) : null}
       {dialog?.type === "slip" ? (
-        <RecordSlipDialog habit={dialog.habit} onClose={() => setDialog(null)} />
+        <RecordSlipDialog
+          habit={dialog.habit}
+          onClose={() => setDialog(null)}
+        />
       ) : null}
       <AlertDialog
         open={dialog?.type === "delete"}
@@ -278,14 +262,17 @@ function HabitsPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {dialog?.type === "delete" ? dialog.name : "habit"}?</AlertDialogTitle>
+            <AlertDialogTitle>
+              Delete {dialog?.type === "delete" ? dialog.name : "habit"}?
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              This removes the habit and its history.
+              This removes the habit and its history. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={() => {
                 if (dialog?.type === "delete") {
                   deleteHabit.mutate(dialog.id);

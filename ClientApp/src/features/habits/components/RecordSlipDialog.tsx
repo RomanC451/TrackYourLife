@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -12,11 +13,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { BadHabitDto } from "@/services/openapi";
 
+import { dateTimeLocalToUtcIso, toDateTimeLocalValue } from "../lib/habitTime";
 import { useRecordHabitSlipMutation } from "../mutations/habitMutations";
-import {
-  dateTimeLocalToUtcIso,
-  toDateTimeLocalValue,
-} from "../lib/habitTime";
 
 type RecordSlipDialogProps = {
   habit: BadHabitDto;
@@ -43,7 +41,9 @@ function RecordSlipDialog({ habit, onClose }: RecordSlipDialogProps) {
       });
       onClose();
     } catch {
-      setError("Could not record that slip. Choose a time from habit creation through now.");
+      setError(
+        "Could not record that slip. Choose a time from habit creation through now.",
+      );
     }
   }
 
@@ -52,6 +52,10 @@ function RecordSlipDialog({ habit, onClose }: RecordSlipDialogProps) {
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>Record a slip for {habit.name}</DialogTitle>
+          <DialogDescription>
+            Recording a slip restarts the timer. You can undo the latest slip if
+            this was a mistake.
+          </DialogDescription>
         </DialogHeader>
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div className="space-y-2">
