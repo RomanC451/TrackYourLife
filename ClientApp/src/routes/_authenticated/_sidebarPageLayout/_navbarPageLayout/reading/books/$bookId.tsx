@@ -15,6 +15,7 @@ export const Route = createFileRoute(
     queryClient.ensureQueryData(
       readingSessionsQueryOptions.bookChapterNotes(params.bookId),
     );
+    queryClient.ensureQueryData(readingSessionsQueryOptions.active);
   },
 });
 

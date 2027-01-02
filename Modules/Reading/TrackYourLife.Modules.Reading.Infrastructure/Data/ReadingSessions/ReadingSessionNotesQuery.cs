@@ -60,6 +60,56 @@ internal sealed class ReadingSessionNotesQuery(ReadingReadDbContext context) : I
         return await query.Skip(skip).Take(1).FirstOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<ReadingShortNoteReadModel>> GetRandomShortNotesByUserIdAsync(
+        UserId userId,
+        IReadOnlyCollection<ReadingSessionNoteId> excludeIds,
+        int limit,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var notesQuery = context.ReadingSessionNotes.Where(note => note.UserId == userId);
+        if (excludeIds.Count > 0)
+        {
+            notesQuery = notesQuery.Where(note => !excludeIds.Contains(note.Id));
+        }
+
+        var query =
+            from note in notesQuery
+            join book in context.Books on note.BookId equals book.Id
+            where book.UserId == userId
+            select new ReadingShortNoteReadModel(
+                note.Id,
+                note.BookId,
+                book.Title,
+                book.Author,
+                note.ChapterTitle,
+                note.Content,
+                note.CreatedOnUtc
+            );
+
+        var notes = await query.ToListAsync(cancellationToken);
+        if (notes.Count == 0 || limit <= 0)
+        {
+            return [];
+        }
+
+        return notes
+            .OrderBy(_ => Random.Shared.Next())
+            .Take(limit)
+            .ToList();
+    }
+
+    public async Task<int> CountByUserIdAsync(
+        UserId userId,
+        CancellationToken cancellationToken = default
+    ) =>
+        await (
+            from note in context.ReadingSessionNotes
+            join book in context.Books on note.BookId equals book.Id
+            where note.UserId == userId && book.UserId == userId
+            select note.Id
+        ).CountAsync(cancellationToken);
+
     private IQueryable<ReadingSessionNoteReadModel> ProjectNotes(
         IQueryable<ReadingSessionNoteReadModel> notes
     ) =>

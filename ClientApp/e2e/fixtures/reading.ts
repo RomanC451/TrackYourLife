@@ -14,7 +14,7 @@ export async function saveReadingSessionNote(
   content: string,
 ) {
   await page.getByLabel("Chapter title").fill(chapterTitle);
-  await page.getByLabel("Note").fill(content);
+  await page.getByRole("textbox", { name: "Note" }).fill(content);
 
   const response = page.waitForResponse(
     (apiResponse) =>
@@ -30,17 +30,17 @@ export async function saveReadingSessionNote(
 
 export async function gotoBooks(page: Page) {
   await page.goto("/reading/books");
-  await expectPageTitle(page, "Books");
+  await expectPageTitle(page, "Your books.");
 }
 
 export async function gotoReadingDashboard(page: Page) {
   await page.goto("/reading/dashboard");
-  await expectPageTitle(page, "Reading dashboard");
+  await expectPageTitle(page, "Your reading, at a glance.");
 }
 
 export async function gotoReadingHistory(page: Page) {
   await page.goto("/reading/history");
-  await expectPageTitle(page, "Reading history");
+  await expectPageTitle(page, "Finished sessions.");
 }
 
 export async function gotoOngoingReadingSession(page: Page) {
@@ -223,9 +223,7 @@ export async function createBookViaUi(
 
 export async function openBookDetail(page: Page, bookTitle: string) {
   await page.getByRole("link", { name: bookTitle, exact: true }).click();
-  await expect(
-    page.locator('[aria-current="page"]').filter({ hasText: bookTitle }),
-  ).toBeVisible({
+  await expect(page.getByRole("heading", { name: bookTitle })).toBeVisible({
     timeout: 15_000,
   });
 }
@@ -318,18 +316,13 @@ export async function setDailyReadingGoal(page: Page, pagesPerDay: number) {
   await dashboardResponse;
 }
 
-export async function openBookRowMenu(page: Page, bookTitle: string) {
-  const row = page.getByRole("row").filter({ hasText: bookTitle });
-  await row.getByRole("button", { name: "Open menu" }).click();
-}
-
 export async function editBookViaUi(
   page: Page,
   currentTitle: string,
   updatedTitle: string,
 ) {
-  await openBookRowMenu(page, currentTitle);
-  await page.getByRole("menuitem", { name: "Edit" }).click();
+  await openBookDetail(page, currentTitle);
+  await page.getByRole("link", { name: "Edit book" }).click();
 
   const dialog = page.getByRole("dialog");
   await expect(page.getByRole("heading", { name: "Edit book" })).toBeVisible();
@@ -345,14 +338,14 @@ export async function editBookViaUi(
   await dialog.getByRole("button", { name: "Save", exact: true }).click();
   await response;
 
-  await expect(page.getByText(updatedTitle, { exact: true })).toBeVisible({
+  await expect(page.getByRole("heading", { name: updatedTitle })).toBeVisible({
     timeout: 15_000,
   });
 }
 
 export async function deleteBookViaUi(page: Page, bookTitle: string) {
-  await openBookRowMenu(page, bookTitle);
-  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await openBookDetail(page, bookTitle);
+  await page.getByRole("button", { name: "Delete" }).click();
 
   const dialog = page.getByRole("alertdialog");
   await dialog.getByPlaceholder("Book title").fill(bookTitle);
@@ -380,7 +373,7 @@ export async function editSessionFromHistory(
 ) {
   await gotoReadingHistory(page);
 
-  const row = page.getByRole("row").filter({ hasText: bookTitle });
+  const row = page.getByRole("listitem").filter({ hasText: bookTitle });
   await row.getByRole("link", { name: "Edit" }).click();
 
   await expect(page.getByRole("heading", { name: /Edit session/ })).toBeVisible();

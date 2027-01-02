@@ -27,16 +27,18 @@ test.describe("reading navigation", () => {
 
   test("direct routes render page titles", async ({ page }) => {
     await gotoBooks(page);
-    await expect(page.locator(".text-3xl").filter({ hasText: "Books" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Your books." }),
+    ).toBeVisible();
 
     await gotoReadingDashboard(page);
     await expect(
-      page.locator(".text-3xl").filter({ hasText: "Reading dashboard" }),
+      page.getByRole("heading", { name: "Your reading, at a glance." }),
     ).toBeVisible();
 
     await gotoReadingHistory(page);
     await expect(
-      page.locator(".text-3xl").filter({ hasText: "Reading history" }),
+      page.getByRole("heading", { name: "Finished sessions." }),
     ).toBeVisible();
   });
 });

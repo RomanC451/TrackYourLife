@@ -7,10 +7,8 @@ import {
   FormControl,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -33,6 +31,12 @@ import {
   showsFinishedFields,
   showsStartingDate,
 } from "../schemas/bookStatusUtils";
+import { STATUS_LABEL } from "../../ui/ReadingDisplay";
+import {
+  readingInputClass,
+  readingLabelClass,
+  readingPrimaryButtonClass,
+} from "../../ui/readingUi";
 
 type BookFormProps = {
   defaultValues?: Partial<BookFormValues>;
@@ -138,42 +142,68 @@ function BookForm({
 
   return (
     <FormProvider {...form.form}>
-      <form onSubmit={handleFormSubmit} className="flex flex-col gap-4">
-        <FormField
-          control={form.form.control}
-          name="title"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Title</FormLabel>
-              <FormControl>
-                <Input {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.form.control}
-          name="author"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Author</FormLabel>
-              <FormControl>
-                <Input {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <div className="grid grid-cols-2 gap-4">
+      <form onSubmit={handleFormSubmit} className="flex flex-col gap-5">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <FormField
+            control={form.form.control}
+            name="title"
+            render={({ field }) => (
+              <FormItem className="sm:col-span-2">
+                <label htmlFor="title" className={readingLabelClass}>
+                  Title
+                </label>
+                <FormControl>
+                  <input
+                    id="title"
+                    maxLength={300}
+                    placeholder="The Left Hand of Darkness"
+                    className={readingInputClass}
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.form.control}
+            name="author"
+            render={({ field }) => (
+              <FormItem className="sm:col-span-2">
+                <label htmlFor="author" className={readingLabelClass}>
+                  Author
+                </label>
+                <FormControl>
+                  <input
+                    id="author"
+                    maxLength={300}
+                    placeholder="Ursula K. Le Guin"
+                    className={readingInputClass}
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
           <FormField
             control={form.form.control}
             name="totalPages"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Total pages</FormLabel>
+                <label htmlFor="totalPages" className={readingLabelClass}>
+                  Total pages
+                </label>
                 <FormControl>
-                  <Input type="number" min={1} {...field} />
+                  <input
+                    id="totalPages"
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    step={1}
+                    className={`${readingInputClass} tabular`}
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -184,77 +214,67 @@ function BookForm({
             name="currentPage"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Current page</FormLabel>
+                <label htmlFor="currentPage" className={readingLabelClass}>
+                  Current page
+                </label>
                 <FormControl>
-                  <Input type="number" min={0} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-        <FormField
-          control={form.form.control}
-          name="status"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Status</FormLabel>
-              <Select
-                onValueChange={field.onChange}
-                value={normalizeBookStatus(field.value)}
-              >
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {bookStatusOptions.map((option) => (
-                    <SelectItem key={option} value={option}>
-                      {option}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        {showStartingDate && (
-          <FormField
-            control={form.form.control}
-            name="startingDate"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Starting date</FormLabel>
-                <FormControl>
-                  <Input
-                    type="date"
-                    value={field.value ?? ""}
-                    onChange={(event) =>
-                      field.onChange(event.target.value || undefined)
-                    }
-                    onBlur={field.onBlur}
-                    name={field.name}
-                    ref={field.ref}
+                  <input
+                    id="currentPage"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    step={1}
+                    className={`${readingInputClass} tabular`}
+                    {...field}
                   />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
-        )}
-        {showFinishedFields && (
-          <>
+          <FormField
+            control={form.form.control}
+            name="status"
+            render={({ field }) => (
+              <FormItem>
+                <label htmlFor="status" className={readingLabelClass}>
+                  Status
+                </label>
+                <Select
+                  onValueChange={field.onChange}
+                  value={normalizeBookStatus(field.value)}
+                >
+                  <FormControl>
+                    <SelectTrigger id="status" className={readingInputClass}>
+                      <SelectValue />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {bookStatusOptions.map((option) => (
+                      <SelectItem key={option} value={option}>
+                        {STATUS_LABEL[option]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          {showStartingDate && (
             <FormField
               control={form.form.control}
-              name="finishDate"
+              name="startingDate"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Finish date</FormLabel>
+                  <label htmlFor="startingDate" className={readingLabelClass}>
+                    Starting date
+                  </label>
                   <FormControl>
-                    <Input
+                    <input
+                      id="startingDate"
                       type="date"
+                      className={readingInputClass}
                       value={field.value ?? ""}
                       onChange={(event) =>
                         field.onChange(event.target.value || undefined)
@@ -264,41 +284,87 @@ function BookForm({
                       ref={field.ref}
                     />
                   </FormControl>
+                  <p className="mt-1.5 text-xs text-muted-foreground">
+                    Left empty, this is set to today.
+                  </p>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.form.control}
-              name="rating"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Rating (1–5)</FormLabel>
-                  <Select
-                    onValueChange={(value) => field.onChange(Number(value))}
-                    value={field.value ? String(field.value) : undefined}
-                  >
+          )}
+          {showFinishedFields && (
+            <>
+              <FormField
+                control={form.form.control}
+                name="finishDate"
+                render={({ field }) => (
+                  <FormItem>
+                    <label htmlFor="finishDate" className={readingLabelClass}>
+                      Finish date
+                    </label>
                     <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a rating" />
-                      </SelectTrigger>
+                      <input
+                        id="finishDate"
+                        type="date"
+                        className={readingInputClass}
+                        value={field.value ?? ""}
+                        onChange={(event) =>
+                          field.onChange(event.target.value || undefined)
+                        }
+                        onBlur={field.onBlur}
+                        name={field.name}
+                        ref={field.ref}
+                      />
                     </FormControl>
-                    <SelectContent>
-                      {[1, 2, 3, 4, 5].map((value) => (
-                        <SelectItem key={value} value={String(value)}>
-                          {value}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </>
-        )}
+                    <p className="mt-1.5 text-xs text-muted-foreground">
+                      Left empty, this is set to today.
+                    </p>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.form.control}
+                name="rating"
+                render={({ field }) => (
+                  <FormItem>
+                    <label htmlFor="rating" className={readingLabelClass}>
+                      Rating (1–5)
+                    </label>
+                    <Select
+                      onValueChange={(value) => field.onChange(Number(value))}
+                      value={field.value ? String(field.value) : undefined}
+                    >
+                      <FormControl>
+                        <SelectTrigger
+                          id="rating"
+                          aria-label="Rating (1–5)"
+                          className={readingInputClass}
+                        >
+                          <SelectValue placeholder="Choose a rating" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {[1, 2, 3, 4, 5].map((value) => (
+                          <SelectItem key={value} value={String(value)}>
+                            {value}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </>
+          )}
+        </div>
         <div className="flex justify-end gap-2">
-          <ButtonWithLoading type="submit" isLoading={isSubmitting ?? false}>
+          <ButtonWithLoading
+            type="submit"
+            isLoading={isSubmitting ?? false}
+            className={readingPrimaryButtonClass}
+          >
             {submitLabel}
           </ButtonWithLoading>
         </div>

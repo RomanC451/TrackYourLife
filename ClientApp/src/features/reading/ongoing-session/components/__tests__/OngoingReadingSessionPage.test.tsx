@@ -161,7 +161,7 @@ describe("OngoingReadingSessionPage", () => {
     render(<OngoingReadingSessionPage />);
 
     expect(screen.getByText(/No active session/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Pick a book" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Open library" })).toHaveAttribute(
       "href",
       "/reading/books",
     );
@@ -174,8 +174,8 @@ describe("OngoingReadingSessionPage", () => {
     expect(
       screen.getByRole("heading", { name: "Attention with intention" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Dragos Patraru · Started at page 10")).toBeInTheDocument();
-    expect(screen.getByText("00:12")).toBeInTheDocument();
+    expect(screen.getByText("Started at page 10")).toBeInTheDocument();
+    expect(screen.getByText("00:00:12")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
     expect(screen.getByLabelText("Chapter title")).toHaveValue("Focus");
     expect(screen.queryByLabelText("Chapter number")).not.toBeInTheDocument();

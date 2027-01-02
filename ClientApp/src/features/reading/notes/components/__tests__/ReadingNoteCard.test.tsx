@@ -43,19 +43,11 @@ describe("ReadingNoteCard", () => {
 
     render(<ReadingNoteCard scope="home" />);
 
-    expect(screen.getByText("Reading note")).toBeInTheDocument();
+    expect(screen.getByText("From your notes")).toBeInTheDocument();
     expect(
-      screen.getByText(/No notes yet. Add chapter notes while reading/),
+      screen.getByText(/Notes you save during a reading session will surface here/),
     ).toBeInTheDocument();
-  });
-
-  it("uses Current chapter as the empty title in chapter layout", () => {
-    mockUseQuery.mockReturnValue({ data: null, isLoading: false });
-
-    render(<ReadingNoteCard scope="dashboard" layout="chapter" />);
-
-    expect(screen.getByText("Current chapter")).toBeInTheDocument();
-    expect(screen.queryByText("Reading note")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Open book" })).not.toBeInTheDocument();
   });
 
   it("renders chapter title, content, and book link when a note exists", () => {
@@ -72,35 +64,13 @@ describe("ReadingNoteCard", () => {
 
     render(<ReadingNoteCard scope="dashboard" />);
 
+    expect(screen.getByText("From your notes")).toBeInTheDocument();
     expect(screen.getByText("Cap. 1 — Start")).toBeInTheDocument();
-    expect(screen.getByText("A memorable quote")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Flow Book" })).toHaveAttribute(
+    expect(screen.getByText(/A memorable quote/)).toBeInTheDocument();
+    expect(screen.getByText(/Flow Book/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open book" })).toHaveAttribute(
       "href",
       "/reading/books/book-1",
     );
-    expect(screen.queryByText("Reading note")).not.toBeInTheDocument();
-  });
-
-  it("renders the chapter layout on the dashboard", () => {
-    mockUseQuery.mockReturnValue({
-      data: {
-        noteId: "note-1",
-        bookId: "book-1",
-        bookTitle: "Flow Book",
-        chapterTitle: "Cap. 1 — Start",
-        content: "A memorable quote",
-      },
-      isLoading: false,
-    });
-
-    render(<ReadingNoteCard scope="dashboard" layout="chapter" />);
-
-    expect(screen.getByText("Current chapter")).toBeInTheDocument();
-    expect(screen.getByText("Cap. 1 — Start")).toBeInTheDocument();
-    expect(screen.getByText("A memorable quote")).toBeInTheDocument();
-    expect(screen.getByText("Flow Book")).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: /Continue reading/i }),
-    ).toHaveAttribute("href", "/reading/books/book-1");
   });
 });

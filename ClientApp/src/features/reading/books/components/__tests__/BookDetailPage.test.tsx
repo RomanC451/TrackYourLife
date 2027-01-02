@@ -27,9 +27,7 @@ vi.mock("@tanstack/react-router", () => ({
     to: string;
     params?: { bookId: string };
   } & React.AnchorHTMLAttributes<HTMLAnchorElement>) => {
-    const href = params?.bookId
-      ? to.replace("$bookId", params.bookId)
-      : to;
+    const href = params?.bookId ? to.replace("$bookId", params.bookId) : to;
     return (
       <a href={href} {...props}>
         {children}
@@ -43,6 +41,10 @@ vi.mock("../../../ongoing-session/mutations/readingSessionMutations", () => ({
     mutate: mockMutate,
     isPending: false,
   }),
+}));
+
+vi.mock("../booksTable/DeleteBookAlertDialog", () => ({
+  default: () => null,
 }));
 
 import BookDetailPage from "../BookDetailPage";
@@ -88,7 +90,8 @@ function mockBookQueries(
 ) {
   mockUseSuspenseQuery
     .mockReturnValueOnce({ data: bookData })
-    .mockReturnValueOnce({ data: notes });
+    .mockReturnValueOnce({ data: notes })
+    .mockReturnValueOnce({ data: null });
 }
 
 describe("BookDetailPage", () => {
@@ -101,7 +104,7 @@ describe("BookDetailPage", () => {
 
     render(<BookDetailPage bookId="book-1" />);
 
-    expect(screen.getByRole("link", { name: "Books" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "← Library" })).toHaveAttribute(
       "href",
       "/reading/books",
     );
@@ -110,21 +113,18 @@ describe("BookDetailPage", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Dragos Patraru")).toBeInTheDocument();
     expect(screen.getByText("Page 210 of 400")).toBeInTheDocument();
-    expect(screen.getByText("53% complete")).toBeInTheDocument();
-    expect(screen.getByText("190 pages left")).toBeInTheDocument();
+    expect(screen.getByText("190")).toBeInTheDocument();
     expect(screen.getByRole("progressbar")).toHaveAttribute(
       "aria-valuenow",
       "53",
     );
-    expect(screen.getByRole("progressbar")).toHaveClass("w-full");
-    expect(screen.getByRole("link", { name: /Edit/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Edit book" })).toHaveAttribute(
       "href",
       "/reading/books/edit/book-1",
     );
     expect(
       screen.getByRole("button", { name: "Start reading" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Your journey")).toBeInTheDocument();
     expect(screen.getByText("Chapter 9 - Flux")).toBeInTheDocument();
     expect(screen.getByText("Stay with the breath")).toBeInTheDocument();
   });
@@ -135,7 +135,7 @@ describe("BookDetailPage", () => {
     render(<BookDetailPage bookId="book-1" />);
 
     expect(
-      screen.getByText("No notes from reading sessions yet."),
+      screen.getByText("No notes for this book yet."),
     ).toBeInTheDocument();
   });
 });

@@ -35,7 +35,7 @@ vi.mock("../ReadingPagesChart", () => ({
 }));
 
 vi.mock("@/features/reading/notes/components/ReadingNoteCard", () => ({
-  default: () => <div>Current chapter</div>,
+  default: () => <div>From your notes</div>,
 }));
 
 import ReadingDashboardPage from "../ReadingDashboardPage";
@@ -58,8 +58,10 @@ const dashboardData = {
     {
       id: "book-1",
       title: "Narrow Corridor",
+      author: "Acemoglu",
       currentPage: 409,
       totalPages: 555,
+      status: "Ongoing",
     },
   ],
 };
@@ -73,21 +75,21 @@ describe("ReadingDashboardPage", () => {
   it("renders the dashboard layout with progress, streak, and books", () => {
     render(<ReadingDashboardPage />);
 
-    expect(screen.getByText("Your reading space")).toBeInTheDocument();
-    expect(screen.getByText("Reading dashboard")).toBeInTheDocument();
+    expect(screen.getByText("Your reading, at a glance.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Daily goal/i })).toHaveAttribute(
       "href",
       "/reading/daily-goal",
     );
-    expect(screen.getByText("10 pages")).toBeInTheDocument();
-    expect(screen.getByText("Today's progress")).toBeInTheDocument();
-    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "30");
-    expect(screen.getByText("7 pages remaining")).toBeInTheDocument();
-    expect(screen.getByText("Streak")).toBeInTheDocument();
-    expect(screen.getByText("Keep going")).toBeInTheDocument();
+    expect(screen.getByText("3 / 10 pages")).toBeInTheDocument();
+    expect(screen.getAllByRole("progressbar")[0]).toHaveAttribute(
+      "aria-valuenow",
+      "30",
+    );
+    expect(screen.getByText("7 pages left")).toBeInTheDocument();
+    expect(screen.getByText("Current streak")).toBeInTheDocument();
     expect(screen.getByText("Narrow Corridor")).toBeInTheDocument();
-    expect(screen.getByText("(409/555)")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "View all books" })).toHaveAttribute(
+    expect(screen.getByText("Page 409 of 555")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open library" })).toHaveAttribute(
       "href",
       "/reading/books",
     );
@@ -103,19 +105,18 @@ describe("ReadingDashboardPage", () => {
           remaining: 0,
           targetMet: false,
         },
-        activeSession: { bookTitle: "Deep Work" },
+        activeSession: { bookTitle: "Deep Work", startPage: 12 },
         recentBooks: [],
       },
     });
 
     render(<ReadingDashboardPage />);
 
-    expect(
-      screen.getByText("Set a daily reading goal to track progress."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("No goal set for today yet.")).toBeInTheDocument();
+    expect(screen.getByText("Current streak")).toBeInTheDocument();
     expect(screen.getByText("No ongoing books.")).toBeInTheDocument();
     expect(screen.getByText("Deep Work")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Resume" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Resume session" })).toHaveAttribute(
       "href",
       "/reading/ongoing-session",
     );

@@ -1,179 +1,211 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { BookOpen, MoreHorizontal, Target, TrendingUp } from "lucide-react";
 
-import PageTitle from "@/components/common/PageTitle";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import ReadingNoteCard from "@/features/reading/notes/components/ReadingNoteCard";
-import { cn } from "@/lib/utils";
-import type { BookDto } from "@/services/openapi";
 
-import DashboardEyebrow from "./DashboardEyebrow";
-import ReadingPagesChart from "./ReadingPagesChart";
 import { readingDashboardQueryOptions } from "../../queries/readingQueries";
+import { BookCard, EmptyPanel } from "../../ui/ReadingCards";
+import { ProgressBar } from "../../ui/ReadingDisplay";
+import { formatLongDate } from "../../ui/readingDates";
+import { readingPrimaryButtonClass } from "../../ui/readingUi";
+import ReadingPagesChart from "./ReadingPagesChart";
 
-const bookDotClasses = [
-  "bg-chart-1",
-  "bg-chart-2",
-  "bg-primary",
-  "bg-chart-3",
-] as const;
-
-function ReadingDashboardPage() {
-  const { data } = useSuspenseQuery(readingDashboardQueryOptions.dashboard);
-
-  const progressPercent = data.dailyProgress.hasTarget
-    ? Math.min(
-        100,
-        Math.round(
-          (data.dailyProgress.pagesReadToday /
-            (data.dailyProgress.targetPages ?? 1)) *
-            100,
-        ),
-      )
-    : 0;
-
+function StreakSummary({
+  currentStreak,
+  longestStreak,
+}: {
+  currentStreak: number;
+  longestStreak: number;
+}) {
   return (
-    <>
-      <div className="space-y-1">
-        <DashboardEyebrow>Your reading space</DashboardEyebrow>
-        <PageTitle title="Reading dashboard">
-          <Button variant="outline" asChild>
-            <Link to="/reading/daily-goal">
-              <Target />
-              Daily goal
-              {data.dailyProgress.hasTarget && (
-                <span className="text-muted-foreground">
-                  {data.dailyProgress.targetPages} pages
-                </span>
-              )}
-            </Link>
-          </Button>
-        </PageTitle>
+    <div className="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-4">
+      <div>
+        <p className="micro-label">Current streak</p>
+        <p className="mt-1 font-display text-3xl font-semibold tabular">
+          {currentStreak}
+        </p>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          {currentStreak === 1 ? "day" : "days"} in a row
+        </p>
       </div>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-            <CardTitle className="text-sm font-medium">
-              Today&apos;s progress
-            </CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {data.dailyProgress.hasTarget ? (
-              <>
-                <p className="text-3xl font-semibold tracking-tight">
-                  {data.dailyProgress.pagesReadToday}{" "}
-                  <span className="text-base font-normal text-muted-foreground">
-                    / {data.dailyProgress.targetPages} pages
-                  </span>
-                </p>
-                <Progress value={progressPercent} />
-                <div className="flex items-center justify-between text-sm text-muted-foreground">
-                  <span>
-                    {data.dailyProgress.targetMet
-                      ? "Goal met"
-                      : `${data.dailyProgress.remaining} pages remaining`}
-                  </span>
-                  <span>{progressPercent}%</span>
-                </div>
-              </>
-            ) : (
-              <p className="text-muted-foreground text-sm">
-                Set a daily reading goal to track progress.
-              </p>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-            <CardTitle className="text-sm font-medium">Streak</CardTitle>
-            <BookOpen className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <p className="text-3xl font-semibold tracking-tight">
-              {data.streak.currentStreak}{" "}
-              <span className="text-base font-normal text-muted-foreground">
-                {data.streak.currentStreak === 1 ? "day" : "days"}
-              </span>
-            </p>
-            <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
-              <span>Longest: {data.streak.longestStreak} days</span>
-              <Badge variant="secondary" className="rounded-full font-normal">
-                {data.streak.todayTargetMet ? "On a roll" : "Keep going"}
-              </Badge>
-            </div>
-          </CardContent>
-        </Card>
+      <div>
+        <p className="micro-label">Longest streak</p>
+        <p className="mt-1 font-display text-3xl font-semibold tabular">
+          {longestStreak}
+        </p>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          {longestStreak === 1 ? "day" : "days"} best
+        </p>
       </div>
-
-      {data.activeSession && (
-        <Card>
-          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
-            <div className="space-y-1">
-              <DashboardEyebrow>Active session</DashboardEyebrow>
-              <CardTitle>{data.activeSession.bookTitle}</CardTitle>
-            </div>
-            <Button asChild>
-              <Link to="/reading/ongoing-session">Resume</Link>
-            </Button>
-          </CardHeader>
-        </Card>
-      )}
-
-      <ReadingPagesChart />
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card className="flex flex-col">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0">
-            <CardTitle>Recent books</CardTitle>
-            <Button variant="ghost" size="icon" asChild>
-              <Link to="/reading/books" aria-label="View all books">
-                <MoreHorizontal />
-              </Link>
-            </Button>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {data.recentBooks.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No ongoing books.</p>
-            ) : (
-              data.recentBooks.map((book, index) => (
-                <RecentBookRow key={book.id} book={book} index={index} />
-              ))
-            )}
-          </CardContent>
-        </Card>
-
-        <ReadingNoteCard scope="dashboard" layout="chapter" />
-      </div>
-    </>
+    </div>
   );
 }
 
-function RecentBookRow({ book, index }: { book: BookDto; index: number }) {
+function ReadingDashboardPage() {
+  const { data } = useSuspenseQuery(readingDashboardQueryOptions.dashboard);
+  const today = new Date().toISOString().slice(0, 10);
+  const progress = data.dailyProgress;
+  const progressPercent =
+    progress.hasTarget && progress.targetPages
+      ? Math.min(
+          100,
+          Math.round((progress.pagesReadToday / progress.targetPages) * 100),
+        )
+      : 0;
+
   return (
-    <Link
-      to="/reading/books/$bookId"
-      params={{ bookId: book.id }}
-      className="flex items-center gap-3 rounded-lg px-1 py-1.5 transition-colors hover:bg-muted/60"
-    >
-      <span
-        className={cn(
-          "size-2.5 shrink-0 rounded-full",
-          bookDotClasses[index % bookDotClasses.length],
+    <div className="space-y-8">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="micro-label">Reading dashboard · {formatLongDate(today)}</p>
+          <h1 className="mt-1.5 font-display text-3xl font-semibold tracking-tight text-balance">
+            Your reading, at a glance.
+          </h1>
+        </div>
+        <Link to="/reading/books/create" className={readingPrimaryButtonClass}>
+          Add book
+        </Link>
+      </header>
+
+      {data.activeSession && (
+        <section
+          aria-labelledby="active-heading"
+          className="panel flex flex-wrap items-center justify-between gap-4 border-primary/30 bg-primary/[0.06] p-5"
+        >
+          <div>
+            <p className="micro-label text-primary">Session in progress</p>
+            <h2
+              id="active-heading"
+              className="mt-1 font-display text-2xl font-semibold tracking-tight"
+            >
+              {data.activeSession.bookTitle}
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Started on page{" "}
+              <span className="tabular">{data.activeSession.startPage}</span>
+              {" · "}timer still running
+            </p>
+          </div>
+          <Link to="/reading/ongoing-session" className={readingPrimaryButtonClass}>
+            Resume session
+          </Link>
+        </section>
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <section aria-labelledby="daily-goal-heading" className="panel p-6">
+          <h2 id="daily-goal-heading" className="micro-label">
+            Daily goal
+          </h2>
+
+          {progress.hasTarget ? (
+            <>
+              <div className="mt-3 flex items-end justify-between gap-3">
+                <p className="font-display text-4xl font-semibold tabular">
+                  {progress.pagesReadToday} / {progress.targetPages} pages
+                </p>
+                {progress.targetMet ? (
+                  <span className="rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-primary uppercase">
+                    Goal met
+                  </span>
+                ) : (
+                  <span className="text-sm text-muted-foreground tabular">
+                    {progress.remaining}{" "}
+                    {progress.remaining === 1 ? "page" : "pages"} left
+                  </span>
+                )}
+              </div>
+              <ProgressBar
+                percent={progressPercent}
+                tone={progress.targetMet ? "accent" : "primary"}
+                className="mt-4"
+              />
+              <p className="mt-2 text-xs text-muted-foreground tabular">
+                {progressPercent}% of today&apos;s goal · only finished sessions
+                count toward today
+              </p>
+
+              <StreakSummary
+                currentStreak={data.streak.currentStreak}
+                longestStreak={data.streak.longestStreak}
+              />
+
+              <div className="mt-6 border-t border-border pt-4">
+                <Link
+                  to="/reading/daily-goal"
+                  className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  Daily goal
+                  {progress.targetPages ? ` · ${progress.targetPages} pages` : ""}
+                </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="mt-2 font-display text-2xl font-semibold tracking-tight text-balance">
+                No goal set for today yet.
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground text-pretty">
+                Set a daily page goal to track today&apos;s progress and build a
+                streak. A day counts toward a streak only when a goal existed for
+                that date and finished sessions reached it.
+              </p>
+              <div className="mt-5">
+                <Link to="/reading/daily-goal" className={readingPrimaryButtonClass}>
+                  Daily goal
+                </Link>
+              </div>
+              <StreakSummary
+                currentStreak={data.streak.currentStreak}
+                longestStreak={data.streak.longestStreak}
+              />
+            </>
+          )}
+        </section>
+
+        <ReadingNoteCard scope="dashboard" />
+      </div>
+
+      <ReadingPagesChart />
+
+      <section aria-labelledby="ongoing-books-heading" className="space-y-4">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2 id="ongoing-books-heading" className="micro-label">
+              Ongoing books
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Up to five books you are reading, most recently started first.
+            </p>
+          </div>
+          <Link
+            to="/reading/books"
+            className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Open library
+          </Link>
+        </div>
+
+        {data.recentBooks.length > 0 ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {data.recentBooks.map((book) => (
+              <BookCard key={book.id} book={book} />
+            ))}
+          </div>
+        ) : (
+          <EmptyPanel title="No ongoing books.">
+            Start a book from your{" "}
+            <Link
+              to="/reading/books"
+              className="text-primary underline-offset-4 hover:underline"
+            >
+              library
+            </Link>{" "}
+            and it will show up here.
+          </EmptyPanel>
         )}
-        aria-hidden
-      />
-      <span className="min-w-0 truncate font-medium">{book.title}</span>
-      <em className="ml-auto shrink-0 text-sm font-normal not-italic text-muted-foreground">
-        ({book.currentPage}/{book.totalPages})
-      </em>
-    </Link>
+      </section>
+    </div>
   );
 }
 

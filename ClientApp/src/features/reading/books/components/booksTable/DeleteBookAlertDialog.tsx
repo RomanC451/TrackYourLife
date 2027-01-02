@@ -21,12 +21,14 @@ type DeleteBookAlertDialogProps = {
   book: BookDto;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onDeleted?: () => void;
 };
 
 function DeleteBookAlertDialog({
   book,
   open,
   onOpenChange,
+  onDeleted,
 }: DeleteBookAlertDialogProps) {
   const deleteBookMutation = useDeleteBookMutation();
   const [confirmTitle, setConfirmTitle] = useState("");
@@ -71,7 +73,10 @@ function DeleteBookAlertDialog({
               onClick={(e) => {
                 e.preventDefault();
                 deleteBookMutation.mutate(book.id, {
-                  onSuccess: () => handleOpenChange(false),
+                  onSuccess: () => {
+                    handleOpenChange(false);
+                    onDeleted?.();
+                  },
                 });
               }}
             >

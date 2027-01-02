@@ -9,11 +9,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import type { ReadingSessionDto } from "@/services/openapi";
 
 import { useFinishReadingSessionMutation } from "../mutations/readingSessionMutations";
+import {
+  readingInputClass,
+  readingLabelClass,
+  readingPrimaryButtonClass,
+} from "../../ui/readingUi";
 
 type FinishReadingSessionDialogProps = {
   session: ReadingSessionDto;
@@ -66,21 +69,27 @@ function FinishReadingSessionDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Finish session</DialogTitle>
+          <DialogTitle className="font-display text-2xl font-semibold tracking-tight">
+            Finish session
+          </DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div>
-            <Label htmlFor="finishEndPage">End page</Label>
-            <Input
+            <label htmlFor="finishEndPage" className={readingLabelClass}>
+              End page
+            </label>
+            <input
               id="finishEndPage"
               type="number"
+              inputMode="numeric"
               min={session.startPage}
               value={endPage}
               onChange={(e) => setEndPage(e.target.value)}
               required
               autoFocus
+              className={`${readingInputClass} tabular`}
             />
-            <p className="text-muted-foreground mt-1 text-xs">
+            <p className="mt-1.5 text-xs text-muted-foreground">
               Started at page {session.startPage}
             </p>
           </div>
@@ -88,6 +97,7 @@ function FinishReadingSessionDialog({
             <ButtonWithLoading
               type="submit"
               isLoading={finishMutation.isPending}
+              className={readingPrimaryButtonClass}
             >
               Finish session
             </ButtonWithLoading>
