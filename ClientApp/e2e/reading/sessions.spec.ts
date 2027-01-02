@@ -24,9 +24,11 @@ test.describe("reading sessions", () => {
     await startReadingFromBookDetail(page);
 
     await expect(page.getByText(title)).toBeVisible();
-    await expect(page.getByText("Started at page 10")).toBeVisible();
+    await expect(
+      page.getByText("Started at page 10", { exact: true }),
+    ).toBeVisible();
     await expect(page.getByLabel("Chapter title")).toBeVisible();
-    await expect(page.getByLabel("Note")).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Note" })).toBeVisible();
     await expect(page.getByLabel("Chapter number")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Save note" })).toBeDisabled();
 
@@ -38,11 +40,9 @@ test.describe("reading sessions", () => {
     await expect(page).toHaveURL(/\/reading\/dashboard/, { timeout: 15_000 });
 
     await gotoReadingHistory(page);
-    const row = page.getByRole("row").filter({ hasText: title });
+    const row = page.getByRole("listitem").filter({ hasText: title });
     await expect(row).toBeVisible();
-    await expect(
-      row.getByRole("cell", { name: "15", exact: true }),
-    ).toBeVisible();
+    await expect(row.getByText("15 pages")).toBeVisible();
   });
 
   test("cancels an active reading session", async ({ page }) => {

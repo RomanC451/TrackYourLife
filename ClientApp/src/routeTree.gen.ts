@@ -39,6 +39,7 @@ import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutTrainingsOngoing
 import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutTrainingsHistoryRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/trainings/history'
 import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutTrainingsExercisesRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/trainings/exercises'
 import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutSettingsApiTokensRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/settings/api-tokens'
+import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingShortsRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/reading/shorts'
 import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingOngoingSessionRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/reading/ongoing-session'
 import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingHistoryRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/reading/history'
 import { Route as AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingDashboardRouteImport } from './routes/_authenticated/_sidebarPageLayout/_navbarPageLayout/reading/dashboard'
@@ -293,6 +294,15 @@ const AuthenticatedSidebarPageLayoutNavbarPageLayoutSettingsApiTokensRoute =
       id: '/settings/api-tokens',
       path: '/settings/api-tokens',
       getParentRoute: () => AuthenticatedSidebarPageLayoutNavbarPageLayoutRoute,
+    } as any,
+  )
+const AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingShortsRoute =
+  AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingShortsRouteImport.update(
+    {
+      id: '/shorts',
+      path: '/shorts',
+      getParentRoute: () =>
+        AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingRoute,
     } as any,
   )
 const AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingOngoingSessionRoute =
@@ -851,6 +861,7 @@ export interface FileRoutesByFullPath {
   '/reading/dashboard': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingDashboardRoute
   '/reading/history': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingHistoryRoute
   '/reading/ongoing-session': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingOngoingSessionRoute
+  '/reading/shorts': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingShortsRoute
   '/settings/api-tokens': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutSettingsApiTokensRoute
   '/trainings/exercises': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutTrainingsExercisesDialogsRouteWithChildren
   '/trainings/history': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutTrainingsHistoryRoute
@@ -931,6 +942,7 @@ export interface FileRoutesByTo {
   '/reading/dashboard': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingDashboardRoute
   '/reading/history': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingHistoryRoute
   '/reading/ongoing-session': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingOngoingSessionRoute
+  '/reading/shorts': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingShortsRoute
   '/settings/api-tokens': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutSettingsApiTokensRoute
   '/trainings/exercises': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutTrainingsExercisesDialogsRouteWithChildren
   '/trainings/history': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutTrainingsHistoryRoute
@@ -1014,6 +1026,7 @@ export interface FileRoutesById {
   '/_authenticated/_sidebarPageLayout/_navbarPageLayout/reading/dashboard': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingDashboardRoute
   '/_authenticated/_sidebarPageLayout/_navbarPageLayout/reading/history': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingHistoryRoute
   '/_authenticated/_sidebarPageLayout/_navbarPageLayout/reading/ongoing-session': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingOngoingSessionRoute
+  '/_authenticated/_sidebarPageLayout/_navbarPageLayout/reading/shorts': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingShortsRoute
   '/_authenticated/_sidebarPageLayout/_navbarPageLayout/settings/api-tokens': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutSettingsApiTokensRoute
   '/_authenticated/_sidebarPageLayout/_navbarPageLayout/trainings/exercises': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutTrainingsExercisesRouteWithChildren
   '/_authenticated/_sidebarPageLayout/_navbarPageLayout/trainings/history': typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutTrainingsHistoryRoute
@@ -1104,6 +1117,7 @@ export interface FileRouteTypes {
     | '/reading/dashboard'
     | '/reading/history'
     | '/reading/ongoing-session'
+    | '/reading/shorts'
     | '/settings/api-tokens'
     | '/trainings/exercises'
     | '/trainings/history'
@@ -1184,6 +1198,7 @@ export interface FileRouteTypes {
     | '/reading/dashboard'
     | '/reading/history'
     | '/reading/ongoing-session'
+    | '/reading/shorts'
     | '/settings/api-tokens'
     | '/trainings/exercises'
     | '/trainings/history'
@@ -1266,6 +1281,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/reading/dashboard'
     | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/reading/history'
     | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/reading/ongoing-session'
+    | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/reading/shorts'
     | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/settings/api-tokens'
     | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/trainings/exercises'
     | '/_authenticated/_sidebarPageLayout/_navbarPageLayout/trainings/history'
@@ -1539,6 +1555,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings/api-tokens'
       preLoaderRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutSettingsApiTokensRouteImport
       parentRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutRoute
+    }
+    '/_authenticated/_sidebarPageLayout/_navbarPageLayout/reading/shorts': {
+      id: '/_authenticated/_sidebarPageLayout/_navbarPageLayout/reading/shorts'
+      path: '/shorts'
+      fullPath: '/reading/shorts'
+      preLoaderRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingShortsRouteImport
+      parentRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingRoute
     }
     '/_authenticated/_sidebarPageLayout/_navbarPageLayout/reading/ongoing-session': {
       id: '/_authenticated/_sidebarPageLayout/_navbarPageLayout/reading/ongoing-session'
@@ -2105,6 +2128,7 @@ interface AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingRouteChildren {
   AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingDashboardRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingDashboardRoute
   AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingHistoryRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingHistoryRoute
   AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingOngoingSessionRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingOngoingSessionRoute
+  AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingShortsRoute: typeof AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingShortsRoute
 }
 
 const AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingRouteChildren: AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingRouteChildren =
@@ -2119,6 +2143,8 @@ const AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingRouteChildren: Authen
       AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingHistoryRoute,
     AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingOngoingSessionRoute:
       AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingOngoingSessionRoute,
+    AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingShortsRoute:
+      AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingShortsRoute,
   }
 
 const AuthenticatedSidebarPageLayoutNavbarPageLayoutReadingRouteWithChildren =

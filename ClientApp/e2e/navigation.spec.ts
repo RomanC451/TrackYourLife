@@ -56,15 +56,15 @@ test.describe("navigation", () => {
 
     await navigateViaSidebar(page, "Reading", "Dashboard");
     await expect(page).toHaveURL(/\/reading\/dashboard/);
-    await expectPageTitle(page, "Reading dashboard");
+    await expectPageTitle(page, "Your reading, at a glance.");
 
     await navigateViaSidebar(page, "Reading", "Books");
     await expect(page).toHaveURL(/\/reading\/books/);
-    await expectPageTitle(page, "Books");
+    await expectPageTitle(page, "Your books.");
 
     await navigateViaSidebar(page, "Reading", "History");
     await expect(page).toHaveURL(/\/reading\/history/);
-    await expectPageTitle(page, "Reading history");
+    await expectPageTitle(page, "Finished sessions.");
   });
 
   test("sidebar reaches youtube pages", async ({ page }) => {

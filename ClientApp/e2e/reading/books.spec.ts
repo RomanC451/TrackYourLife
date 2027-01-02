@@ -25,12 +25,10 @@ test.describe("reading books", () => {
   test("opens book detail from list", async ({ page }) => {
     const title = await createBookViaUi(page, { currentPage: 12 });
 
-    await page.getByRole("row", { name: new RegExp(title) }).getByText("E2E Author").click();
+    await page.getByRole("link", { name: title, exact: true }).click();
 
-    await expect(page.getByRole("link", { name: "Books" })).toBeVisible();
-    await expect(
-      page.locator('[aria-current="page"]').filter({ hasText: title }),
-    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "← Library" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
     await expect(page.getByText("Page 12 of 200")).toBeVisible();
     await expect(page.getByRole("button", { name: "Start reading" })).toBeVisible();
   });
@@ -46,7 +44,7 @@ test.describe("reading books", () => {
     const title = await createBookViaUi(page);
 
     await deleteBookViaUi(page, title);
-    await expect(page.getByText("No books yet. Add your first book.")).toBeVisible();
+    await expect(page.getByText("Your library is empty.")).toBeVisible();
   });
 
   test("filters books by status", async ({ page }) => {
@@ -60,8 +58,7 @@ test.describe("reading books", () => {
     });
 
     await gotoBooks(page);
-    await page.getByRole("combobox").first().click();
-    await page.getByRole("option", { name: "Ongoing" }).click();
+    await page.getByRole("button", { name: "Ongoing" }).click();
 
     await expect(page.getByText(ongoingTitle, { exact: true })).toBeVisible();
     await expect(page.getByText(notStartedTitle, { exact: true })).not.toBeVisible();

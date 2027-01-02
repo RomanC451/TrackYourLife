@@ -24,12 +24,14 @@ test.describe("reading dashboard", () => {
   test("loads dashboard sections", async ({ page }) => {
     await gotoReadingDashboard(page);
 
-    await expect(page.getByText("Today's progress")).toBeVisible();
-    await expect(page.getByText("Streak")).toBeVisible();
-    await expect(page.getByText("Recent books")).toBeVisible();
-    await expect(page.getByText("Current chapter")).toBeVisible();
+    await expect(page.getByText("Daily goal").first()).toBeVisible();
+    await expect(page.getByText("Current streak")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Ongoing books" }),
+    ).toBeVisible();
+    await expect(page.getByText("From your notes")).toBeVisible();
     await expect(page.getByText("Pages read")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Daily goal" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Daily goal/ })).toBeVisible();
   });
 
   test("shows random reading note after finishing a session with a note", async ({
@@ -53,16 +55,14 @@ test.describe("reading dashboard", () => {
       timeout: 15_000,
     });
     await expect(page.getByText("Remember this idea")).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: /Continue reading/i }),
-    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Open book" })).toBeVisible();
   });
 
   test("sets a daily reading goal", async ({ page }) => {
     await setDailyReadingGoal(page, 20);
 
     await expect(
-      page.getByText("Set a daily reading goal to track progress."),
+      page.getByText("No goal set for today yet."),
     ).not.toBeVisible();
     await expect(page.getByText("0 / 20 pages")).toBeVisible({
       timeout: 15_000,
@@ -116,10 +116,10 @@ test.describe("reading dashboard", () => {
       noteContent: "Updated session note",
     });
 
-    await expectPageTitle(page, "Reading history");
-    const row = page.getByRole("row").filter({ hasText: title });
+    await expectPageTitle(page, "Finished sessions.");
+    const row = page.getByRole("listitem").filter({ hasText: title });
     await expect(row).toBeVisible();
-    await expect(row.getByRole("cell", { name: "12", exact: true })).toBeVisible();
+    await expect(row.getByText("12 pages")).toBeVisible();
 
     await gotoBooks(page);
     await openBookDetail(page, title);

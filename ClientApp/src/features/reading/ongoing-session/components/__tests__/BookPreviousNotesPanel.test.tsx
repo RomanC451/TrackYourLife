@@ -13,6 +13,23 @@ vi.mock("@tanstack/react-query", async (importOriginal) => {
   };
 });
 
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({
+    children,
+    to,
+    params,
+    ...props
+  }: {
+    children: React.ReactNode;
+    to: string;
+    params?: { bookId: string };
+  } & React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+    <a href={params?.bookId ? `/reading/books/${params.bookId}` : to} {...props}>
+      {children}
+    </a>
+  ),
+}));
+
 import BookPreviousNotesPanel from "../BookPreviousNotesPanel";
 
 function chapter(
@@ -41,7 +58,7 @@ describe("BookPreviousNotesPanel", () => {
 
     expect(screen.getByText("Your notes")).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Recent thoughts" }),
+      screen.getByRole("heading", { name: "Saved notes for this book" }),
     ).toBeInTheDocument();
     expect(screen.getByText("0 notes")).toBeInTheDocument();
     expect(

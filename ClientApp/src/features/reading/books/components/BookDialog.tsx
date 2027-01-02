@@ -27,7 +27,9 @@ function BookDialog({ dialogType, book, onClose }: BookDialogProps) {
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit book" : "Add book"}</DialogTitle>
+          <DialogTitle className="font-display text-2xl font-semibold tracking-tight">
+            {isEdit ? "Edit book" : "Add book"}
+          </DialogTitle>
         </DialogHeader>
         <BookForm
           defaultValues={book ? bookDtoToFormValues(book) : undefined}

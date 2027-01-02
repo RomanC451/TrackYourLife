@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 
 import PageCard from "@/components/common/PageCard";
-import BooksTable from "@/features/reading/books/components/BooksTable";
+import BooksLibraryPage from "@/features/reading/books/components/BooksLibraryPage";
 import { booksQueryOptions } from "@/features/reading/books/queries/booksQuery";
 import { queryClient } from "@/queryClient";
 
@@ -29,7 +29,7 @@ function RouteComponent() {
 
   return (
     <PageCard>
-      <BooksTable />
+      <BooksLibraryPage />
       <Outlet />
     </PageCard>
   );

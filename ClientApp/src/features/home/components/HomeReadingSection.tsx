@@ -1,13 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-
 import HomeSection from "@/features/home/components/HomeSection";
 import ReadingNoteCard from "@/features/reading/notes/components/ReadingNoteCard";
-import { readingDashboardQueryOptions, readingSessionsQueryOptions } from "@/features/reading/queries/readingQueries";
+import {
+  readingDashboardQueryOptions,
+  readingSessionsQueryOptions,
+} from "@/features/reading/queries/readingQueries";
+import { ProgressBar } from "@/features/reading/ui/ReadingDisplay";
+import {
+  readingGhostButtonClass,
+  readingPrimaryButtonClass,
+} from "@/features/reading/ui/readingUi";
 
 function HomeReadingSection() {
   const activeQuery = useQuery(readingSessionsQueryOptions.active);
@@ -28,46 +32,55 @@ function HomeReadingSection() {
       title="Reading"
       description="Daily reading progress and sessions"
       action={
-        <Button variant="outline" size="sm" asChild>
-          <Link to="/reading/dashboard">Open dashboard</Link>
-        </Button>
+        <Link to="/reading/dashboard" className={readingGhostButtonClass}>
+          Open dashboard
+        </Link>
       }
     >
       {activeQuery.data ? (
-        <Card>
-          <CardContent className="flex items-center justify-between gap-4 pt-6">
+        <section className="panel relative overflow-hidden p-6">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -top-20 right-0 h-56 w-56 rounded-full bg-[radial-gradient(circle,hsl(var(--primary)/0.12),transparent_65%)]"
+          />
+          <div className="relative flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="font-medium">{activeQuery.data.bookTitle}</p>
-              <p className="text-muted-foreground text-sm">
+              <p className="micro-label">Session in progress</p>
+              <p className="mt-2 font-display text-2xl font-semibold tracking-tight">
+                {activeQuery.data.bookTitle}
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
                 Session in progress from page {activeQuery.data.startPage}
               </p>
             </div>
-            <Button asChild>
-              <Link to="/reading/ongoing-session">Resume</Link>
-            </Button>
-          </CardContent>
-        </Card>
+            <Link
+              to="/reading/ongoing-session"
+              className={readingPrimaryButtonClass}
+            >
+              Resume
+            </Link>
+          </div>
+        </section>
       ) : (
-        <Card>
-          <CardContent className="space-y-3 pt-6">
-            {progress?.hasTarget ? (
-              <>
-                <div className="flex justify-between text-sm">
-                  <span>
-                    Today: {progress.pagesReadToday}/{progress.targetPages}{" "}
-                    pages
-                  </span>
-                  <span>Streak: {streak?.currentStreak ?? 0}</span>
-                </div>
-                <Progress value={progressPercent} />
-              </>
-            ) : (
-              <p className="text-muted-foreground text-sm">
-                Set a daily reading goal on the dashboard.
-              </p>
-            )}
-          </CardContent>
-        </Card>
+        <section className="panel p-6">
+          {progress?.hasTarget ? (
+            <>
+              <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+                <span className="tabular">
+                  Today: {progress.pagesReadToday}/{progress.targetPages} pages
+                </span>
+                <span className="tabular">
+                  Streak: {streak?.currentStreak ?? 0}
+                </span>
+              </div>
+              <ProgressBar percent={progressPercent} className="mt-3" />
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Set a daily reading goal on the dashboard.
+            </p>
+          )}
+        </section>
       )}
 
       <ReadingNoteCard scope="home" className="mt-4" />

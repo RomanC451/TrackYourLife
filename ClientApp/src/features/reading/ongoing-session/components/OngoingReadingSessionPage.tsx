@@ -1,24 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import {
-  BookOpen,
-  Check,
-  FileText,
-  Pause,
-  Play,
-  Plus,
-  RotateCcw,
-} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
 import ButtonWithLoading from "@/components/ui/button-with-loading";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import DashboardEyebrow from "@/features/reading/dashboard/components/DashboardEyebrow";
 
 import BookPreviousNotesPanel from "./BookPreviousNotesPanel";
 import FinishReadingSessionDialog from "./FinishReadingSessionDialog";
@@ -33,12 +18,16 @@ import {
   resolveChapterTitle,
 } from "../../notes/bookNotesUtils";
 import { readingSessionsQueryOptions } from "../../queries/readingQueries";
-
-function formatTime(totalSeconds: number) {
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-}
+import { EmptyPanel } from "../../ui/ReadingCards";
+import { formatClock } from "../../ui/readingDates";
+import {
+  readingDangerButtonClass,
+  readingGhostButtonClass,
+  readingInputClass,
+  readingLabelClass,
+  readingPrimaryButtonClass,
+  readingSmallGhostButtonClass,
+} from "../../ui/readingUi";
 
 function OngoingSessionContent() {
   const navigate = useNavigate();
@@ -74,18 +63,35 @@ function OngoingSessionContent() {
 
   if (!session) {
     return (
-      <p className="text-muted-foreground">
-        No active session.{" "}
-        <Link to="/reading/books" className="underline">
-          Pick a book
-        </Link>{" "}
-        to start reading.
-      </p>
+      <div className="mx-auto max-w-xl space-y-6">
+        <div>
+          <p className="micro-label">Reading session</p>
+          <h1 className="mt-1.5 font-display text-3xl font-semibold tracking-tight text-balance">
+            No session in progress.
+          </h1>
+        </div>
+        <EmptyPanel title="There is nothing to resume right now.">
+          <p>
+            Pick a book from your library to start a new timed reading session.
+          </p>
+          <p className="sr-only">No active session.</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <Link to="/reading/books" className={readingPrimaryButtonClass}>
+              Open library
+            </Link>
+            <Link
+              to="/reading/dashboard"
+              className={readingGhostButtonClass}
+            >
+              Reading dashboard
+            </Link>
+          </div>
+        </EmptyPanel>
+      </div>
     );
   }
 
-  const canSave =
-    chapterTitle.trim().length > 0 && notes.trim().length > 0;
+  const canSave = chapterTitle.trim().length > 0 && notes.trim().length > 0;
 
   const handleSaveNote = async () => {
     if (!canSave) {
@@ -117,127 +123,124 @@ function OngoingSessionContent() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-      <header className="space-y-3">
-        <div className="flex items-center gap-1.5">
-          <BookOpen className="size-3.5 text-muted-foreground" aria-hidden />
-          <DashboardEyebrow className="w-auto">Reading session</DashboardEyebrow>
-        </div>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-          <div className="min-w-0 space-y-1">
-            <h1 className="text-3xl font-bold tracking-tight">
-              {session.bookTitle}
-            </h1>
-            <p className="text-muted-foreground text-sm">
-              {session.bookAuthor} · Started at page {session.startPage}
-            </p>
-          </div>
-          <div className="text-muted-foreground flex shrink-0 items-center gap-2 text-sm">
-            <span className="bg-primary size-2 rounded-full" aria-hidden />
-            <span>In progress</span>
-          </div>
-        </div>
-      </header>
-
-      <Card aria-label="Session timer">
-        <CardContent className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
-            <DashboardEyebrow>Session time</DashboardEyebrow>
-            <p className="font-mono text-4xl font-semibold tabular-nums sm:text-5xl">
-              {formatTime(elapsedSeconds)}
-            </p>
-          </div>
-          <Button
-            variant={isRunning ? "secondary" : "default"}
-            onClick={isRunning ? pause : start}
+    <div className="space-y-6">
+      <section aria-labelledby="session-heading" className="panel relative overflow-hidden p-6 sm:p-8">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-24 right-0 h-64 w-64 rounded-full bg-[radial-gradient(circle,hsl(var(--primary)/0.12),transparent_65%)]"
+        />
+        <div className="relative">
+          <p className="micro-label">Reading now</p>
+          <h1
+            id="session-heading"
+            className="mt-1.5 font-display text-3xl font-semibold tracking-tight text-balance"
           >
-            {isRunning ? (
-              <>
-                <Pause />
-                Pause
-              </>
-            ) : (
-              <>
-                <Play />
-                Resume
-              </>
-            )}
-          </Button>
-        </CardContent>
-      </Card>
+            {session.bookTitle}
+          </h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">{session.bookAuthor}</p>
+          <p className="sr-only">Reading session</p>
+          <p className="sr-only">
+            {session.bookAuthor} · Started at page {session.startPage}
+          </p>
 
-      <BookPreviousNotesPanel bookId={session.bookId} />
-
-      <Card>
-        <CardContent className="space-y-5 p-6">
-          <div className="flex items-start gap-3">
-            <FileText className="mt-0.5 size-5 text-muted-foreground" />
-            <div className="space-y-1">
-              <h2 className="text-lg font-semibold leading-none">Add a note</h2>
-              <p className="text-muted-foreground text-sm">
-                Capture what stands out while it is fresh.
+          <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="micro-label">Elapsed</p>
+              <p
+                className="mt-1 font-display text-5xl leading-none font-semibold tabular sm:text-6xl"
+                aria-live="off"
+              >
+                {formatClock(elapsedSeconds)}
+              </p>
+              <p className="mt-2 text-xs text-muted-foreground">
+                Started at page {session.startPage}
               </p>
             </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={isRunning ? pause : start}
+                className={isRunning ? readingGhostButtonClass : readingPrimaryButtonClass}
+              >
+                {isRunning ? "Pause" : "Resume"}
+              </button>
+              <ButtonWithLoading
+                className={readingDangerButtonClass}
+                isLoading={cancelMutation.isPending}
+                onClick={async () => {
+                  await cancelMutation.mutateAsync(session.id);
+                  navigate({ to: "/reading/books" });
+                }}
+              >
+                Cancel
+              </ButtonWithLoading>
+            </div>
           </div>
+        </div>
+      </section>
 
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <Label htmlFor="chapter-title">Chapter title</Label>
-            <Input
-              id="chapter-title"
-              value={chapterTitle}
-              onChange={(e) => setChapterTitle(e.target.value)}
-              placeholder="e.g. Flux și concentrare"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="session-notes">Note</Label>
-            <Textarea
-              id="session-notes"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Write your thoughts about this chapter..."
-              className="min-h-32 resize-y"
-            />
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-muted-foreground text-xs">
-              Use the same chapter title to keep related notes together.
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="space-y-6">
+          <section aria-labelledby="finish-heading" className="panel p-6">
+            <h2 id="finish-heading" className="micro-label">
+              Finish the session
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Record the page you stopped on. Finishing saves the elapsed time
+              with this session.
             </p>
-            <ButtonWithLoading
-              onClick={handleSaveNote}
-              disabled={!canSave}
-              isLoading={addNoteMutation.isPending}
-              className="sm:self-auto"
+            <button
+              type="button"
+              className={`${readingPrimaryButtonClass} mt-4`}
+              onClick={() => setFinishDialogOpen(true)}
             >
-              <Plus />
-              Save note
-            </ButtonWithLoading>
-          </div>
-        </CardContent>
-      </Card>
+              Finish session
+            </button>
+          </section>
 
-      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
-        <ButtonWithLoading
-          variant="outline"
-          className="sm:flex-1"
-          isLoading={cancelMutation.isPending}
-          onClick={async () => {
-            await cancelMutation.mutateAsync(session.id);
-            navigate({ to: "/reading/books" });
-          }}
-        >
-          <RotateCcw />
-          Cancel
-        </ButtonWithLoading>
-        <Button
-          className="sm:flex-1"
-          onClick={() => setFinishDialogOpen(true)}
-        >
-          <Check />
-          Finish session
-        </Button>
+          <section aria-labelledby="live-note-heading" className="panel p-6">
+            <h2 id="live-note-heading" className="micro-label">
+              Add a chapter note
+            </h2>
+            <div className="mt-4 space-y-4">
+              <div>
+                <label htmlFor="chapter-title" className={readingLabelClass}>
+                  Chapter title
+                </label>
+                <input
+                  id="chapter-title"
+                  value={chapterTitle}
+                  onChange={(event) => setChapterTitle(event.target.value)}
+                  placeholder="e.g. Flux și concentrare"
+                  className={readingInputClass}
+                />
+              </div>
+              <div>
+                <label htmlFor="session-notes" className={readingLabelClass}>
+                  Note
+                </label>
+                <textarea
+                  id="session-notes"
+                  value={notes}
+                  onChange={(event) => setNotes(event.target.value)}
+                  placeholder="A line worth keeping…"
+                  rows={4}
+                  className={`${readingInputClass} resize-y`}
+                />
+              </div>
+              <ButtonWithLoading
+                onClick={handleSaveNote}
+                disabled={!canSave}
+                isLoading={addNoteMutation.isPending}
+                className={readingSmallGhostButtonClass}
+              >
+                Save note
+              </ButtonWithLoading>
+            </div>
+          </section>
+        </div>
+
+        <BookPreviousNotesPanel bookId={session.bookId} />
       </div>
 
       <FinishReadingSessionDialog

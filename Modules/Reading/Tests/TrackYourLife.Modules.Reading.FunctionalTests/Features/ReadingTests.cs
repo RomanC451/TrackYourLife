@@ -300,6 +300,67 @@ public class ReadingTests(ReadingFunctionalTestWebAppFactory factory)
     }
 
     [Fact]
+    public async Task GetReadingShorts_WithNoNotes_ShouldReturnEmptyBatch()
+    {
+        var response = await _client.PostAsJsonAsync(
+            "/api/reading/shorts",
+            new { ExcludeIds = Array.Empty<Guid>() }
+        );
+
+        var batch = await response.ShouldHaveStatusCodeAndContent<ReadingShortsBatchDto>(
+            HttpStatusCode.OK
+        );
+        batch!.Total.Should().Be(0);
+        batch.Cycled.Should().BeFalse();
+        batch.Notes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task GetReadingShorts_WithNotes_ShouldReturnUserNotes()
+    {
+        var bookId = await CreateBookAsync(totalPages: 100, currentPage: 0);
+        var sessionId = await StartSessionAsync(bookId);
+
+        var createResponse = await _client.PostAsJsonAsync(
+            $"/api/reading-sessions/{sessionId}/notes",
+            new AddReadingSessionNoteRequest("Cap. 1 — Start", "A memorable quote")
+        );
+        await createResponse.ShouldHaveStatusCode(HttpStatusCode.Created);
+
+        var response = await _client.PostAsJsonAsync(
+            "/api/reading/shorts",
+            new { ExcludeIds = Array.Empty<Guid>() }
+        );
+        var batch = await response.ShouldHaveStatusCodeAndContent<ReadingShortsBatchDto>(
+            HttpStatusCode.OK
+        );
+
+        batch!.Total.Should().Be(1);
+        batch.Cycled.Should().BeFalse();
+        batch.Notes.Should().ContainSingle();
+        batch.Notes[0].Text.Should().Be("A memorable quote");
+        batch.Notes[0].ChapterTitle.Should().Be("Cap. 1 — Start");
+        batch.Notes[0].BookId.Should().Be(bookId);
+        batch.Notes[0].BookTitle.Should().Be("Flow Book");
+        batch.Notes[0].BookAuthor.Should().Be("Author");
+        batch.Notes[0].Id.Should().NotBe(Guid.Empty);
+
+        var excludedResponse = await _client.PostAsJsonAsync(
+            "/api/reading/shorts",
+            new { ExcludeIds = new[] { batch.Notes[0].Id } }
+        );
+        var excludedBatch =
+            await excludedResponse.ShouldHaveStatusCodeAndContent<ReadingShortsBatchDto>(
+                HttpStatusCode.OK
+            );
+
+        excludedBatch!.Total.Should().Be(1);
+        excludedBatch.Cycled.Should().BeTrue();
+        excludedBatch.Notes.Should().ContainSingle();
+        excludedBatch.Notes[0].Id.Should().Be(batch.Notes[0].Id);
+    }
+
+    [Fact]
     public async Task GetReadingDashboard_ShouldReturnSummaryWithoutRecentNotes()
     {
         var response = await _client.GetAsync("/api/reading/dashboard");

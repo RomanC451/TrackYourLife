@@ -21,4 +21,16 @@ public interface IReadingSessionNotesQuery
         UserId userId,
         CancellationToken cancellationToken = default
     );
+
+    Task<IReadOnlyList<ReadingShortNoteReadModel>> GetRandomShortNotesByUserIdAsync(
+        UserId userId,
+        IReadOnlyCollection<ReadingSessionNoteId> excludeIds,
+        int limit,
+        CancellationToken cancellationToken = default
+    );
+
+    Task<int> CountByUserIdAsync(
+        UserId userId,
+        CancellationToken cancellationToken = default
+    );
 }
